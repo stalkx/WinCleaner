@@ -1,0 +1,434 @@
+﻿import { Theme } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { DiskRow, ActivityRow } from "../models.slint";
+import {
+    AppIcon,
+    Badge,
+    Bullet,
+    Card,
+    Divider,
+    EmptyState,
+    InfoRow,
+    PageHeader,
+    PageScroll,
+    PrimaryButton,
+    SecondaryButton,
+    UsageBar,
+} from "../components.slint";
+import { Tr } from "../tr.slint";
+
+component Metric inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+
+    background: transparent;
+    min-width: 88px;
+    height: 48px;
+
+    VerticalLayout {
+        spacing: 1px;
+        Text {
+            text: Tr.tr(Tr.ru, root.value);
+            color: Theme.text;
+            font-size: 20px;
+            font-weight: 650;
+            vertical-alignment: center;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: Theme.text-muted;
+            font-size: 10px;
+            font-weight: 500;
+        }
+    }
+}
+
+export component DashboardPage inherits PageScroll {
+    in property <string> host-name: "—";
+    in property <string> os-name: "—";
+    in property <string> os-version: "—";
+    in property <string> cpu-name: "—";
+    in property <string> cores-text: "—";
+    in property <string> memory-text: "—";
+    in property <float> memory-percent: 0.0;
+    in property <string> uptime-text: "—";
+    in property <[DiskRow]> disks;
+    in property <[ActivityRow]> activity;
+    in property <bool> refreshing: false;
+    in property <string> reclaimable-text: "—";
+    in property <string> detected-files-text: "—";
+    in property <string> last-scan-text: "Never";
+    in property <string> fixed-storage-text: "—";
+    in property <float> fixed-storage-percent: 0.0;
+
+    callback navigate(int);
+    callback refresh();
+
+    // Header
+    HorizontalLayout {
+        spacing: 12px;
+        cross-axis-alignment: center;
+        PageHeader {
+            eyebrow: "OVERVIEW";
+            title: "Dashboard";
+            subtitle: "A factual overview of this PC. Nothing changes without your approval.";
+        }
+        Rectangle { horizontal-stretch: 1; }
+        SecondaryButton {
+            min-width: 116px;
+            label: root.refreshing ? "Refreshing…" : "Refresh";
+            icon: Icons.refresh;
+            enabled: !root.refreshing;
+            clicked => { root.refresh(); }
+        }
+    }
+
+    // Hero: scan status + safety guarantees
+    Rectangle {
+        border-radius: 18px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+        clip: true;
+
+        HorizontalLayout {
+            padding: 24px;
+            spacing: 24px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 7px;
+
+                Text {
+                    text: Tr.tr(Tr.ru, "SMART SCAN");
+                    color: Theme.accent;
+                    font-size: 10px;
+                    font-weight: 700;
+                    letter-spacing: 1.4px;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, "See what can be safely reclaimed");
+                    color: Theme.text;
+                    font-size: 23px;
+                    font-weight: 650;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, "Scan approved temporary locations and caches, measure recoverable space, then review every item before anything is removed.");
+                    color: Theme.text-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    max-width: 560px;
+                }
+
+                Rectangle { height: 4px; }
+
+                HorizontalLayout {
+                    spacing: 30px;
+                    Metric {
+                        value: root.reclaimable-text;
+                        label: "Recoverable";
+                    }
+                    Metric {
+                        value: root.detected-files-text;
+                        label: "Files found";
+                    }
+                    Metric {
+                        value: root.last-scan-text;
+                        label: "Last scan";
+                    }
+                }
+
+                Rectangle { height: 4px; }
+
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 10px;
+                    PrimaryButton {
+                        label: "Open Smart Scan";
+                        clicked => { root.navigate(1); }
+                    }
+                    SecondaryButton {
+                        label: "Review cleaner";
+                        clicked => { root.navigate(2); }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 252px;
+                border-radius: 14px;
+                background: Theme.accent-soft;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 9px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+                        Rectangle {
+                            width: 26px;
+                            height: 26px;
+                            border-radius: 8px;
+                            background: Theme.accent;
+                            AppIcon {
+                                x: 5px;
+                                y: 5px;
+                                size: 16px;
+                                source: Icons.shield;
+                                color: Theme.accent-text;
+                                thickness: 2px;
+                            }
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, "Safety first");
+                            color: Theme.text;
+                            font-size: 13px;
+                            font-weight: 650;
+                        }
+                    }
+
+                    Text {
+                        text: Tr.tr(Tr.ru, "Policies enforced by the core engine — not just the interface.");
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+
+                    Bullet { text: Tr.tr(Tr.ru, "Only approved cleanup locations"); }
+                    Bullet { text: Tr.tr(Tr.ru, "No registry cleaning, ever"); }
+                    Bullet { text: Tr.tr(Tr.ru, "Preview and confirm before delete"); }
+                    Bullet { text: Tr.tr(Tr.ru, "Personal folders are protected"); }
+                }
+            }
+        }
+    }
+
+    // Storage + system
+    HorizontalLayout {
+        spacing: 20px;
+
+        Card {
+            horizontal-stretch: 3;
+            title: "Storage";
+            subtitle: "Live capacity of every detected volume";
+
+            VerticalLayout {
+                spacing: 16px;
+
+                if root.disks.length == 0 : EmptyState {
+                    icon: Icons.disk;
+                    title: "No volumes detected";
+                    body: "ClearWin could not read volume information. Try Refresh.";
+                }
+
+                for disk in root.disks : VerticalLayout {
+                    spacing: 7px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+
+                        Text {
+                            text: Tr.tr(Tr.ru, disk.mount);
+                            color: Theme.text;
+                            font-size: 13px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                        if disk.name != "" && disk.name != disk.mount : Text {
+                            text: Tr.tr(Tr.ru, disk.name);
+                            color: Theme.text-muted;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+                        Badge {
+                            label: disk.kind;
+                            tone: Theme.text-muted;
+                            fill: Theme.surface-raised;
+                        }
+                        if disk.removable : Badge {
+                            label: "REMOVABLE";
+                            tone: Theme.warning;
+                            fill: Theme.warning-soft;
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text {
+                            text: Tr.tr(Tr.ru, disk.free + " free of " + disk.total);
+                            color: Theme.text-secondary;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    UsageBar { value: disk.used-percent / 100.0; }
+
+                    HorizontalLayout {
+                        spacing: 6px;
+                        cross-axis-alignment: center;
+                        Text {
+                            text: Tr.tr(Tr.ru, disk.file-system != "" ? disk.file-system : "Unknown filesystem");
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text {
+                            text: Tr.tr(Tr.ru, disk.used-percent >= 90.0 ? "Running low on space" : "Healthy capacity");
+                            color: disk.used-percent >= 90.0 ? Theme.warning : Theme.text-muted;
+                            font-size: 10px;
+                        }
+                    }
+                }
+
+                if root.disks.length > 1 : VerticalLayout {
+                    spacing: 7px;
+
+                    Divider {}
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+                        Text {
+                            text: Tr.tr(Tr.ru, "All fixed volumes");
+                            color: Theme.text-secondary;
+                            font-size: 11px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text {
+                            text: Tr.tr(Tr.ru, root.fixed-storage-text);
+                            color: Theme.text-muted;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    UsageBar { value: root.fixed-storage-percent / 100.0; }
+
+                    Text {
+                        text: Tr.tr(Tr.ru, "Removable drives are listed above but excluded from this summary. ClearWin reads capacity only — it does not index personal files here.");
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+
+        Card {
+            horizontal-stretch: 2;
+            title: "This system";
+            subtitle: "Reported by Windows at capture time";
+
+            VerticalLayout {
+                spacing: 8px;
+
+                InfoRow { label: "Operating system"; value: root.os-name; }
+                InfoRow { label: "OS version"; value: root.os-version; }
+                InfoRow { label: "Computer"; value: root.host-name; }
+                InfoRow { label: "Processor"; value: root.cpu-name; }
+                InfoRow { label: "Cores"; value: root.cores-text; }
+
+                VerticalLayout {
+                    spacing: 6px;
+                    InfoRow { label: "Memory"; value: root.memory-text; }
+                    UsageBar { value: root.memory-percent / 100.0; }
+                }
+
+                InfoRow { label: "Uptime"; value: root.uptime-text; }
+
+                Divider {}
+
+                HorizontalLayout {
+                    spacing: 7px;
+                    cross-axis-alignment: center;
+                    AppIcon {
+                        source: Icons.refresh;
+                        size: 13px;
+                        color: Theme.text-muted;
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, "Values refresh on demand");
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                    }
+                }
+            }
+        }
+    }
+
+    // Recent activity
+    Card {
+        title: "Recent activity";
+        subtitle: "A local journal of scans and cleanups. Never uploaded.";
+
+        if root.activity.length == 0 : EmptyState {
+            icon: Icons.clock;
+            title: "No activity yet";
+            body: "Completed scans and cleanups appear here. Removal always starts from a reviewed preview.";
+        }
+
+        if root.activity.length > 0 : VerticalLayout {
+            spacing: 0px;
+            for item in root.activity : VerticalLayout {
+                spacing: 0px;
+                Divider {}
+                HorizontalLayout {
+                    padding-top: 10px;
+                    padding-bottom: 10px;
+                    spacing: 12px;
+                    cross-axis-alignment: center;
+
+                    Rectangle {
+                        width: 8px;
+                        height: 8px;
+                        border-radius: 4px;
+                        background: item.success ? Theme.accent : Theme.danger;
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        Text {
+                            text: Tr.tr(Tr.ru, item.title);
+                            color: Theme.text;
+                            font-size: 13px;
+                            font-weight: 600;
+                        }
+                        if item.detail != "" : Text {
+                            text: Tr.tr(Tr.ru, item.detail);
+                            color: Theme.text-muted;
+                            font-size: 11px;
+                            overflow: elide;
+                        }
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, item.when);
+                        color: Theme.text-muted;
+                        font-size: 11px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        AppIcon {
+            source: Icons.shield;
+            size: 14px;
+            color: Theme.text-muted;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, "ClearWin inspects only approved temporary locations. Windows, Program Files, and personal folders are protected by policy.");
+            color: Theme.text-muted;
+            font-size: 10px;
+            wrap: word-wrap;
+            horizontal-stretch: 1;
+        }
+    }
+}

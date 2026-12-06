@@ -1,0 +1,14 @@
+// Runtime translation layer.
+//
+// English source strings stay in the .slint files. The Rust side returns the
+// string for the selected language. Every binding reads `ru`, so switching the
+// language re-evaluates all visible text without restarting the app.
+export global Tr {
+    // Assigned by AppWindow whenever the language setting changes, so the
+    // generated binding keeps a live property instead of a folded constant.
+    in-out property <bool> ru: false;
+
+    // Translate a complete string. Rust also reverse-matches formatted
+    // templates, so this covers static labels and live status messages.
+    pure callback tr(bool, string) -> string;
+}

@@ -1,0 +1,400 @@
+# Changelog
+
+All notable changes to ClearWin are documented here. The project follows
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased] — Stage 8
+
+### Added
+
+- Full Russian localization alongside English, covering every page, shared
+  control, button, hint, empty state, confirmation, and live status message.
+- A **Language** card in Settings with English and Russian choices. The switch
+  applies immediately across the whole window and is persisted as
+  `[appearance] language` in `clearwin.toml`.
+- Runtime translation layer (`src/i18n.rs` + `translations/ru.txt`): exact
+  entries, `{}` templates reverse-matched against already-formatted strings, and
+  translation of captured counts, skip reasons, and joined names.
+- `Tr` Slint global (`ui/tr.slint`) with a boolean language flag and a pure
+  translation callback, plus `Language` in `clearwin-core::config` with
+  `locale()`, `as_str()`, and `parse()` helpers.
+- 12 bridge tests for the translation layer: exact strings, templates, captured
+  counts, captured reasons, conjunctions, path preservation, and punctuation
+  normalization.
+
+### Changed
+
+- All `text:` and `accessible-label:` bindings are translated at display time,
+  and shared components translate their own internal labels, so the language can
+  change without rebuilding the UI.
+- Operating-system and application names (browsers, applications, volumes,
+  paths) are shown as Windows reports them and are not translated.
+
+### Known limitations
+
+- The operation journal and generated reports remain in the language they were
+  recorded in. They are audit records, not translatable interface text.
+- Russian noun forms after counts use a single catalog form rather than full
+  plural rules.
+
+## [Unreleased] — Stage 7
+
+### Added
+
+- Local report engine (`clearwin-core::report`): Markdown and self-contained HTML
+  rendering from the real operation journal and last cleanup report, with
+  explicit coverage notices when only the newest records are included.
+- `ReportStore` with timestamped exclusive-create writes inside
+  `data\reports\`, newest-first listing, supported-format filtering, and symlink
+  rejection. Existing reports are never overwritten.
+- Functional Reports page: recorded-operation and scan counts, last-cleanup
+  totals, saved-report count, Markdown/HTML format choice, background generation,
+  saved-report list with format/size/time, Open, Open folder, Refresh, and honest
+  empty states.
+- HTML report escaping and inline-only styling. Reports contain no scripts,
+  external resources, or remote URLs, and never include file contents.
+- Keyboard shortcuts: `Ctrl+1`–`Ctrl+9` navigate to pages 0–8 and `F5` refreshes
+  live system data.
+- Baseline accessibility pass on shared controls: accessible roles, labels,
+  enabled/checked state, default actions, visible focus rings, and Space/Return
+  activation for buttons, navigation items, toggles, and choice chips. Settings
+  toggles now have explicit accessible labels.
+- `OperationRecord::dry_run` (serde-defaulted) so reports and the journal
+  distinguish preview records from real removals without breaking older journals.
+- 10 additional core tests for Markdown/HTML rendering, escaping, summary counts,
+  coverage, last-cleanup output, exclusive creation, and listing; 4 additional
+  bridge tests for report rows, format identifiers, cleanup journal dry-run
+  flags, and the dry-run removal metric.
+
+### Fixed
+
+- The Reports page no longer presents a dry run's validated bytes as space
+  removed. The "Removed by last cleanup" metric shows `0 B` for a dry run, while
+  generated reports already labelled the mode and "Would remove" values
+  correctly.
+- Cleanup pages and Smart Scan no longer claim application caches are
+  unimplemented; they point to the Applications page.
+
+### Changed
+
+- `ReportSummary` and `coverage_text` are public so the bridge can show the same
+  counts and coverage notice that the report uses.
+- Cleanup journaling now sets the real `dry_run` flag on the operation record for
+  the Cleaner, Browsers, and Applications through one shared helper, so previews
+  are never counted as removals in reports.
+- The application is now a nine-page layout: Reports is page 7 and Settings is
+  page 8. The sidebar adds Reports under Tools.
+- Settings page indices, navigation, and shared component focus behaviour were
+  updated for the new page and keyboard pass.
+
+### Security
+
+- Report writes use exclusive-create and are confined to the reports directory.
+- Opening a report re-canonicalizes the reports folder and the requested path,
+  requires the file to be a regular file inside that folder with the ClearWin
+  report prefix, and then delegates to the Windows file association.
+- HTML report content is escaped; there is no script, external stylesheet, font,
+  or remote URL, so a report cannot make a network request.
+- No new deletion, registry, elevation, background, or network code was added.
+
+### Known limitations
+
+- Installers (MSI/EXE) and a signed release are **not** implemented. The build is
+  a portable unsigned executable, and Windows SmartScreen may warn about an
+  unknown publisher.
+- Accessibility is a baseline pass, not a certified audit. High-contrast system
+  themes, full screen-reader coverage, and localization are not implemented.
+- Reports are audit records only. They cannot restore removed files, and there is
+  no scheduled or automatic export.
+- Opening a Markdown report relies on a Windows file association. If none exists,
+  Windows shows its standard "open with" picker.
+
+## [Unreleased] — Stage 6
+
+### Added
+
+- Read-only disk analyzer (`clearwin-core::disk`): measured folder sizes,
+  loose-file totals, largest-file discovery with a bounded heap, folder and file
+  display limits, cooperative cancellation, live counters, and a skipped-item
+  count. It rejects reparse-point roots and never descends into junctions or
+  symbolic links.
+- Functional Disk Analyzer page: common-folder and volume starting points,
+  folder drill-down and "up one folder", volume overview with real capacity,
+  largest-folder and largest-file lists, share bars, modified timestamps, and an
+  honest explanation of what is not measured.
+- Startup manager (`clearwin-core::startup`): read-only enumeration of the
+  per-user and machine `Run` keys, their 32-bit variants, and both Startup
+  folders, with name, publisher, description, command, executable, scope,
+  location, existence, and enabled/disabled status.
+- Reversible startup enable/disable. The manager writes a 12-byte
+  `StartupApproved` value under the matching `Run`, `Run32`, or `StartupFolder`
+  approval key, reads it back to confirm, and never removes or rewrites the
+  startup entry. Machine-wide failures report the permission requirement.
+- Best-effort shortcut target resolution through `IShellLinkW` and publisher
+  lookup through the executable's version resource, with honest "unavailable"
+  text when either is missing.
+- Functional Startup page with explicit confirmation, cancellation of the
+  pending change, refresh, scope badges, warnings, and an explanation of what is
+  out of scope.
+- Startup change journal entries using `OperationKind::StartupChange`.
+- 14 additional core tests and 3 additional bridge tests for disk measurements,
+  limits, cancellation, startup parsing, approval encoding, analyzer rows,
+  shortcut keys, startup rows, and headlines.
+
+### Security
+
+- The disk analyzer is read-only by construction and has no deletion, move, or
+  rename code path. Reparse-point roots are rejected and reparse points are
+  never followed.
+- The startup manager's only registry write is the documented StartupApproved
+  status used by Task Manager. Only fixed approval keys are created, and no
+  startup value or shortcut is ever deleted.
+- Every startup change requires an explicit confirmation and is recorded in the
+  local operation journal, including failures.
+
+### Known limitations
+
+- The startup manager lists only Run keys and Startup folders. Scheduled tasks,
+  services, drivers, and logon scripts are out of scope.
+- Shortcut targets and publisher metadata are shown only when Windows and the
+  executable provide them; unresolved values are not guessed.
+- There is no restore/rollback journal; cleanup reports are audit records only.
+- Only English is supported.
+
+## [Unreleased] — Stage 5
+
+### Added
+
+- Read-only application detection for Discord (stable, PTB, and Canary), Slack,
+  Visual Studio Code, Steam, Epic Games Launcher, and Telegram Desktop
+  (`clearwin-core::apps`). Missing applications are reported honestly and are
+  never guessed.
+- Cache-only cleanup categories built from known rebuildable folders:
+  Chromium-style `Cache`, `Code Cache`, and `GPUCache` for Discord and Slack,
+  plus `CachedData` for Visual Studio Code; Steam `appcache\httpcache`,
+  `appcache\librarycache`, and `steamapps\shadercache`; Epic Games Launcher
+  `Saved\webcache*`; and Telegram `tdata\user_data\cache`.
+- Running-application detection. An application's cache is unselectable while
+  its process is running, and preview or execution that would touch it is
+  refused.
+- Functional Applications page: per-application status rows, selection with
+  measured sizes, read-only cache measurement, preview, dry run, confirmation,
+  cancellation, and a result view.
+- Application cleanup and measurement journal entries, with cancelled and dry-run
+  states recorded accurately, and application cleanup reports written to
+  `data\last_cleanup.json`.
+- Application measurement and preview invalidation after selection changes and
+  after a real cleanup that removed files.
+- 7 additional core tests and 6 additional bridge tests for application
+  detection, policy extension, rows, measured totals, running-application notes,
+  and selection text.
+
+### Security
+
+- Application cleanup is cache-only by construction. Messages, accounts,
+  settings, local databases, saved downloads, installed games, workshop content,
+  cloud saves, extensions, workspace storage, and session files are never
+  included in a detected root.
+- Application cache roots are added through a scoped policy extension; all
+  existing reparse-point, protected-root, and containment checks still apply.
+- Preview and execution reuse the handle-based revalidation from Stage 3; no
+  application path is deleted based on a path check alone.
+
+### Known limitations
+
+- Application support covers the six named applications only. Other applications
+  are not guessed.
+- Steam libraries outside the standard `Program Files` / `Program Files (x86)`
+  location are not detected.
+- At the time of Stage 5, Disk Analyzer and Startup were explicit placeholders;
+  both are implemented in Stage 6.
+- There is no restore/rollback journal; cleanup reports are audit records only.
+- Only English is supported.
+
+## [Unreleased] — Stage 4
+
+### Added
+
+- Read-only browser detection for Chrome, Edge, and Firefox
+  (`clearwin-core::browsers`). It discovers per-user profiles, reads display names
+  from `Local State` and `profiles.ini`, and reports missing browsers honestly.
+- Cache-only cleanup categories for Chromium `Cache`, `Code Cache`, and
+  `GPUCache`, and Firefox `cache2` and `startupCache`, one category per selected
+  profile.
+- Running-browser detection. Profiles whose browser is running are unselectable,
+  and preview or execution that would touch them is refused.
+- Functional Browsers page: per-browser status rows, profile selection with
+  measured sizes, read-only cache measurement, preview, dry run, confirmation,
+  cancellation, and a result view.
+- `SafetyPolicy::with_extra_approved`, which approves exactly the detected cache
+  roots for one operation without broadening the global policy.
+- Browser cleanup and measurement journal entries, with cancelled and dry-run
+  states recorded accurately, and browser cleanup reports written to
+  `data\last_cleanup.json`.
+- Browser measurement and preview invalidation after selection changes and after
+  a real cleanup that removed files.
+- 9 additional core tests and 5 additional bridge tests for browser detection,
+  policy extension, rows, running-browser notes, selection text, and cache-only
+  category construction.
+
+### Security
+
+- Browser cleanup is cache-only by construction: cookies, history, passwords,
+  bookmarks, local storage, IndexedDB, sessions, extensions, and sign-in data are
+  never included in a detected root.
+- Browser cache roots are added through a scoped policy extension; all existing
+  reparse-point, protected-root, and containment checks still apply.
+- Preview and execution reuse the handle-based revalidation from Stage 3; no
+  browser path is deleted based on a path check alone.
+
+### Known limitations
+
+- Browser support covers Chrome, Edge, and Firefox only. Other browsers are not
+  guessed.
+- Disk Analyzer and Startup remain explicit placeholders.
+- There is no restore/rollback journal; cleanup reports are audit records only.
+- Only English is supported.
+
+## [Unreleased] — Stage 3
+
+### Added
+
+- Two-phase cleanup engine (`clearwin-core::cleaner`). `plan` builds an
+  in-memory preview by opening each candidate with delete access without
+  removing it; `execute` revalidates and removes approved candidates.
+- Handle-based revalidation before every deletion: file identity, size, and final
+  handle path must match the preview, and the path must still be inside the
+  approved category root. Removal uses
+  `SetFileInformationByHandle(FileDispositionInfo)`.
+- Functional Cleaner page: category selection, validated preview with real sample
+  paths, per-category totals, skipped-item reasons, dry run, an explicit
+  destructive confirmation card, cancellation, and a final result view.
+- Dry-run mode that performs the full revalidation and deletes nothing.
+- Per-reason skip counts and bounded skip samples for locked, read-only, moved,
+  changed, missing, and inaccessible files.
+- Cleanup reports persisted to `data\last_cleanup.json` with totals,
+  per-category results, reason counts, and skip samples; no full file list.
+- Cleanup journal entries, including cancellation and dry-run labels.
+- Real-time cleanup progress, processed/planned counters, and current-path
+  display.
+- 12 cleaner tests using real temporary-directory fixtures, including permanent
+  deletion, dry-run preservation, filter enforcement, read-only and locked-file
+  skips, replacement-after-preview rejection, cancellation, and report
+  persistence.
+- 4 additional bridge tests for cleanup summaries, skip reasons, and preview
+  captions (7 bridge tests total).
+
+### Changed
+
+- `OperationRecord` now records a `cancelled` flag, so cancelled scans and
+  cleanups are labelled accurately in activity.
+- Settings text now explains that a preview is always required and that the
+  confirmation toggle adds a final approval card.
+- Smart Scan and dashboard notes now describe the available cleanup flow instead
+  of saying deletion is unimplemented.
+- After a real cleanup that removed files, the stale `last_scan.json` is cleared
+  and dashboard/scan measurements reset to `—` until a new scan runs.
+
+### Security
+
+- Cleanup roots are revalidated by the existing deny-by-default policy; no link,
+  junction, or reparse point is followed.
+- Every deletion is authorized by an open handle, not by a path check alone.
+- Plans are capped at 200,000 files and are never persisted.
+- The Recycle Bin is not used; approved removal is permanent and explicit.
+
+### Known limitations
+
+- Browsers, Applications, Disk Analyzer, and Startup remain explicit
+  placeholders.
+- Only four cleanup categories are implemented; browser caches, installer
+  leftovers, and application caches are not touched.
+- There is no restore/rollback journal; cleanup reports are audit records only.
+- Only English is supported.
+
+## [Unreleased] — Stage 2
+
+### Added
+
+- Read-only Smart Scan engine (`clearwin-core::scanner`) that measures user
+  temp, Windows temp, Explorer thumbnail/icon cache, and crash-dump files.
+- Every category root is canonicalized and re-checked against the safety policy
+  before traversal; reparse points are excluded entry by entry.
+- Live, cancellable scan with real byte/file counters, per-category progress,
+  current-path display, and a final measured report.
+- Smart Scan page: category breakdown with descriptions, plain-language notes
+  on what is excluded, `SAFE`/`SENSITIVE` badges, skipped-item counts, and
+  `Not on this PC` for missing roots.
+- Last scan persisted to `data\last_scan.json` and restored on the dashboard and
+  Smart Scan page after restart.
+- Scan journal entries with real file/byte counts; cancelled scans are recorded
+  as unsuccessful while retaining partial measurements.
+- Dashboard "Recoverable", "Files found", and "Last scan" now reflect a real
+  completed scan instead of placeholders.
+- Scanner fixtures covering measurement, filters, cancellation, root rejection,
+  de-duplication, progress snapshots, and persistence.
+- Three bridge tests covering duration formatting and the presentation of
+  interrupted or missing scan categories.
+
+### Changed
+
+- `ScanProgress` now carries a snapshot of completed category results; the UI
+  fills in rows as categories finish.
+- `SafetyPolicy` approves the Explorer cache and per-user CrashDumps folders for
+  read-only scanning; category name filters keep them narrow.
+- `format` adds thousands grouping and local date-time formatting.
+- The bridge state is `Arc<Mutex<_>>` so the worker thread can persist results
+  and update scan state without touching the UI thread.
+
+### Security
+
+- The scanner performs no writes to scanned locations and follows no links,
+  junctions, or reparse points.
+- Unreadable entries are counted and excluded; they are never assumed
+  reclaimable.
+- No deletion code was added. The application still cannot remove a file.
+
+### Known limitations
+
+- Cleaner, Browsers, Applications, Disk Analyzer, and Startup remain explicit
+  placeholders.
+- Only English is supported.
+- Dashboard values refresh on demand (and once at startup); there is no live
+  polling.
+
+## [0.1.0] — 2026-11-20
+
+### Added
+
+- Rust workspace with a UI-independent `clearwin-core` crate and a Slint
+  desktop application.
+- Eight-page application shell with a dark/light design system, vector icons,
+  sidebar navigation, and a clear in-development state for unfinished modules.
+- Real dashboard data: hostname, OS name and version, CPU, physical/logical
+  cores, memory usage, uptime, per-volume capacity and filesystem, plus a
+  fixed-volume summary. No simulated values.
+- Persisted settings: theme, confirm-before-delete, dry-run default, and log
+  level. Atomic TOML save beside the executable (or per-user fallback).
+- Portable-first path resolution with a writability probe and `%APPDATA%` /
+  `%LOCALAPPDATA%` fallback.
+- Deny-by-default safety policy with critical/protected roots, approved cleanup
+  roots, traversal rejection, and reparse-point rejection.
+- Append-only JSONL operation journal and rotating local file logging.
+- Native window frame theming (Windows immersive dark mode attribute).
+- 29 core unit tests covering safety, configuration, paths, history, logging,
+  formatting, and system capture.
+
+### Security
+
+- No network access, telemetry, accounts, auto-updater, or background service.
+- No registry access.
+- The application contains no file-deletion code in this release. Since no
+  scanning or cleanup exists yet, the safety policy is exercised only by tests.
+
+### Known limitations
+
+- Smart Scan, Cleaner, Browsers, Applications, Disk Analyzer, and Startup are
+  placeholders. Their pages state this explicitly and perform no operation.
+- Only English is supported.
+- Dashboard values refresh on demand (and once at startup); there is no live
+  polling.

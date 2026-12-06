@@ -1,0 +1,41 @@
+// ClearWin design tokens.
+// One source of truth for color, spacing and radii across every screen.
+
+export global Theme {
+    in-out property <bool> dark: true;
+
+    // Surfaces
+    out property <color> bg: dark ? #0a0c10 : #f3f5f8;
+    out property <color> sidebar: dark ? #0c0f14 : #ffffff;
+    out property <color> surface: dark ? #11151c : #ffffff;
+    out property <color> surface-raised: dark ? #161b23 : #f8fafc;
+    out property <color> hover: dark ? #1c222c : #eef2f6;
+    out property <color> track: dark ? rgba(255, 255, 255, 0.07) : rgba(15, 23, 42, 0.06);
+
+    // Lines
+    out property <color> border: dark ? rgba(255, 255, 255, 0.075) : rgba(15, 23, 42, 0.09);
+    out property <color> border-strong: dark ? rgba(255, 255, 255, 0.14) : rgba(15, 23, 42, 0.16);
+
+    // Type
+    out property <color> text: dark ? #edf1f7 : #0f172a;
+    out property <color> text-secondary: dark ? #aab5c4 : #475467;
+    out property <color> text-muted: dark ? #76818f : #667085;
+
+    // Accent
+    out property <color> accent: dark ? #4ade9b : #0f9f6e;
+    out property <color> accent-strong: dark ? #6ee7b7 : #0b7f57;
+    out property <color> accent-text: dark ? #052e1c : #ffffff;
+    out property <color> accent-soft: dark ? rgba(74, 222, 155, 0.11) : rgba(15, 159, 110, 0.10);
+
+    // Semantic
+    out property <color> danger: dark ? #f87171 : #d92d20;
+    out property <color> danger-soft: dark ? rgba(248, 113, 113, 0.12) : rgba(217, 45, 32, 0.08);
+    out property <color> warning: dark ? #fbbf24 : #b54708;
+    out property <color> warning-soft: dark ? rgba(251, 191, 36, 0.12) : rgba(181, 71, 8, 0.08);
+    out property <color> info: dark ? #60a5fa : #175cd3;
+    out property <color> info-soft: dark ? rgba(96, 165, 250, 0.12) : rgba(23, 92, 211, 0.08);
+
+    out property <length> radius: 14px;
+    out property <length> radius-sm: 9px;
+    out property <length> page-padding: 32px;
+}

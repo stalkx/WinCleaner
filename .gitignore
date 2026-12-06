@@ -1,0 +1,17 @@
+# Build output
+/target/
+
+# ClearWin portable runtime data (never commit users' local data)
+/clearwin.toml
+/data/
+/logs/
+*.log
+
+# IDE
+/.idea/
+/.vscode/
+*.user
+
+# OS
+Thumbs.db
+desktop.ini

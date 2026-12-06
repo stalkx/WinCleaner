@@ -1,0 +1,752 @@
+﻿// Reusable ClearWin visual components.
+// Every component is drawn from Theme tokens so light/dark switch as one.
+
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Tr } from "tr.slint";
+
+export component AppIcon inherits Path {
+    in property <string> source: "";
+    in property <length> size: 20px;
+    in property <color> color: Theme.text-muted;
+    in property <length> thickness: 1.7px;
+
+    width: size;
+    height: size;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    fit: contain;
+    commands: root.source;
+    stroke: root.color;
+    stroke-width: root.thickness;
+    stroke-line-cap: round;
+    stroke-line-join: round;
+    fill: transparent;
+}
+
+// Visible keyboard focus ring shared by every custom control.
+component FocusRing inherits Rectangle {
+    in property <length> radius: 10px;
+
+    background: transparent;
+    border-radius: root.radius;
+    border-width: 2px;
+    border-color: Theme.accent;
+}
+
+export component PrimaryButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> enabled: true;
+    in property <bool> compact: false;
+    callback clicked();
+
+    height: compact ? 34px : 40px;
+    min-width: compact ? 96px : 124px;
+    border-radius: 10px;
+    background: !root.enabled ? Theme.hover : (touch.has-hover ? Theme.accent-strong : Theme.accent);
+    opacity: root.enabled ? 1.0 : 0.55;
+    animate background { duration: 130ms; }
+
+    forward-focus: focus-scope;
+    accessible-role: button;
+    accessible-enabled: root.enabled;
+    accessible-label: Tr.tr(Tr.ru, root.label);
+    accessible-action-default => {
+        if (root.enabled) {
+            touch.clicked();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: compact ? 14px : 18px;
+        padding-right: compact ? 14px : 18px;
+        alignment: center;
+        cross-axis-alignment: center;
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: Theme.accent-text;
+            font-size: compact ? 12px : 13px;
+            font-weight: 650;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    focus-scope := FocusScope {
+        x: 0;
+        width: 0;
+        enabled <=> root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                touch.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if (focus-scope.has-focus && root.enabled) : FocusRing { }
+}
+
+export component DangerButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: 40px;
+    min-width: 124px;
+    border-radius: 10px;
+    background: !root.enabled ? Theme.hover : (touch.has-hover ? Theme.danger : Theme.danger);
+    opacity: root.enabled ? 1.0 : 0.55;
+    border-width: 1px;
+    border-color: Theme.danger;
+
+    forward-focus: focus-scope;
+    accessible-role: button;
+    accessible-enabled: root.enabled;
+    accessible-label: Tr.tr(Tr.ru, root.label);
+    accessible-action-default => {
+        if (root.enabled) {
+            touch.clicked();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        alignment: center;
+        cross-axis-alignment: center;
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 650;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    focus-scope := FocusScope {
+        x: 0;
+        width: 0;
+        enabled <=> root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                touch.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if (focus-scope.has-focus && root.enabled) : FocusRing { }
+}
+
+export component SecondaryButton inherits Rectangle {
+    in property <string> label;
+    in property <string> icon: "";
+    in property <bool> enabled: true;
+    in property <bool> compact: false;
+    callback clicked();
+
+    height: compact ? 34px : 40px;
+    min-width: compact ? 84px : 108px;
+    border-radius: 10px;
+    background: touch.has-hover ? Theme.hover : Theme.surface-raised;
+    border-width: 1px;
+    border-color: Theme.border;
+    opacity: root.enabled ? 1.0 : 0.55;
+    animate background { duration: 130ms; }
+
+    forward-focus: focus-scope;
+    accessible-role: button;
+    accessible-enabled: root.enabled;
+    accessible-label: Tr.tr(Tr.ru, root.label);
+    accessible-action-default => {
+        if (root.enabled) {
+            touch.clicked();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 7px;
+        alignment: center;
+        cross-axis-alignment: center;
+        if root.icon != "" : AppIcon {
+            source: root.icon;
+            size: 15px;
+            color: Theme.text-secondary;
+            accessible-role: none;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: Theme.text-secondary;
+            font-size: compact ? 12px : 13px;
+            font-weight: 600;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    focus-scope := FocusScope {
+        x: 0;
+        width: 0;
+        enabled <=> root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                touch.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if (focus-scope.has-focus && root.enabled) : FocusRing { }
+}
+
+export component IconButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label: "";
+    in property <color> tone: Theme.text-muted;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: touch.has-hover ? Theme.hover : transparent;
+    opacity: root.enabled ? 1.0 : 0.55;
+    animate background { duration: 120ms; }
+
+    forward-focus: focus-scope;
+    accessible-role: button;
+    accessible-enabled: root.enabled;
+    accessible-label: Tr.tr(Tr.ru, root.label);
+    accessible-action-default => {
+        if (root.enabled) {
+            touch.clicked();
+        }
+    }
+
+    AppIcon {
+        x: 8px;
+        y: 8px;
+        size: 18px;
+        color: root.tone;
+        source: root.icon;
+        accessible-role: none;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    focus-scope := FocusScope {
+        x: 0;
+        width: 0;
+        enabled <=> root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                touch.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if (focus-scope.has-focus && root.enabled) : FocusRing { radius: 9px; }
+}
+
+export component NavItem inherits Rectangle {
+    in property <string> label;
+    in property <string> icon;
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 40px;
+    border-radius: 9px;
+    background: selected ? Theme.accent-soft : (touch.has-hover ? Theme.hover : transparent);
+    animate background { duration: 120ms; }
+
+    forward-focus: focus-scope;
+    accessible-role: tab;
+    accessible-label: Tr.tr(Tr.ru, root.label);
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => {
+        touch.clicked();
+    }
+
+    Rectangle {
+        x: 0;
+        y: 10px;
+        width: 3px;
+        height: 20px;
+        border-radius: 2px;
+        background: selected ? Theme.accent : transparent;
+        animate background { duration: 120ms; }
+    }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 10px;
+        spacing: 11px;
+        cross-axis-alignment: center;
+
+        AppIcon {
+            source: root.icon;
+            size: 18px;
+            color: root.selected ? Theme.accent : Theme.text-muted;
+            accessible-role: none;
+        }
+
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: root.selected ? Theme.text : Theme.text-secondary;
+            font-size: 13px;
+            font-weight: root.selected ? 650 : 500;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    focus-scope := FocusScope {
+        x: 0;
+        width: 0;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                touch.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if focus-scope.has-focus : FocusRing { radius: 9px; }
+}
+
+export component Card inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle: "";
+    in property <length> content-padding: 20px;
+    in property <bool> elevated: false;
+
+    background: elevated ? Theme.surface-raised : Theme.surface;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    VerticalLayout {
+        padding: root.content-padding;
+        spacing: 14px;
+        alignment: start;
+
+        if root.title != "" : VerticalLayout {
+            spacing: 2px;
+            Text {
+                text: Tr.tr(Tr.ru, root.title);
+                color: Theme.text;
+                font-size: 15px;
+                font-weight: 650;
+            }
+            if root.subtitle != "" : Text {
+                text: Tr.tr(Tr.ru, root.subtitle);
+                color: Theme.text-muted;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+
+        @children
+    }
+}
+
+export component PageScroll inherits Flickable {
+    content-width: self.width;
+    content-height: content.preferred-height;
+    interactive: true;
+
+    content := VerticalLayout {
+        width: parent.width;
+        padding: Theme.page-padding;
+        spacing: 20px;
+        @children
+    }
+
+    // Thin scroll indicator. Purely visual; it never intercepts input.
+    Rectangle {
+        visible: content.preferred-height > root.height;
+        x: root.width - 8px;
+        width: 3px;
+        height: max(28px, root.height * root.height / content.preferred-height);
+        y: (-root.content-y) / max(1px, content.preferred-height - root.height) * (root.height - self.height);
+        border-radius: 2px;
+        background: Theme.text-muted;
+        opacity: 0.45;
+    }
+}
+
+export component PageHeader inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle: "";
+    in property <string> eyebrow: "";
+
+    background: transparent;
+
+    VerticalLayout {
+        spacing: 4px;
+        if root.eyebrow != "" : Text {
+            text: Tr.tr(Tr.ru, root.eyebrow);
+            color: Theme.accent;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.title);
+            color: Theme.text;
+            font-size: 25px;
+            font-weight: 650;
+        }
+        if root.subtitle != "" : Text {
+            text: Tr.tr(Tr.ru, root.subtitle);
+            color: Theme.text-muted;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+    }
+}
+
+export component SettingRow inherits Rectangle {
+    in property <string> title;
+    in property <string> description: "";
+
+    background: transparent;
+    min-height: 44px;
+
+    HorizontalLayout {
+        spacing: 24px;
+        cross-axis-alignment: center;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 3px;
+            Text {
+                text: Tr.tr(Tr.ru, root.title);
+                color: Theme.text;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            if root.description != "" : Text {
+                text: Tr.tr(Tr.ru, root.description);
+                color: Theme.text-muted;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+
+        @children
+    }
+}
+
+export component ToggleSwitch inherits Rectangle {
+    in property <bool> checked: false;
+    in property <string> label: "Toggle";
+    in property <bool> enabled: true;
+    callback toggled(bool);
+
+    width: 42px;
+    height: 24px;
+    border-radius: 12px;
+    background: root.checked ? Theme.accent : Theme.track;
+    opacity: root.enabled ? 1.0 : 0.55;
+    animate background { duration: 150ms; }
+
+    forward-focus: focus-scope;
+    accessible-role: switch;
+    accessible-enabled: root.enabled;
+    accessible-label: Tr.tr(Tr.ru, root.label);
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.toggled(!root.checked);
+        }
+    }
+
+    Rectangle {
+        x: root.checked ? root.width - self.width - 3px : 3px;
+        y: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: root.checked ? Theme.accent-text : Theme.text-muted;
+        animate x { duration: 150ms; easing: ease-out; }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.toggled(!root.checked); }
+    }
+
+    focus-scope := FocusScope {
+        x: 0;
+        width: 0;
+        enabled <=> root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.toggled(!root.checked);
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if (focus-scope.has-focus && root.enabled) : FocusRing { radius: 12px; }
+}
+
+export component Badge inherits Rectangle {
+    in property <string> label;
+    in property <color> tone: Theme.text-muted;
+    in property <color> fill: Theme.surface-raised;
+
+    height: 22px;
+    horizontal-stretch: 0;
+    border-radius: 11px;
+    background: root.fill;
+
+    HorizontalLayout {
+        padding-left: 9px;
+        padding-right: 9px;
+        alignment: center;
+        cross-axis-alignment: center;
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: root.tone;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component UsageBar inherits Rectangle {
+    in property <float> value: 0.0;
+
+    height: 6px;
+    border-radius: 3px;
+    background: Theme.track;
+
+    Rectangle {
+        width: max(4px, parent.width * root.value);
+        height: parent.height;
+        border-radius: 3px;
+        background: root.value > 0.9 ? Theme.danger : Theme.accent;
+        animate width { duration: 280ms; easing: ease-out; }
+    }
+}
+
+export component Divider inherits Rectangle {
+    height: 1px;
+    background: Theme.border;
+}
+
+export component InfoRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+
+    height: 22px;
+    spacing: 12px;
+    cross-axis-alignment: center;
+
+    Text {
+        text: Tr.tr(Tr.ru, root.label);
+        color: Theme.text-muted;
+        font-size: 12px;
+        vertical-alignment: center;
+    }
+    Text {
+        text: Tr.tr(Tr.ru, root.value);
+        color: Theme.text-secondary;
+        font-size: 12px;
+        font-weight: 600;
+        horizontal-stretch: 1;
+        horizontal-alignment: right;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+}
+
+export component Bullet inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> positive: true;
+
+    spacing: 9px;
+    cross-axis-alignment: start;
+
+    Rectangle {
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: root.positive ? Theme.accent-soft : Theme.warning-soft;
+        AppIcon {
+            x: 3px;
+            y: 3px;
+            size: 12px;
+            source: root.positive ? Icons.check : Icons.info;
+            color: root.positive ? Theme.accent : Theme.warning;
+            thickness: 2px;
+        }
+    }
+
+    Text {
+        text: Tr.tr(Tr.ru, root.text);
+        color: Theme.text-secondary;
+        font-size: 12px;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+        vertical-alignment: center;
+    }
+}
+
+export component EmptyState inherits Rectangle {
+    in property <string> icon;
+    in property <string> title;
+    in property <string> body;
+
+    background: transparent;
+
+    VerticalLayout {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        spacing: 8px;
+
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+                background: Theme.surface-raised;
+                border-width: 1px;
+                border-color: Theme.border;
+                AppIcon {
+                    x: 12px;
+                    y: 12px;
+                    size: 20px;
+                    source: root.icon;
+                    color: Theme.text-muted;
+                }
+            }
+        }
+
+        Text {
+            text: Tr.tr(Tr.ru, root.title);
+            color: Theme.text;
+            font-size: 13px;
+            font-weight: 600;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.body);
+            color: Theme.text-muted;
+            font-size: 12px;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            max-width: 420px;
+        }
+    }
+}
+
+export component ChoiceChip inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected: false;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: 30px;
+    border-radius: 15px;
+    background: root.selected ? Theme.accent-soft : (touch.has-hover ? Theme.hover : Theme.surface-raised);
+    border-width: 1px;
+    border-color: root.selected ? Theme.accent : Theme.border;
+    opacity: root.enabled ? 1.0 : 0.55;
+    animate background { duration: 120ms; }
+
+    forward-focus: focus-scope;
+    accessible-role: radio-button;
+    accessible-enabled: root.enabled;
+    accessible-label: Tr.tr(Tr.ru, root.label);
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => {
+        if (root.enabled) {
+            touch.clicked();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        alignment: center;
+        cross-axis-alignment: center;
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: root.selected ? Theme.accent : Theme.text-secondary;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    focus-scope := FocusScope {
+        x: 0;
+        width: 0;
+        enabled <=> root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                touch.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if (focus-scope.has-focus && root.enabled) : FocusRing { radius: 15px; }
+}

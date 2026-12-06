@@ -1,0 +1,225 @@
+﻿import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { AppIcon, Badge, NavItem } from "components.slint";
+import { Tr } from "tr.slint";
+
+export component Sidebar inherits Rectangle {
+    in property <int> current-page: 0;
+    in property <string> app-version: "0.1.0";
+    in property <bool> portable: true;
+    callback navigate(int);
+
+    width: 244px;
+    background: Theme.sidebar;
+
+    Rectangle {
+        x: parent.width - 1px;
+        width: 1px;
+        height: parent.height;
+        background: Theme.border;
+    }
+
+    VerticalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        padding-top: 18px;
+        padding-bottom: 14px;
+        spacing: 2px;
+
+        // Brand
+        HorizontalLayout {
+            height: 54px;
+            spacing: 10px;
+            cross-axis-alignment: center;
+
+            Rectangle {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                background: Theme.accent-soft;
+                AppIcon {
+                    x: 7px;
+                    y: 7px;
+                    size: 20px;
+                    source: Icons.shield;
+                    color: Theme.accent;
+                    thickness: 1.8px;
+                }
+            }
+
+            VerticalLayout {
+                spacing: 0px;
+                Text {
+                    text: Tr.tr(Tr.ru, "ClearWin");
+                    color: Theme.text;
+                    font-size: 15px;
+                    font-weight: 700;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, "Safe Windows cleanup");
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                }
+            }
+        }
+
+        Rectangle { height: 18px; }
+
+        HorizontalLayout {
+            height: 24px;
+            padding-left: 12px;
+            alignment: start;
+            Text {
+                text: Tr.tr(Tr.ru, "MAIN");
+                color: Theme.text-muted;
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 1.2px;
+                vertical-alignment: bottom;
+            }
+        }
+        NavItem {
+            label: "Dashboard";
+            icon: Icons.dashboard;
+            selected: root.current-page == 0;
+            clicked => { root.navigate(0); }
+        }
+        NavItem {
+            label: "Smart Scan";
+            icon: Icons.scan;
+            selected: root.current-page == 1;
+            clicked => { root.navigate(1); }
+        }
+
+        Rectangle { height: 12px; }
+        HorizontalLayout {
+            height: 24px;
+            padding-left: 12px;
+            alignment: start;
+            Text {
+                text: Tr.tr(Tr.ru, "CLEANUP");
+                color: Theme.text-muted;
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 1.2px;
+                vertical-alignment: bottom;
+            }
+        }
+        NavItem {
+            label: "Cleaner";
+            icon: Icons.trash;
+            selected: root.current-page == 2;
+            clicked => { root.navigate(2); }
+        }
+        NavItem {
+            label: "Browsers";
+            icon: Icons.globe;
+            selected: root.current-page == 3;
+            clicked => { root.navigate(3); }
+        }
+        NavItem {
+            label: "Applications";
+            icon: Icons.grid;
+            selected: root.current-page == 4;
+            clicked => { root.navigate(4); }
+        }
+
+        Rectangle { height: 12px; }
+        HorizontalLayout {
+            height: 24px;
+            padding-left: 12px;
+            alignment: start;
+            Text {
+                text: Tr.tr(Tr.ru, "TOOLS");
+                color: Theme.text-muted;
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 1.2px;
+                vertical-alignment: bottom;
+            }
+        }
+        NavItem {
+            label: "Disk Analyzer";
+            icon: Icons.disk;
+            selected: root.current-page == 5;
+            clicked => { root.navigate(5); }
+        }
+        NavItem {
+            label: "Startup";
+            icon: Icons.bolt;
+            selected: root.current-page == 6;
+            clicked => { root.navigate(6); }
+        }
+        NavItem {
+            label: "Reports";
+            icon: Icons.file;
+            selected: root.current-page == 7;
+            clicked => { root.navigate(7); }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        Rectangle {
+            height: 78px;
+            border-radius: 11px;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.border;
+            VerticalLayout {
+                padding: 11px;
+                spacing: 6px;
+                HorizontalLayout {
+                    spacing: 7px;
+                    cross-axis-alignment: center;
+                    AppIcon {
+                        source: Icons.shield;
+                        size: 14px;
+                        color: Theme.accent;
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, "Local by design");
+                        color: Theme.text-secondary;
+                        font-size: 11px;
+                        font-weight: 600;
+                    }
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, "No telemetry, accounts, or background service.");
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        Rectangle { height: 8px; }
+
+        NavItem {
+            label: "Settings";
+            icon: Icons.sliders;
+            selected: root.current-page == 8;
+            clicked => { root.navigate(8); }
+        }
+
+        Rectangle { height: 6px; }
+
+        HorizontalLayout {
+            height: 22px;
+            padding-left: 10px;
+            padding-right: 6px;
+            cross-axis-alignment: center;
+            Text {
+                text: Tr.tr(Tr.ru, "v" + root.app-version);
+                color: Theme.text-muted;
+                font-size: 10px;
+                vertical-alignment: center;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Badge {
+                label: root.portable ? "PORTABLE" : "INSTALLED";
+                tone: root.portable ? Theme.accent : Theme.text-muted;
+                fill: root.portable ? Theme.accent-soft : Theme.surface-raised;
+            }
+        }
+    }
+}

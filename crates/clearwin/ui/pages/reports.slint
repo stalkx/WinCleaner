@@ -1,0 +1,425 @@
+﻿import { Theme } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { ReportRow } from "../models.slint";
+import {
+    AppIcon,
+    Badge,
+    Bullet,
+    Card,
+    ChoiceChip,
+    Divider,
+    EmptyState,
+    PageHeader,
+    PageScroll,
+    PrimaryButton,
+    SecondaryButton,
+} from "../components.slint";
+import { Tr } from "../tr.slint";
+
+component ReportMetric inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+    in property <color> tone: Theme.text;
+
+    background: transparent;
+    min-width: 108px;
+    height: 46px;
+
+    VerticalLayout {
+        spacing: 1px;
+        Text {
+            text: Tr.tr(Tr.ru, root.value);
+            color: root.tone;
+            font-size: 20px;
+            font-weight: 650;
+            vertical-alignment: center;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: Theme.text-muted;
+            font-size: 10px;
+            font-weight: 500;
+        }
+    }
+}
+
+export component ReportsPage inherits PageScroll {
+    in property <bool> generating: false;
+    in property <string> status: "READY";
+    in property <string> headline: "Local activity reports";
+    in property <string> detail: "Generate a Markdown or HTML report from the operation journal stored on this computer. Nothing is uploaded.";
+    in property <string> records-text: "—";
+    in property <string> scans-text: "—";
+    in property <string> removed-text: "—";
+    in property <bool> removed-known: false;
+    in property <string> last-cleanup-text: "None yet";
+    in property <string> saved-text: "0";
+    in property <string> coverage-text: "";
+    in property <string> format: "markdown";
+    in property <string> reports-dir: "";
+    in property <string> last-generated: "";
+    in property <bool> has-reports: false;
+    in property <[ReportRow]> reports;
+
+    callback generate();
+    callback refresh();
+    callback open-folder();
+    callback open-report(string);
+    callback format-changed(string);
+    callback navigate(int);
+
+    // Header
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        PageHeader {
+            eyebrow: "REPORTS";
+            title: "Reports";
+            subtitle: "Audit what ClearWin has measured and removed, entirely on this computer.";
+        }
+        Rectangle { horizontal-stretch: 1; }
+        if root.generating : Badge {
+            label: "WRITING";
+            tone: Theme.warning;
+            fill: Theme.warning-soft;
+        }
+        SecondaryButton {
+            min-width: 98px;
+            compact: true;
+            label: "Refresh";
+            icon: Icons.refresh;
+            enabled: !root.generating;
+            clicked => { root.refresh(); }
+        }
+    }
+
+    // Status hero
+    Rectangle {
+        border-radius: 18px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+        clip: true;
+
+        HorizontalLayout {
+            padding: 22px;
+            spacing: 22px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 7px;
+
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    cross-axis-alignment: center;
+                    Rectangle {
+                        width: 7px;
+                        height: 7px;
+                        border-radius: 4px;
+                        background: root.generating ? Theme.warning : Theme.accent;
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, root.status);
+                        color: root.generating ? Theme.warning : Theme.accent;
+                        font-size: 10px;
+                        font-weight: 700;
+                        letter-spacing: 1.4px;
+                    }
+                    Badge {
+                        label: "LOCAL ONLY";
+                        tone: Theme.info;
+                        fill: Theme.info-soft;
+                    }
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.headline);
+                    color: Theme.text;
+                    font-size: 22px;
+                    font-weight: 650;
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.detail);
+                    color: Theme.text-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    max-width: 630px;
+                }
+
+                Rectangle { height: 2px; }
+
+                HorizontalLayout {
+                    spacing: 24px;
+                    ReportMetric {
+                        value: root.records-text;
+                        label: "Recorded operations";
+                    }
+                    ReportMetric {
+                        value: root.scans-text;
+                        label: "Scans";
+                    }
+                    ReportMetric {
+                        value: root.removed-text;
+                        label: "Removed by last cleanup";
+                        tone: root.removed-known ? Theme.accent : Theme.text-muted;
+                    }
+                    ReportMetric {
+                        value: root.saved-text;
+                        label: "Saved reports";
+                    }
+                }
+
+                if root.coverage-text != "" : Text {
+                    text: Tr.tr(Tr.ru, root.coverage-text);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, "Last cleanup:") + " " + Tr.tr(Tr.ru, root.last-cleanup-text);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+            }
+
+            Rectangle {
+                width: 250px;
+                border-radius: 14px;
+                background: Theme.accent-soft;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                VerticalLayout {
+                    padding: 15px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+                        Rectangle {
+                            width: 26px;
+                            height: 26px;
+                            border-radius: 8px;
+                            background: Theme.accent;
+                            AppIcon {
+                                x: 5px;
+                                y: 5px;
+                                size: 16px;
+                                source: Icons.file;
+                                color: Theme.accent-text;
+                                thickness: 2px;
+                            }
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, "Straight from the journal");
+                            color: Theme.text;
+                            font-size: 13px;
+                            font-weight: 650;
+                        }
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, "Reports contain only operations ClearWin actually recorded. Missing or malformed journal lines are skipped, never invented.");
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+                    Bullet { text: Tr.tr(Tr.ru, "No scripts or remote resources"); }
+                    Bullet { text: Tr.tr(Tr.ru, "Existing reports are never overwritten"); }
+                    Bullet { text: Tr.tr(Tr.ru, "Nothing leaves this computer"); }
+                }
+            }
+        }
+    }
+
+    // Create a report
+    Card {
+        title: "Create a report";
+        subtitle: "Choose a format, then write a dated file into the reports folder.";
+
+        HorizontalLayout {
+            spacing: 10px;
+            cross-axis-alignment: center;
+            Text {
+                text: Tr.tr(Tr.ru, "Format");
+                color: Theme.text-secondary;
+                font-size: 12px;
+                font-weight: 600;
+            }
+            ChoiceChip {
+                label: "Markdown";
+                selected: root.format == "markdown";
+                clicked => { root.format-changed("markdown"); }
+            }
+            ChoiceChip {
+                label: "HTML";
+                selected: root.format == "html";
+                clicked => { root.format-changed("html"); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            PrimaryButton {
+                min-width: 164px;
+                label: root.generating ? "Generating…" : "Generate report";
+                enabled: !root.generating;
+                clicked => { root.generate(); }
+            }
+        }
+
+        Divider {}
+
+        HorizontalLayout {
+            spacing: 10px;
+            cross-axis-alignment: center;
+            AppIcon {
+                source: Icons.folder;
+                size: 15px;
+                color: Theme.text-muted;
+            }
+            Text {
+                text: Tr.tr(Tr.ru, root.reports-dir);
+                color: Theme.text-muted;
+                font-size: 11px;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+            SecondaryButton {
+                min-width: 142px;
+                compact: true;
+                label: "Open folder";
+                icon: Icons.folder;
+                clicked => { root.open-folder(); }
+            }
+        }
+
+        if root.last-generated != "" : Text {
+            text: Tr.tr(Tr.ru, root.last-generated);
+            color: Theme.text-secondary;
+            font-size: 11px;
+            wrap: word-wrap;
+        }
+    }
+
+    // Saved reports
+    Card {
+        title: "Saved reports";
+        subtitle: "Newest first. Only files written by ClearWin are listed.";
+
+        if !root.has-reports : EmptyState {
+            icon: Icons.file;
+            title: "No reports yet";
+            body: "Generate a report to keep a dated Markdown or HTML copy of the operation journal.";
+        }
+
+        for row in root.reports : Rectangle {
+            border-radius: 12px;
+            background: Theme.surface-raised;
+            border-width: 1px;
+            border-color: Theme.border;
+
+            HorizontalLayout {
+                padding: 13px;
+                spacing: 12px;
+                cross-axis-alignment: center;
+
+                Rectangle {
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 9px;
+                    background: Theme.accent-soft;
+                    AppIcon {
+                        x: 8px;
+                        y: 8px;
+                        size: 18px;
+                        source: Icons.file;
+                        color: Theme.accent;
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text {
+                        text: Tr.tr(Tr.ru, row.name);
+                        color: Theme.text;
+                        font-size: 12px;
+                        font-weight: 600;
+                        font-family: "Cascadia Mono";
+                        overflow: elide;
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, row.when);
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                    }
+                }
+
+                Badge {
+                    label: row.format;
+                    tone: Theme.info;
+                    fill: Theme.info-soft;
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, row.size);
+                    color: Theme.text-secondary;
+                    font-size: 11px;
+                    font-weight: 600;
+                    width: 72px;
+                    horizontal-alignment: right;
+                }
+
+                SecondaryButton {
+                    min-width: 82px;
+                    compact: true;
+                    label: "Open";
+                    icon: Icons.arrow-right;
+                    clicked => { root.open-report(row.path); }
+                }
+            }
+        }
+    }
+
+    // Scope
+    Card {
+        title: "What a report contains";
+        subtitle: "Everything is derived from files ClearWin already stores locally.";
+        VerticalLayout {
+            spacing: 8px;
+            Bullet { text: Tr.tr(Tr.ru, "Every valid line in the operation journal, newest first."); }
+            Bullet { text: Tr.tr(Tr.ru, "Summary counts for scans, cleanups, dry runs, startup changes, and failures."); }
+            Bullet { text: Tr.tr(Tr.ru, "The last cleanup report, including per-category totals and skip reasons."); }
+            Bullet { text: Tr.tr(Tr.ru, "A clear notice when only the most recent operations fit in one report."); }
+            Text {
+                text: Tr.tr(Tr.ru, "A report is an audit record, not a backup or rollback journal. It cannot restore removed files, and it never includes file contents.");
+                color: Theme.text-muted;
+                font-size: 11px;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        AppIcon {
+            source: Icons.shield;
+            size: 14px;
+            color: Theme.text-muted;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, "Reports are generated locally and written only to the ClearWin data folder. No network request is made.");
+            color: Theme.text-muted;
+            font-size: 10px;
+            wrap: word-wrap;
+            horizontal-stretch: 1;
+        }
+        SecondaryButton {
+            compact: true;
+            label: "Dashboard";
+            clicked => { root.navigate(0); }
+        }
+    }
+}

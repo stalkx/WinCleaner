@@ -1,0 +1,918 @@
+# ClearWin Russian catalog.
+# Format: English source ||| Russian translation
+# Lines starting with # are ignored. Entries containing {} are templates.
+# English stays the source of truth; missing entries fall back to English.
+# The audit journal and generated reports are intentionally not translated.
+
+# --- Late additions ---
+{} physical ||| {} физических
+ClearWin inspects approved temporary folders and caches only. ||| ClearWin проверяет только одобренные временные папки и кэши.
+
+# --- Shell and navigation ---
+Safe Windows cleanup ||| Безопасная очистка Windows
+MAIN ||| ОСНОВНОЕ
+CLEANUP ||| ОЧИСТКА
+TOOLS ||| ИНСТРУМЕНТЫ
+Dashboard ||| Обзор
+Smart Scan ||| Умное сканирование
+Cleaner ||| Очистка
+Browsers ||| Браузеры
+Applications ||| Приложения
+Disk Analyzer ||| Анализ диска
+Startup ||| Автозагрузка
+Reports ||| Отчёты
+Settings ||| Настройки
+Local by design ||| Локально по умолчанию
+No telemetry, accounts, or background service. ||| Без телеметрии, аккаунтов и фоновой службы.
+PORTABLE ||| ПОРТАТИВНО
+INSTALLED ||| УСТАНОВЛЕНО
+USER PROFILE ||| ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ
+MACHINE ||| КОМПЬЮТЕР
+
+# --- Common controls ---
+Refresh ||| Обновить
+Refreshing... ||| Обновление...
+Cancel ||| Отмена
+Open ||| Открыть
+Open folder ||| Открыть папку
+Open logs ||| Открыть журналы
+Reset settings ||| Сбросить настройки
+Discard ||| Отменить
+Discard preview ||| Отменить предпросмотр
+Back to preview ||| Назад к предпросмотру
+Preview again ||| Повторить предпросмотр
+Build preview ||| Построить предпросмотр
+Measure again ||| Измерить снова
+Measure caches ||| Измерить кэш
+Detecting... ||| Обнаружение...
+Generating... ||| Создание...
+Reading... ||| Чтение...
+READY ||| ГОТОВО
+READING ||| ЧТЕНИЕ
+SCANNING ||| СКАНИРОВАНИЕ
+CANCELLING ||| ОТМЕНА
+CANCELLING PREVIEW ||| ОТМЕНА ПРЕДПРОСМОТРА
+CANCELLING MEASUREMENT ||| ОТМЕНА ИЗМЕРЕНИЯ
+BUILDING PREVIEW ||| ПОСТРОЕНИЕ ПРЕДПРОСМОТРА
+PREVIEW READY ||| ПРЕДПРОСМОТР ГОТОВ
+PREVIEW CANCELLED ||| ПРЕДПРОСМОТР ОТМЕНЁН
+CONFIRM ||| ПОДТВЕРДИТЬ
+MEASURING ||| ИЗМЕРЕНИЕ
+DETECTING ||| ОБНАРУЖЕНИЕ
+DRY RUN ||| ПРОБНЫЙ ЗАПУСК
+PERMANENT ||| БЕЗВОЗВРАТНО
+NOT MEASURED ||| НЕ ИЗМЕРЕНО
+NOT FOUND ||| НЕ НАЙДЕНО
+SENSITIVE ||| ЧУВСТВИТЕЛЬНО
+READ ONLY ||| ТОЛЬКО ЧТЕНИЕ
+UNAVAILABLE ||| НЕДОСТУПНО
+CLOSE APP ||| ЗАКРЫТЬ ПРИЛОЖЕНИЕ
+CLOSE BROWSER ||| ЗАКРЫТЬ БРАУЗЕР
+APPLYING CHANGE ||| ПРИМЕНЕНИЕ ИЗМЕНЕНИЯ
+APPLYING ||| ПРИМЕНЕНИЕ
+CHANGE FAILED ||| ИЗМЕНЕНИЕ НЕ УДАЛОСЬ
+LOCAL ONLY ||| ТОЛЬКО ЛОКАЛЬНО
+WRITING ||| ЗАПИСЬ
+REMOVABLE ||| СЪЁМНЫЙ
+ERROR ||| ОШИБКА
+GENERATING ||| СОЗДАНИЕ
+REMOVING ||| УДАЛЕНИЕ
+NOTHING TO REMOVE ||| НЕЧЕГО УДАЛЯТЬ
+CLEANUP CANCELLED ||| ОЧИСТКА ОТМЕНЕНА
+CLEANUP COMPLETE ||| ОЧИСТКА ЗАВЕРШЕНА
+DRY RUN COMPLETE ||| ПРОБНЫЙ ЗАПУСК ЗАВЕРШЁН
+MEASUREMENT CANCELLED ||| ИЗМЕРЕНИЕ ОТМЕНЕНО
+SCAN CANCELLED ||| СКАНИРОВАНИЕ ОТМЕНЕНО
+SCAN COMPLETE ||| СКАНИРОВАНИЕ ЗАВЕРШЕНО
+NO CACHE FOLDERS ||| НЕТ ПАПОК КЭША
+Selected ||| Выбрано
+Files ||| Файлы
+Measured ||| Измерено
+Cache files ||| Файлы кэша
+Duration ||| Длительность
+Entries ||| Записи
+Enabled ||| Включено
+Disabled ||| Отключено
+Skipped ||| Пропущено
+Recorded operations ||| Записанные операции
+Scans ||| Сканирования
+Removed by last cleanup ||| Удалено последней очисткой
+Saved reports ||| Сохранённые отчёты
+None yet ||| Пока нет
+Format ||| Формат
+Generate report ||| Создать отчёт
+Version ||| Версия
+Build ||| Сборка
+License ||| Лицензия
+Network access ||| Доступ к сети
+Telemetry ||| Телеметрия
+None ||| Нет
+None required ||| Не требуется
+Dark ||| Тёмная
+Light ||| Светлая
+Errors ||| Ошибки
+Warnings ||| Предупреждения
+Normal ||| Обычный
+Verbose ||| Подробный
+Never ||| Никогда
+Unknown filesystem ||| Неизвестная файловая система
+Running low on space ||| Мало места
+Healthy capacity ||| Ёмкость в норме
+All fixed volumes ||| Все фиксированные тома
+Unavailable ||| Недоступно
+Not measured ||| Не измерено
+Not installed ||| Не установлено
+Not on this PC ||| Нет на этом ПК
+No cache files ||| Нет файлов кэша
+No cache files were deleted ||| Файлы кэша не удалялись
+No cache files were removed ||| Файлы кэша не удалялись
+No files were removed ||| Файлы не удалялись
+Nothing has been removed ||| Ничего не удалено
+Nothing was deleted ||| Ничего не удалено
+Would reclaim ||| Можно освободить
+Would remove ||| Будет удалено
+Would remove so far ||| Будет удалено пока
+Ready to remove ||| Готово к удалению
+Ready to scan ||| Готово к сканированию
+Rescan needed ||| Требуется повторное сканирование
+Validating without deleting ||| Проверка без удаления
+Validating cache without deleting ||| Проверка кэша без удаления
+Removing reviewed files ||| Удаление проверенных файлов
+Removing reviewed cache files ||| Удаление проверенных файлов кэша
+Files found ||| Найдено файлов
+Files so far ||| Файлов пока
+Files in preview ||| Файлов в предпросмотре
+Files removed ||| Файлы удалены
+Validated so far ||| Проверено пока
+Measured so far ||| Измерено пока
+Measured before cancel ||| Измерено до отмены
+Cache sizes measured ||| Размеры кэша измерены
+CACHES MEASURED ||| КЭШ ИЗМЕРЕН
+Partial cache sizes kept ||| Частичные размеры кэша сохранены
+Opened {} ||| Открыто {}
+Analyzing a folder. Nothing is being modified. ||| Анализ папки. Ничего не изменяется.
+Analysis failed ||| Анализ не удался
+Measuring {} ||| Измерение {}
+Disable ||| Отключить
+Enable ||| Включить
+Apply ||| Применить
+Start scan ||| Начать сканирование
+Scan again ||| Сканировать снова
+Cancel scan ||| Отменить сканирование
+Cancel cleanup ||| Отменить очистку
+Cancel preview ||| Отменить предпросмотр
+Cancel measuring ||| Отменить измерение
+Cancel analysis ||| Отменить анализ
+Up one folder ||| На уровень выше
+Analyze again ||| Анализировать снова
+Confirm deletion ||| Подтвердить удаление
+Delete permanently ||| Удалить безвозвратно
+Remove permanently ||| Удалить безвозвратно
+Run dry run ||| Пробный запуск
+Run Smart Scan ||| Запустить умное сканирование
+Remove cache ||| Удалить кэш
+Delete cache ||| Удалить кэш
+Go back ||| Назад
+Open Smart Scan ||| Открыть умное сканирование
+Review cleaner ||| Перейти к очистке
+
+# --- Dashboard ---
+OVERVIEW ||| ОБЗОР
+A factual overview of this PC. Nothing changes without your approval. ||| Фактический обзор этого ПК. Ничего не меняется без вашего согласия.
+SMART SCAN ||| УМНОЕ СКАНИРОВАНИЕ
+See what can be safely reclaimed ||| Посмотрите, что можно безопасно освободить
+Scan approved temporary locations and caches, measure recoverable space, then review every item before anything is removed. ||| Сканируйте одобренные временные папки и кэши, измеряйте освобождаемое место, затем просмотрите каждый элемент перед удалением.
+Recoverable ||| Можно освободить
+Last scan ||| Последнее сканирование
+Safety first ||| Безопасность прежде всего
+Policies enforced by the core engine - not just the interface. ||| Правила применяет ядро, а не только интерфейс.
+Only approved cleanup locations ||| Только одобренные места очистки
+No registry cleaning, ever ||| Никакой очистки реестра
+Preview and confirm before delete ||| Предпросмотр и подтверждение перед удалением
+Personal folders are protected ||| Личные папки защищены
+Storage ||| Хранилище
+Live capacity of every detected volume ||| Текущая ёмкость каждого обнаруженного тома
+No volumes detected ||| Тома не обнаружены
+ClearWin could not read volume information. Try Refresh. ||| ClearWin не удалось прочитать сведения о томах. Попробуйте обновить.
+Removable drives are listed above but excluded from this summary. ClearWin reads capacity only - it does not index personal files here. ||| Съёмные диски показаны выше, но не входят в эту сводку. ClearWin читает только ёмкость и не индексирует здесь личные файлы.
+This system ||| Эта система
+Reported by Windows at capture time ||| По данным Windows на момент снимка
+Operating system ||| Операционная система
+OS version ||| Версия ОС
+Computer ||| Компьютер
+Processor ||| Процессор
+Cores ||| Ядра
+Memory ||| Память
+Uptime ||| Время работы
+Values refresh on demand ||| Значения обновляются по запросу
+Recent activity ||| Недавняя активность
+A local journal of scans and cleanups. Never uploaded. ||| Локальный журнал сканирований и очисток. Никогда не отправляется.
+No activity yet ||| Активности пока нет
+Completed scans and cleanups appear here. Removal always starts from a reviewed preview. ||| Завершённые сканирования и очистки появятся здесь. Удаление всегда начинается с проверенного предпросмотра.
+ClearWin inspects only approved temporary locations. Windows, Program Files, and personal folders are protected by policy. ||| ClearWin проверяет только одобренные временные папки. Windows, Program Files и личные папки защищены правилами.
+No volumes were reported by Windows. ||| Windows не сообщила о томах.
+No standard user folders were found. Use a drive below. ||| Стандартные папки пользователя не найдены. Используйте диск ниже.
+
+# --- Smart Scan page ---
+CLEANUP PREVIEW ||| ПРЕДПРОСМОТР ОЧИСТКИ
+Measure disposable files in approved locations. Nothing is removed. ||| Измеряет временные файлы в одобренных местах. Ничего не удаляется.
+Measured categories ||| Измеренные категории
+Approved folders only. Every size is read from file metadata. ||| Только одобренные папки. Каждый размер читается из метаданных файла.
+User temporary files ||| Временные файлы пользователя
+Windows temporary files ||| Временные файлы Windows
+Thumbnail & icon cache ||| Кэш эскизов и значков
+Crash dumps (sensitive) ||| Аварийные дампы (чувствительно)
+Categories reviewed ||| Проверенные категории
+No estimates. No simulated results. Sizes reflect the files present at scan time. ||| Без оценок и симуляций. Размеры отражают файлы на момент сканирования.
+Scanning approved locations ||| Сканирование одобренных мест
+Results appear here as each category finishes. You can cancel at any time without changing anything on disk. ||| Результаты появляются по мере завершения категорий. Можно отменить в любой момент, ничего не меняя на диске.
+No measurements yet ||| Измерений пока нет
+Start a Smart Scan to measure temporary files and caches. ClearWin only reads metadata from approved locations. ||| Запустите умное сканирование, чтобы измерить временные файлы и кэши. ClearWin читает только метаданные в одобренных местах.
+What this scan does - and does not do ||| Что делает это сканирование, а что нет
+This scan is read-only. Cleanup previews and removes only files from these four approved categories. ||| Это сканирование только для чтения. Очистка создаёт предпросмотр и удаляет файлы только из этих четырёх одобренных категорий.
+Every root is re-validated by the safety policy before it is walked. ||| Каждый корень повторно проверяется правилами безопасности перед обходом.
+Reparse points, junctions, and symbolic links are never followed. ||| Точки повторной обработки, соединения и символические ссылки никогда не обходятся.
+Windows, Program Files, and personal folders are excluded by policy. ||| Windows, Program Files и личные папки исключены правилами.
+Unreadable files are counted and reported, never silently included. ||| Нечитаемые файлы подсчитываются и показываются, а не добавляются молча.
+This page is read-only. Cancelling a scan only stops the traversal; it never changes files. ||| Эта страница только для чтения. Отмена сканирования лишь останавливает обход и никогда не меняет файлы.
+The Cleaner page builds a preview from your selection and rechecks every file through an open handle before deletion. This scan covers system temp and cache categories only; browser caches are measured on the Browsers page, and application caches on the Applications page. ||| Страница очистки строит предпросмотр из выбранных категорий и повторно проверяет каждый файл через открытый дескриптор перед удалением. Это сканирование охватывает только системные временные файлы и кэш; кэши браузеров измеряются на странице «Браузеры», а кэши приложений — на странице «Приложения».
+
+# --- Cleaner page ---
+Review validated files, then decide. Every removal is permanent. ||| Просмотрите проверенные файлы и примите решение. Каждое удаление необратимо.
+Locked, read-only, moved, or changed files are skipped automatically. ||| Заблокированные, доступные только для чтения, перемещённые или изменённые файлы пропускаются автоматически.
+Every file is checked against approved cleanup roots, then rechecked through an open handle immediately before removal. ||| Каждый файл проверяется по одобренным корням очистки, а затем повторно проверяется через открытый дескриптор непосредственно перед удалением.
+No system or personal folders ||| Без системных и личных папок
+No links or junctions followed ||| Ссылки и соединения не обходятся
+No registry changes ||| Без изменений реестра
+No silent removal ||| Без молчаливого удаления
+This action cannot be undone ||| Это действие нельзя отменить
+Approve only if the preview list above is what you expect. Files are removed permanently. ||| Подтверждайте, только если список предпросмотра соответствует ожиданиям. Файлы удаляются безвозвратно.
+Cleanup categories ||| Категории очистки
+Sizes come from the last Smart Scan. The preview always measures the current files again. ||| Размеры берутся из последнего умного сканирования. Предпросмотр всегда заново измеряет текущие файлы.
+No cleanup categories are available on this PC. ||| На этом ПК нет доступных категорий очистки.
+A Smart Scan is running. Wait for it to finish before building a cleanup preview. ||| Идёт умное сканирование. Дождитесь его завершения перед построением предпросмотра очистки.
+These four system categories live here. Recycle Bin and installer leftovers are not touched. Browser caches are handled on the Browsers page and application caches on the Applications page. ||| Здесь находятся эти четыре системные категории. Корзина и остатки установщиков не затрагиваются. Кэши браузеров обрабатываются на странице «Браузеры», а кэши приложений — на странице «Приложения».
+Cleanup result ||| Результат очистки
+Preview breakdown ||| Состав предпросмотра
+Persisted locally in data\last_cleanup.json. No file list is uploaded or retained in the report. ||| Сохраняется локально в data\last_cleanup.json. Список файлов не отправляется и не сохраняется в отчёте.
+These files passed the safety checks. Nothing has been removed yet. ||| Эти файлы прошли проверки безопасности. Пока ничего не удалено.
+Preview mode is on ||| Включён режим предпросмотра
+Permanent deletion ||| Безвозвратное удаление
+The next step validates every file and deletes nothing. Turn off preview mode in Settings to clean for real. ||| Следующий шаг проверит каждый файл и ничего не удалит. Отключите режим предпросмотра в настройках, чтобы удалять по-настоящему.
+You will see one final confirmation before any file is removed. ||| Перед удалением любого файла появится окончательное подтверждение.
+Pressing the button starts permanent deletion. The preview itself is always required. ||| Нажатие кнопки запускает безвозвратное удаление. Предпросмотр обязателен всегда.
+Pressing the button starts permanent deletion. The preview is always required. ||| Нажатие кнопки запускает безвозвратное удаление. Предпросмотр обязателен всегда.
+How cleanup works ||| Как работает очистка
+Three explicit steps. A scan never removes anything. ||| Три явных шага. Сканирование никогда ничего не удаляет.
+Select the categories you want to review. Safe categories are selected by default; sensitive categories start off. ||| Выберите категории для просмотра. Безопасные категории выбраны по умолчанию, чувствительные — выключены.
+Build a preview. ClearWin opens every candidate with delete access and records its identity, size, and final path without deleting it. ||| Постройте предпросмотр. ClearWin открывает каждый кандидат с правом удаления и записывает его идентичность, размер и итоговый путь, ничего не удаляя.
+Approve removal. Each file is rechecked through an open handle first; locked, changed, moved, and read-only files are skipped with a reason. ||| Подтвердите удаление. Каждый файл сначала повторно проверяется через открытый дескриптор; заблокированные, изменённые, перемещённые и доступные только для чтения файлы пропускаются с указанием причины.
+Preview mode in Settings simulates the final step. The Recycle Bin is not used: approved removal is permanent. ||| Режим предпросмотра в настройках имитирует последний шаг. Корзина не используется: одобренное удаление необратимо.
+Cleanup is deny-by-default: approved roots only, no reparse traversal, and no removal without an explicit preview and approval. ||| Очистка запрещена по умолчанию: только одобренные корни, без обхода точек повторной обработки и без удаления без явного предпросмотра и подтверждения.
+
+# --- Reports page ---
+REPORTS ||| ОТЧЁТЫ
+Audit what ClearWin has measured and removed, entirely on this computer. ||| Проверяйте, что ClearWin измерил и удалил, полностью на этом компьютере.
+Local activity reports ||| Локальные отчёты об активности
+Generate a Markdown or HTML report from the operation journal stored on this computer. Nothing is uploaded. ||| Создайте отчёт Markdown или HTML из журнала операций на этом компьютере. Ничего не отправляется.
+Straight from the journal ||| Прямо из журнала
+Reports contain only operations ClearWin actually recorded. Missing or malformed journal lines are skipped, never invented. ||| Отчёты содержат только те операции, которые ClearWin действительно записал. Пропущенные или повреждённые строки журнала пропускаются, а не выдумываются.
+No scripts or remote resources ||| Без скриптов и удалённых ресурсов
+Existing reports are never overwritten ||| Существующие отчёты никогда не перезаписываются
+Nothing leaves this computer ||| Ничего не покидает этот компьютер
+Create a report ||| Создать отчёт
+Choose a format, then write a dated file into the reports folder. ||| Выберите формат, затем запишите датированный файл в папку отчётов.
+Newest first. Only files written by ClearWin are listed. ||| Сначала новые. Показаны только файлы, созданные ClearWin.
+No reports yet ||| Отчётов пока нет
+Generate a report to keep a dated Markdown or HTML copy of the operation journal. ||| Создайте отчёт, чтобы сохранить датированную копию журнала операций в Markdown или HTML.
+What a report contains ||| Что содержит отчёт
+Everything is derived from files ClearWin already stores locally. ||| Всё берётся из файлов, которые ClearWin уже хранит локально.
+Every valid line in the operation journal, newest first. ||| Каждая корректная строка журнала операций, сначала новые.
+Summary counts for scans, cleanups, dry runs, startup changes, and failures. ||| Сводные счётчики сканирований, очисток, пробных запусков, изменений автозагрузки и сбоев.
+The last cleanup report, including per-category totals and skip reasons. ||| Последний отчёт об очистке, включая итоги по категориям и причины пропуска.
+A clear notice when only the most recent operations fit in one report. ||| Понятное уведомление, если в отчёт помещаются только последние операции.
+A report is an audit record, not a backup or rollback journal. It cannot restore removed files, and it never includes file contents. ||| Отчёт — это аудиторская запись, а не резервная копия или журнал отката. Он не восстанавливает удалённые файлы и никогда не включает их содержимое.
+Reports are generated locally and written only to the ClearWin data folder. No network request is made. ||| Отчёты создаются локально и записываются только в папку данных ClearWin. Сетевые запросы не выполняются.
+
+# --- Settings page ---
+PREFERENCES ||| НАСТРОЙКИ
+Local preferences, stored in a plain TOML file you can inspect and move. ||| Локальные настройки в обычном файле TOML, который можно просмотреть и перенести.
+Appearance ||| Внешний вид
+ClearWin uses its own theme and never changes your Windows theme. ||| ClearWin использует собственную тему и никогда не меняет тему Windows.
+Language ||| Язык
+English ||| English
+Русский ||| Русский
+Interface language. The journal and reports keep the language they were recorded in. ||| Язык интерфейса. Журнал и отчёты сохраняют язык, на котором были записаны.
+Safety & confirmations ||| Безопасность и подтверждения
+Cleanup always requires a preview that you build and review first. ||| Очистка всегда требует предпросмотра, который вы строите и проверяете.
+Confirm before deleting ||| Подтверждать перед удалением
+Add a final approval card after the preview. When off, choosing Remove permanently starts deletion immediately. ||| Добавляет окончательное подтверждение после предпросмотра. Если выключено, выбор «Удалить безвозвратно» сразу запускает удаление.
+Start cleanups in preview mode ||| Запускать очистку в режиме предпросмотра
+Recheck every planned file through an open handle and report what would be removed, without deleting anything. ||| Повторно проверяет каждый запланированный файл через открытый дескриптор и сообщает, что было бы удалено, ничего не удаляя.
+A preview is always required. Approved files are deleted permanently; the Recycle Bin is never used. ||| Предпросмотр обязателен всегда. Одобренные файлы удаляются безвозвратно; Корзина не используется.
+Diagnostics ||| Диагностика
+Local logs help diagnose filesystem permission and locked-file issues. ||| Локальные журналы помогают диагностировать проблемы с правами доступа и заблокированными файлами.
+Log level ||| Уровень журналирования
+Changes take effect after restarting ClearWin. ||| Изменения вступают в силу после перезапуска ClearWin.
+Log folder ||| Папка журналов
+Data & portability ||| Данные и портативность
+Everything ClearWin stores stays on this computer. ||| Всё, что хранит ClearWin, остаётся на этом компьютере.
+Configuration file ||| Файл конфигурации
+History, reports, and logs ||| История, отчёты и журналы
+Portable mode is active: ClearWin writes settings and logs next to the executable, so the whole folder can move to a USB drive. ||| Активен портативный режим: ClearWin записывает настройки и журналы рядом с исполняемым файлом, поэтому всю папку можно перенести на USB-накопитель.
+The executable folder is read-only, so ClearWin stores settings in your roaming profile and data in your local profile. ||| Папка с исполняемым файлом доступна только для чтения, поэтому ClearWin хранит настройки в перемещаемом профиле, а данные — в локальном профиле.
+About ClearWin ||| О ClearWin
+A safety-first, portable Windows cleaner ||| Портативная очистка Windows с приоритетом безопасности
+Reset returns every preference to its safe default. No files or logs are deleted. ||| Сброс возвращает все настройки к безопасным значениям по умолчанию. Файлы и журналы не удаляются.
+
+# --- Startup page ---
+STARTUP ||| АВТОЗАГРУЗКА
+Inspect what starts with Windows and change its status safely. ||| Просматривайте, что запускается вместе с Windows, и безопасно меняйте статус.
+Review what starts with Windows. ClearWin never removes an entry. ||| Просмотрите, что запускается вместе с Windows. ClearWin никогда не удаляет записи.
+Reading startup entries ||| Чтение записей автозагрузки
+Never removed ||| Никогда не удаляется
+Disabling uses the same StartupApproved status as Windows Task Manager. The startup entry itself is kept. ||| Отключение использует тот же статус StartupApproved, что и Диспетчер задач Windows. Сама запись автозагрузки сохраняется.
+Explicit confirmation for every change ||| Явное подтверждение каждого изменения
+Applies at the next sign-in ||| Применяется при следующем входе
+No registry cleaning ||| Без очистки реестра
+Startup entries ||| Записи автозагрузки
+Per-user and machine Run keys plus both Startup folders. Scheduled tasks and services are not shown. ||| Пользовательские и общие ключи Run, а также обе папки автозагрузки. Запланированные задачи и службы не показываются.
+Reading startup entries from Windows. ||| Чтение записей автозагрузки из Windows.
+No startup entries found ||| Записи автозагрузки не найдены
+Windows reported no entries in the Run keys or Startup folders. ||| Windows не сообщила о записях в ключах Run или папках автозагрузки.
+Publisher unavailable ||| Издатель недоступен
+What this page does not change ||| Что эта страница не меняет
+Only the documented startup locations are inspected. ||| Проверяются только документированные места автозагрузки.
+Startup entries are never deleted or removed from their Run key. ||| Записи автозагрузки никогда не удаляются и не убираются из ключа Run.
+Disabling writes only the StartupApproved status used by Task Manager. ||| Отключение записывает только статус StartupApproved, используемый Диспетчером задач.
+Scheduled tasks, services, drivers, and logon scripts are out of scope. ||| Запланированные задачи, службы, драйверы и сценарии входа не входят в область.
+Machine-wide changes may require administrator permission; failures are reported, not hidden. ||| Общие изменения могут требовать прав администратора; сбои показываются, а не скрываются.
+A change takes effect the next time you sign in. Already running applications are not stopped. Publisher and description are read from the version resource of the executable when present. ||| Изменение вступает в силу при следующем входе. Уже запущенные приложения не останавливаются. Издатель и описание читаются из ресурса версии исполняемого файла, если он есть.
+Startup inspection is local-only. ClearWin never removes an entry automatically and never edits the Run keys themselves. ||| Проверка автозагрузки выполняется только локально. ClearWin никогда не удаляет записи автоматически и не редактирует сами ключи Run.
+
+# --- Disk Analyzer page ---
+STORAGE ||| ХРАНИЛИЩЕ
+Understand where storage is used, folder by folder. Read-only. ||| Поймите, где используется место, папка за папкой. Только чтение.
+No percentage is shown while walking because the total is measured, not estimated. You can cancel at any time. ||| Проценты во время обхода не показываются, потому что итог измеряется, а не оценивается. Можно отменить в любой момент.
+Read-only by design ||| Только чтение по умолчанию
+The analyzer only reads metadata. It cannot delete, move, or rename a file, and it does not follow junctions or symbolic links. ||| Анализатор читает только метаданные. Он не может удалять, перемещать или переименовывать файлы и не обходит соединения и символические ссылки.
+Real sizes from readable files only ||| Реальные размеры только читаемых файлов
+Unreadable items are counted, not guessed ||| Нечитаемые элементы подсчитываются, а не оцениваются
+Start here ||| Начните здесь
+Only folders that exist on this computer are listed. Every measurement is read-only. ||| Показаны только папки, существующие на этом компьютере. Все измерения только для чтения.
+Storage overview ||| Обзор хранилища
+Reported by Windows. Click a drive to analyze its root folder. ||| По данным Windows. Нажмите на диск, чтобы проанализировать его корневую папку.
+Current location ||| Текущее расположение
+The folder that produced the results below. ||| Папка, по которой получены результаты ниже.
+Folders in this location ||| Папки в этом расположении
+Largest first. Click a folder to analyze it. Sizes include everything below that folder. ||| Сначала крупные. Нажмите на папку, чтобы проанализировать её. Размеры включают всё внутри папки.
+No subfolders here ||| Здесь нет подпапок
+This folder may contain only files. Large files are listed separately below. ||| В этой папке могут быть только файлы. Крупные файлы перечислены отдельно ниже.
+Largest files ||| Крупнейшие файлы
+Across this folder and everything below it, largest first. Click a file to open its containing folder. ||| По этой папке и всему внутри неё, сначала крупные. Нажмите на файл, чтобы открыть содержащую его папку.
+No files found ||| Файлы не найдены
+No readable regular files were found in this location. ||| В этом расположении не найдено читаемых обычных файлов.
+What this page does not do ||| Что эта страница не делает
+The analyzer is intentionally separate from cleanup. ||| Анализатор намеренно отделён от очистки.
+It never deletes, moves, compresses, or renames a file. ||| Он никогда не удаляет, не перемещает, не сжимает и не переименовывает файлы.
+It never follows junctions, symbolic links, or other reparse points. ||| Он никогда не обходит соединения, символические ссылки и другие точки повторной обработки.
+It does not estimate unreadable folders. They are counted as skipped. ||| Он не оценивает нечитаемые папки. Они считаются пропущенными.
+It does not upload paths, sizes, or file names anywhere. ||| Он никуда не отправляет пути, размеры и имена файлов.
+Cleanup remains on the Cleaner, Browser, and Applications pages, where every file is revalidated by handle and removal requires an explicit preview and approval. ||| Очистка остаётся на страницах «Очистка», «Браузеры» и «Приложения», где каждый файл повторно проверяется через дескриптор, а удаление требует явного предпросмотра и подтверждения.
+Disk analysis is local-only and read-only. ClearWin keeps no background index and performs no network access. ||| Анализ диска выполняется только локально и только для чтения. ClearWin не ведёт фоновый индекс и не обращается к сети.
+See what is using your disk ||| Посмотрите, что занимает диск
+Choose a starting folder. ClearWin measures real file sizes and never changes anything. ||| Выберите начальную папку. ClearWin измеряет реальные размеры файлов и ничего не меняет.
+This is already a drive root. ||| Это уже корень диска.
+That folder is not available on this computer. ||| Эта папка недоступна на этом компьютере.
+The selected folder is unavailable. ||| Выбранная папка недоступна.
+Choose a folder to analyze first. ||| Сначала выберите папку для анализа.
+Analyze a folder before going up. ||| Проанализируйте папку перед переходом выше.
+No data in the standard location. ||| В стандартном расположении нет данных.
+Home folder ||| Домашняя папка
+Local application data ||| Локальные данные приложений
+Program Files ||| Program Files
+
+# --- Browsers page ---
+BROWSERS ||| БРАУЗЕРЫ
+Browser Cleaner ||| Очистка браузеров
+Rebuildable Chrome, Edge, and Firefox caches. Never credentials. ||| Восстанавливаемые кэши Chrome, Edge и Firefox. Никогда не учётные данные.
+Cache only ||| Только кэш
+Only cache folders are selected. Sign-in data, cookies, history, passwords, bookmarks, local storage, sessions, and extensions are outside this feature by design. ||| Выбраны только папки кэша. Данные входа, файлы cookie, история, пароли, закладки, локальное хранилище, сеансы и расширения намеренно вне этой функции.
+Detects running browsers first ||| Сначала обнаруживает запущенные браузеры
+Revalidates every file by handle ||| Повторно проверяет каждый файл через дескриптор
+No Recycle Bin, no registry ||| Без Корзины и реестра
+Only browser cache files are affected. Approve only if the preview matches what you expect. ||| Затрагиваются только файлы кэша браузера. Подтверждайте, только если предпросмотр соответствует ожиданиям.
+Detected browsers ||| Обнаруженные браузеры
+Profile folders are read from the standard per-user locations. Running browsers are never touched. ||| Папки профилей читаются из стандартных пользовательских расположений. Запущенные браузеры не затрагиваются.
+Looking for Chrome, Edge, and Firefox. ||| Поиск Chrome, Edge и Firefox.
+No supported browsers were detected. ||| Поддерживаемые браузеры не обнаружены.
+Cache profiles ||| Профили кэша
+Select individual profiles. Sizes appear after measuring and are revalidated by the preview. ||| Выберите отдельные профили. Размеры появляются после измерения и повторно проверяются предпросмотром.
+No browser profiles with supported cache folders were found. Open a browser once, then refresh. ||| Не найдено профилей браузера с поддерживаемыми папками кэша. Откройте браузер один раз и обновите.
+Detection has not finished yet. ||| Обнаружение ещё не завершено.
+Cache sizes are not measured yet. Measuring is read-only and only reads cache folders. ||| Размеры кэша ещё не измерены. Измерение только читает папки кэша.
+Browser cleanup result ||| Результат очистки браузера
+Recorded locally in the activity journal. No cache file list is uploaded. ||| Записано локально в журнал активности. Список файлов кэша не отправляется.
+These cache files passed the safety checks. Nothing has been removed yet. ||| Эти файлы кэша прошли проверки безопасности. Пока ничего не удалено.
+The next step validates every cache file and deletes nothing. Turn off preview mode in Settings to clean for real. ||| Следующий шаг проверит каждый файл кэша и ничего не удалит. Отключите режим предпросмотра в настройках, чтобы удалять по-настоящему.
+You will see one final confirmation before any cache file is removed. ||| Перед удалением любого файла кэша появится окончательное подтверждение.
+Never touched by this page ||| Эту страницу никогда не затрагивает
+Browser data that is personal, security-sensitive, or required to stay signed in. ||| Данные браузера, которые являются личными, чувствительными или нужны для сохранения входа.
+Cookies, site storage, IndexedDB, and service-worker data ||| Файлы cookie, хранилище сайтов, IndexedDB и данные service worker
+Browsing history, downloads, and session restore files ||| История просмотров, загрузки и файлы восстановления сеанса
+Saved passwords, passkeys, autofill, and sign-in tokens ||| Сохранённые пароли, ключи доступа, автозаполнение и токены входа
+Bookmarks, extensions, and browser profile settings ||| Закладки, расширения и настройки профиля браузера
+Only Chrome, Edge, and Firefox are supported. Other browsers are reported honestly and never guessed. No cache folder is deleted while its browser is running. ||| Поддерживаются только Chrome, Edge и Firefox. Другие браузеры показываются честно и никогда не угадываются. Папка кэша не удаляется, пока браузер запущен.
+Browser cleanup uses the same deny-by-default policy as the Cleaner: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очистка браузеров использует ту же политику запрета по умолчанию, что и очистка: только обнаруженные корни кэша, повторная проверка через дескриптор и никакого удаления без явного предпросмотра и подтверждения.
+
+# --- Applications page ---
+APPLICATIONS ||| ПРИЛОЖЕНИЯ
+Application Cleaner ||| Очистка приложений
+Rebuildable caches for common desktop apps. Never personal data. ||| Восстанавливаемые кэши распространённых приложений. Никогда не личные данные.
+Only known cache folders are selected. Messages, accounts, settings, saves, installed games, and session data are outside this feature by design. ||| Выбраны только известные папки кэша. Сообщения, аккаунты, настройки, сохранения, установленные игры и данные сеансов намеренно вне этой функции.
+Detects running applications first ||| Сначала обнаруживает запущенные приложения
+Only application cache files are affected. Approve only if the preview matches what you expect. ||| Затрагиваются только файлы кэша приложений. Подтверждайте, только если предпросмотр соответствует ожиданиям.
+Detected applications ||| Обнаруженные приложения
+Only standard per-user and program-files locations are checked. Running applications are never modified or cleaned. ||| Проверяются только стандартные пользовательские расположения и Program Files. Запущенные приложения не изменяются и не очищаются.
+Looking for supported applications. ||| Поиск поддерживаемых приложений.
+No supported applications were detected. ||| Поддерживаемые приложения не обнаружены.
+Application cleanup result ||| Результат очистки приложений
+Recorded locally in the activity journal. No file list is uploaded. ||| Записано локально в журнал активности. Список файлов не отправляется.
+Application data that is personal, security-sensitive, or required to keep working. ||| Данные приложений, которые являются личными, чувствительными или нужны для работы.
+Messages, chats, attachments, and cached media you saved ||| Сообщения, чаты, вложения и сохранённые медиафайлы
+Accounts, sign-in state, tokens, and session files ||| Аккаунты, состояние входа, токены и файлы сеансов
+Settings, local databases, and user profiles ||| Настройки, локальные базы данных и профили пользователей
+Installed games, game saves, workshop content, and cloud saves ||| Установленные игры, сохранения, контент мастерской и облачные сохранения
+Editor settings, extensions, workspace storage, and local history ||| Настройки редактора, расширения, хранилище рабочих областей и локальная история
+Only Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, and Telegram Desktop are supported. Other applications are reported honestly and never guessed. No cache folder is deleted while its application is running. ||| Поддерживаются только Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher и Telegram Desktop. Другие приложения показываются честно и никогда не угадываются. Папка кэша не удаляется, пока приложение запущено.
+Application cleanup uses the same deny-by-default policy as the Cleaner: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очистка приложений использует ту же политику запрета по умолчанию, что и очистка: только обнаруженные корни кэша, повторная проверка через дескриптор и никакого удаления без явного предпросмотра и подтверждения.
+Choose application caches to review ||| Выберите кэши приложений для просмотра
+Choose cache folders to review ||| Выберите папки кэша для просмотра
+No application caches selected ||| Кэши приложений не выбраны
+No application cache folders detected ||| Папки кэша приложений не обнаружены
+No application cache folders were detected. ||| Папки кэша приложений не обнаружены.
+No eligible cache files found ||| Подходящие файлы кэша не найдены
+No eligible files found ||| Подходящие файлы не найдены
+No eligible cache files were found in the preview. ||| В предпросмотре не найдено подходящих файлов кэша.
+No eligible files were found in the preview. ||| В предпросмотре не найдено подходящих файлов.
+No files in the selected applications passed the safety checks. Nothing will be removed. ||| Ни один файл в выбранных приложениях не прошёл проверки безопасности. Ничего не будет удалено.
+No files in the selected browser profiles passed the safety checks. Nothing will be removed. ||| Ни один файл в выбранных профилях браузера не прошёл проверки безопасности. Ничего не будет удалено.
+No files in the selected categories passed the safety checks. Nothing will be removed. ||| Ни один файл в выбранных категориях не прошёл проверки безопасности. Ничего не будет удалено.
+Select at least one application with cache folders. ||| Выберите хотя бы одно приложение с папками кэша.
+Build an application cache preview first. ||| Сначала постройте предпросмотр кэша приложений.
+An application cleanup is already running. ||| Очистка приложений уже выполняется.
+Application preview cancelled. Nothing was removed. ||| Предпросмотр приложений отменён. Ничего не удалено.
+Application preview discarded. Nothing was removed. ||| Предпросмотр приложений отменён. Ничего не удалено.
+Application deletion cancelled. Nothing was removed. ||| Удаление приложений отменено. Ничего не удалено.
+Application preview stopped ||| Предпросмотр приложений остановлен
+Application cleanup stopped ||| Очистка приложений остановлена
+Application cache removed ||| Кэш приложений удалён
+Application cache scan ||| Сканирование кэша приложений
+Application cache cleanup ||| Очистка кэша приложений
+Application cache dry run ||| Пробный запуск кэша приложений
+Application dry run ||| Пробный запуск приложений
+Cache sizes are not measured yet. Measuring is read-only and only reads known cache folders. ||| Размеры кэша ещё не измерены. Измерение только читает известные папки кэша.
+Cache folders ||| Папки кэша
+No cache folders selected ||| Папки кэша не выбраны
+No cache profiles ||| Нет профилей кэша
+No cache ||| Нет кэша
+No cache folders ||| Нет папок кэша
+No browser cache folders were detected. ||| Папки кэша браузеров не обнаружены.
+No browser cache profiles detected ||| Профили кэша браузеров не обнаружены
+No supported browser data found ||| Поддерживаемые данные браузеров не найдены
+No supported application data found ||| Поддерживаемые данные приложений не найдены
+No profile data in the standard per-user location. ||| В стандартном пользовательском расположении нет данных профиля.
+BROWSERS FOUND ||| БРАУЗЕРЫ НАЙДЕНЫ
+NO BROWSERS FOUND ||| БРАУЗЕРЫ НЕ НАЙДЕНЫ
+Browsers found, but no cache folders ||| Браузеры найдены, но папок кэша нет
+APPLICATIONS FOUND ||| ПРИЛОЖЕНИЯ НАЙДЕНЫ
+NO APPLICATIONS FOUND ||| ПРИЛОЖЕНИЯ НЕ НАЙДЕНЫ
+Applications found, but no cache folders ||| Приложения найдены, но папок кэша нет
+BROWSER RUNNING ||| БРАУЗЕР ЗАПУЩЕН
+APPLICATION RUNNING ||| ПРИЛОЖЕНИЕ ЗАПУЩЕНО
+Close it before removing cache files. ||| Закройте его перед удалением файлов кэша.
+Close the browser first ||| Сначала закройте браузер
+Close the application first ||| Сначала закройте приложение
+Close app to clean ||| Закройте приложение для очистки
+
+# --- Live status and progress (dynamic templates) ---
+{} physical - {} logical ||| {} физических - {} логических
+{} logical ||| {} логических
+{} of {} used ||| Использовано {} из {}
+{} free of {} ||| {} свободно из {}
+{} files - {} - {} ||| {} файлов - {} - {}
+0 of {} categories finished ||| Завершено 0 из {} категорий
+0 of {} candidates processed ||| Обработано 0 из {} кандидатов
+{} of {} categories finished ||| Завершено {} из {} категорий
+{} of {} categories checked ||| Проверено {} из {} категорий
+{} of {} categories present ||| Присутствует {} из {} категорий
+{} of {} categories selected ||| Выбрано {} из {} категорий
+{} of {} profiles checked ||| Проверено {} из {} профилей
+{} of {} cache profiles finished ||| Завершено {} из {} профилей кэша
+{} of {} application caches finished ||| Завершено {} из {} кэшей приложений
+{} of {} application caches checked ||| Проверено {} из {} кэшей приложений
+{} of {} candidates processed ||| Обработано {} из {} кандидатов
+Remove {} files permanently? ||| Удалить {} файлов безвозвратно?
+Remove {} cache files permanently? ||| Удалить {} файлов кэша безвозвратно?
+{} from {} categories. This cannot be undone and files are not moved to the Recycle Bin. ||| {} из {} категорий. Это нельзя отменить, и файлы не перемещаются в Корзину.
+{} from {}. Cookies, history, passwords, and sign-in data are not part of this preview. Files are not moved to the Recycle Bin. ||| {} из {}. Файлы cookie, история, пароли и данные входа не входят в этот предпросмотр. Файлы не перемещаются в Корзину.
+{} from {}. Messages, accounts, settings, saves, and installed games are not part of this preview. Files are not moved to the Recycle Bin. ||| {} из {}. Сообщения, аккаунты, настройки, сохранения и установленные игры не входят в этот предпросмотр. Файлы не перемещаются в Корзину.
+Measured {} of {} categories ||| Измерено {} из {} категорий
+Scan cancelled. Kept {} in {} files already measured. ||| Сканирование отменено. Сохранено {} в {} уже измеренных файлах.
+Scan complete: {} in {} files across {} categories. ||| Сканирование завершено: {} в {} файлах по {} категориям.
+{} items skipped so far; they are left untouched. ||| Пропущено элементов: {}. Они остаются нетронутыми.
+{} files ({}) passed every safety check. Nothing has been removed yet. Review the sample below, then decide. ||| {} файлов ({}) прошли все проверки безопасности. Пока ничего не удалено. Просмотрите пример ниже и примите решение.
+Preview ready: {} files, {}. Nothing has been removed. ||| Предпросмотр готов: файлов — {}, {}. Ничего не удалено.
+Browser preview ready: {} files, {}. Nothing has been removed. ||| Предпросмотр браузера готов: файлов — {}, {}. Ничего не удалено.
+Application preview ready: {} files, {}. Nothing has been removed. ||| Предпросмотр приложений готов: файлов — {}, {}. Ничего не удалено.
+Dry run: validated {} files ({}); nothing was deleted ||| Пробный запуск: проверено {} файлов ({}); ничего не удалено
+Dry run: validated {} browser cache files ({}); nothing was deleted ||| Пробный запуск: проверено {} файлов кэша браузера ({}); ничего не удалено
+Dry run: validated {} application cache files ({}); nothing was deleted ||| Пробный запуск: проверено {} файлов кэша приложений ({}); ничего не удалено
+Cancelled by the user after removing {} files ({}) ||| Отменено пользователем после удаления {} файлов ({})
+Cancelled by the user after removing {} browser cache files ({}) ||| Отменено пользователем после удаления {} файлов кэша браузера ({})
+Cancelled by the user after removing {} application cache files ({}) ||| Отменено пользователем после удаления {} файлов кэша приложений ({})
+Permanently removed files from {} categories; {} skipped ||| Файлы безвозвратно удалены из {} категорий; пропущено {}
+Permanently removed browser cache from {}; {} skipped ||| Кэш браузера безвозвратно удалён из {}; пропущено {}
+Permanently removed application cache from {}; {} skipped ||| Кэш приложений безвозвратно удалён из {}; пропущено {}
+Stopped after validating {} of {} files. This was a dry run; nothing was deleted. ||| Остановлено после проверки {} из {} файлов. Это был пробный запуск; ничего не удалено.
+Stopped after validating {} of {} cache files. This was a dry run; nothing was deleted. ||| Остановлено после проверки {} из {} файлов кэша. Это был пробный запуск; ничего не удалено.
+Stopped after permanently removing {} files ({}). {} of {} planned files were processed; the rest were not touched. ||| Остановлено после безвозвратного удаления {} файлов ({}). Обработано {} из {} запланированных файлов; остальные не тронуты.
+Stopped after permanently removing {} cache files ({}). {} of {} planned files were processed; the rest were not touched. ||| Остановлено после безвозвратного удаления {} файлов кэша ({}). Обработано {} из {} запланированных файлов; остальные не тронуты.
+Stopped after removing {} cache files ({}). Files already removed stay removed. ||| Остановлено после удаления {} файлов кэша ({}). Уже удалённые файлы остаются удалёнными.
+Dry run cancelled after validating {} files. Nothing was deleted. ||| Пробный запуск отменён после проверки {} файлов. Ничего не удалено.
+Browser dry run cancelled after validating {} files. Nothing was deleted. ||| Пробный запуск браузера отменён после проверки {} файлов. Ничего не удалено.
+Application dry run cancelled after validating {} files. Nothing was deleted. ||| Пробный запуск приложений отменён после проверки {} файлов. Ничего не удалено.
+Cleanup cancelled after removing {} files ({}). ||| Очистка отменена после удаления {} файлов ({}).
+Browser cleanup cancelled after removing {} files ({}). ||| Очистка браузера отменена после удаления {} файлов ({}).
+Application cleanup cancelled after removing {} files ({}). ||| Очистка приложений отменена после удаления {} файлов ({}).
+Validated {} files ({}) that would be removed from {} categories. This was preview mode; every file is untouched. ||| Проверено {} файлов ({}) к удалению из {} категорий. Это был режим предпросмотра; каждый файл не тронут.
+Validated {} cache files ({}) that would be removed from {}. This was preview mode; every file is untouched. ||| Проверено {} файлов кэша ({}) к удалению из {}. Это был режим предпросмотра; каждый файл не тронут.
+Dry run complete: {} files ({}) would be removed. Nothing was deleted. ||| Пробный запуск завершён: было бы удалено {} файлов ({}). Ничего не удалено.
+Browser dry run complete: {} files ({}) would be removed. Nothing was deleted. ||| Пробный запуск браузера завершён: было бы удалено {} файлов ({}). Ничего не удалено.
+Application dry run complete: {} files ({}) would be removed. Nothing was deleted. ||| Пробный запуск приложений завершён: было бы удалено {} файлов ({}). Ничего не удалено.
+Permanently removed {} files ({}) from {} categories. The Recycle Bin was not used. ||| Безвозвратно удалено {} файлов ({}) из {} категорий. Корзина не использовалась.
+Permanently removed {} cache files ({}) from {}. Cookies, history, passwords, bookmarks, and sign-in data were not touched. ||| Безвозвратно удалено {} файлов кэша ({}) из {}. Файлы cookie, история, пароли, закладки и данные входа не тронуты.
+Permanently removed {} cache files ({}) from {}. Messages, accounts, settings, saves, and installed games were not touched. ||| Безвозвратно удалено {} файлов кэша ({}) из {}. Сообщения, аккаунты, настройки, сохранения и установленные игры не тронуты.
+Cleanup complete: removed {} files ({}); {} skipped. ||| Очистка завершена: удалено {} файлов ({}); пропущено {}.
+Browser cleanup complete: removed {} files ({}); {} skipped. ||| Очистка браузера завершена: удалено {} файлов ({}); пропущено {}.
+Application cleanup complete: removed {} files ({}); {} skipped. ||| Очистка приложений завершена: удалено {} файлов ({}); пропущено {}.
+Cleanup complete: removed {} files ({}). ||| Очистка завершена: удалено {} файлов ({}).
+Browser cleanup complete: removed {} files ({}). ||| Очистка браузера завершена: удалено {} файлов ({}).
+Application cleanup complete: removed {} files ({}). ||| Очистка приложений завершена: удалено {} файлов ({}).
+{} with cache folders across {}. Cache only: cookies, history, passwords, bookmarks, and sign-in data are never selected. ||| {} с папками кэша в {}. Только кэш: файлы cookie, история, пароли, закладки и данные входа никогда не выбираются.
+{} is running, so its profiles stay unselectable. ||| {} запущен, поэтому его профили остаются недоступными для выбора.
+Measured {} browser cache {} ||| Измерено кэша браузера: {} {}
+Measured {} application cache {} ||| Измерено кэша приложений: {} {}
+Stopped after measuring {} cache files ({}). Nothing was deleted. ||| Остановлено после измерения {} файлов кэша ({}). Ничего не удалено.
+Browser cache measurement cancelled. Kept {} files already measured. ||| Измерение кэша браузера отменено. Сохранено {} уже измеренных файлов.
+Application cache measurement cancelled. Kept {} files already measured. ||| Измерение кэша приложений отменено. Сохранено {} уже измеренных файлов.
+{} across {} cache files in {} profiles. Select the folders you want to review, then build a preview. ||| {} в {} файлах кэша в {} профилях. Выберите папки для просмотра и постройте предпросмотр.
+{} across {} cache files in {}. Select the applications you want to review, then build a preview. ||| {} в {} файлах кэша в {}. Выберите приложения для просмотра и постройте предпросмотр.
+Measured {} of browser cache. Nothing was deleted. ||| Измерено {} кэша браузера. Ничего не удалено.
+Measured {} of application cache. Nothing was deleted. ||| Измерено {} кэша приложений. Ничего не удалено.
+{} is running. Cache files are locked and must not be changed while the browser is open. Close it, refresh detection, then build the preview again. ||| {} запущен. Файлы кэша заблокированы и не должны изменяться, пока браузер открыт. Закройте его, обновите обнаружение и снова постройте предпросмотр.
+{} is running. Nothing was previewed or removed. ||| {} запущен. Ничего не было просмотрено или удалено.
+{} cache files ({}) passed every safety check. Cookies, history, passwords, bookmarks, and sign-in data are not in this preview. Nothing has been removed yet. ||| {} файлов кэша ({}) прошли все проверки безопасности. Файлы cookie, история, пароли, закладки и данные входа не входят в этот предпросмотр. Пока ничего не удалено.
+{} is running. Cache files must not be changed while the browser is open. Close it, refresh detection, then build the preview again. ||| {} запущен. Файлы кэша нельзя изменять, пока браузер открыт. Закройте его, обновите обнаружение и снова постройте предпросмотр.
+{} is running. Nothing was removed; the preview is still available. ||| {} запущен. Ничего не удалено; предпросмотр по-прежнему доступен.
+Skipped items (showing {} of {}): ||| Пропущенные элементы (показано {} из {}):
+{} with supported cache folders. Cache only: messages, accounts, settings, saves, and installed games are never selected. ||| {} с поддерживаемыми папками кэша. Только кэш: сообщения, аккаунты, настройки, сохранения и установленные игры никогда не выбираются.
+{} is running, so its cache stays unselectable. ||| {} запущен, поэтому его кэш остаётся недоступным для выбора.
+{} is running. Cache files are locked and must not be changed while the application is open. Close it, refresh detection, then build the preview again. ||| {} запущен. Файлы кэша заблокированы и не должны изменяться, пока приложение открыто. Закройте его, обновите обнаружение и снова постройте предпросмотр.
+{} cache files ({}) passed every safety check. Messages, accounts, settings, saves, and installed games are not in this preview. Nothing has been removed yet. ||| {} файлов кэша ({}) прошли все проверки безопасности. Сообщения, аккаунты, настройки, сохранения и установленные игры не входят в этот предпросмотр. Пока ничего не удалено.
+{} started while the cleanup was about to run. Cache files must not be changed while the application is open. Close it, refresh detection, then build the preview again. ||| {} запустился, когда очистка была готова начаться. Файлы кэша нельзя изменять, пока приложение открыто. Закройте его, обновите обнаружение и снова постройте предпросмотр.
+{} is running. Nothing was removed. ||| {} запущен. Ничего не удалено.
+Running now: {}. Their profiles stay unselectable until the browser is closed. ||| Сейчас запущены: {}. Их профили остаются недоступными для выбора, пока браузер не будет закрыт.
+Running now: {}. {} cache stays unselectable until the application is closed. ||| Сейчас запущены: {}. Кэш {} остаётся недоступным для выбора, пока приложение не будет закрыто.
+{} of {} detected profiles selected - cache only ||| Выбрано {} из {} обнаруженных профилей - только кэш
+{} of {} detected applications selected - cache only ||| Выбрано {} из {} обнаруженных приложений - только кэш
+{} - {} cache folders ||| {} - {} папок кэша
+{} profiles ||| {} профилей
+{} cache folders ||| {} папок кэша
+{} applications ||| {} приложений
+{} browsers ||| {} браузеров
+{} files ||| {} файлов
+{} startup entries found ||| Найдено {} записей автозагрузки
+{} skipped ||| Пропущено {}
+{} skipped {} items: {}. ||| {}: пропущено {} шт.: {}.
+All {} in this preview: ||| Все {} в этом предпросмотре:
+Showing {} of {} files in this preview: ||| Показано {} из {} файлов в этом предпросмотре:
+Includes sensitive categories: {}. They can contain private data; review them separately. ||| Включает чувствительные категории: {}. Они могут содержать личные данные; просматривайте их отдельно.
+Measured {} categories at {}. Review the breakdown below. ||| Измерено категорий: {} в {}. Просмотрите состав ниже.
+{} items could not be read and are excluded from the total. ||| {} элементов не удалось прочитать, они исключены из итога.
+{} items could not be read and are excluded from the totals. They were left untouched. ||| {} элементов не удалось прочитать, они исключены из итогов. Они остались нетронутыми.
+{} directly in this folder ||| {} непосредственно в этой папке
+Showing the largest {} of {} folders. Analyze a folder to see its own contents. ||| Показаны крупнейшие {} из {} папок. Проанализируйте папку, чтобы увидеть её содержимое.
+{}% of measured ||| {}% от измеренного
+{} enabled and {} disabled. Changes take effect the next time you sign in. ||| Включено {} и отключено {}. Изменения вступят в силу при следующем входе.
+Startup inspection complete: {} entries. ||| Проверка автозагрузки завершена: {} записей.
+{} enabled - {} disabled - Run keys and Startup folders only ||| Включено {} - отключено {} - только ключи Run и папки автозагрузки
+Startup entries loaded with warnings. See the Startup page. ||| Записи автозагрузки загружены с предупреждениями. См. страницу «Автозагрузка».
+Disable "{}"? ||| Отключить «{}»?
+Enable "{}"? ||| Включить «{}»?
+Disable "{}". ||| Отключить «{}».
+Enable "{}". ||| Включить «{}».
+"{}" was {}. The change takes effect the next time you sign in. ||| «{}» был {}. Изменение вступит в силу при следующем входе.
+Startup entry {}: {} ||| Запись автозагрузки {}: {}
+Analysis stopped after {} ||| Анализ остановлен после {}
+{} measured ||| Измерено {}
+Analysis cancelled. Kept {} from {} files. ||| Анализ отменён. Сохранено {} из {} файлов.
+Analysis complete: {} in {} files. ||| Анализ завершён: {} в {} файлах.
+Saved {} ({}). ||| Сохранено {} ({}).
+Report saved to {} ||| Отчёт сохранён в {}
+Report list refreshed. ||| Список отчётов обновлён.
+{} report selected. ||| Выбран отчёт {}.
+Unknown log level: {} ||| Неизвестный уровень журналирования: {}
+Unknown report format: {} ||| Неизвестный формат отчёта: {}
+Could not save settings: {} ||| Не удалось сохранить настройки: {}
+Folder is unavailable: {} ||| Папка недоступна: {}
+Could not open {}: {} ||| Не удалось открыть {}: {}
+Could not generate the report: {} ||| Не удалось создать отчёт: {}
+Reports folder is unavailable: {} ||| Папка отчётов недоступна: {}
+Could not open the report: {} ||| Не удалось открыть отчёт: {}
+Measuring approved locations ||| Измерение одобренных мест
+Stopping the scan. ||| Остановка сканирования.
+Checking every selected file ||| Проверка каждого выбранного файла
+Stopping the preview. ||| Остановка предпросмотра.
+Preview discarded. Nothing was removed. ||| Предпросмотр отменён. Ничего не удалено.
+Stopping cleanup. ||| Остановка очистки.
+Deletion cancelled. Nothing was removed. ||| Удаление отменено. Ничего не удалено.
+Looking for supported browsers ||| Поиск поддерживаемых браузеров
+Measuring cache folders ||| Измерение папок кэша
+Measuring browser caches. Nothing is being deleted. ||| Измерение кэша браузеров. Ничего не удаляется.
+Stopping the measurement. ||| Остановка измерения.
+Checking every cache file ||| Проверка каждого файла кэша
+Browser preview discarded. Nothing was removed. ||| Предпросмотр браузера отменён. Ничего не удалено.
+Browser deletion cancelled. Nothing was removed. ||| Удаление браузера отменено. Ничего не удалено.
+Stopping browser cleanup. ||| Остановка очистки браузера.
+Looking for supported applications ||| Поиск поддерживаемых приложений
+Measuring application caches ||| Измерение кэша приложений
+Measuring application caches. Nothing is being deleted. ||| Измерение кэша приложений. Ничего не удаляется.
+Finishing the current file. Nothing is being deleted. ||| Завершение текущего файла. Ничего не удаляется.
+Finishing the current file. Nothing has been removed. ||| Завершение текущего файла. Ничего не удалено.
+Stopping application cleanup. ||| Остановка очистки приложений.
+Startup change cancelled. Nothing was modified. ||| Изменение автозагрузки отменено. Ничего не изменено.
+A report is already being generated. ||| Отчёт уже создаётся.
+Generating a local report. ||| Создание локального отчёта.
+A report is still being generated. ||| Отчёт всё ещё создаётся.
+Preview stopped ||| Предпросмотр остановлен
+Preview cancelled. Nothing was removed. ||| Предпросмотр отменён. Ничего не удалено.
+Review, then remove ||| Просмотрите, затем удалите
+Preview finished. No eligible files were found. ||| Предпросмотр завершён. Подходящие файлы не найдены.
+Cleanup stopped ||| Очистка остановлена
+Browser preview stopped ||| Предпросмотр браузера остановлен
+Browser preview cancelled. Nothing was removed. ||| Предпросмотр браузера отменён. Ничего не удалено.
+Review, then remove cache ||| Просмотрите, затем удалите кэш
+Application cleanup finished. No files were removed. ||| Очистка приложений завершена. Файлы не удалялись.
+Browser cleanup finished. No files were removed. ||| Очистка браузера завершена. Файлы не удалялись.
+Cleanup finished. No files were removed. ||| Очистка завершена. Файлы не удалялись.
+Applying the startup change. No startup entry is being removed. ||| Применение изменения автозагрузки. Ни одна запись автозагрузки не удаляется.
+Stopping the analysis. ||| Остановка анализа.
+Close {} before selecting its cache for cleanup. ||| Закройте {}, прежде чем выбирать его кэш для очистки.
+Last cleanup: ||| Последняя очистка:
+Last completed scan: ||| Последнее завершённое сканирование:
+free ||| свободно
+This permanently removes {} files ({}). Files are not moved to the Recycle Bin. ||| Безвозвратно удаляет {} файлов ({}). Файлы не перемещаются в Корзину.
+This permanently removes {} cache files ({}). Files are not moved to the Recycle Bin. ||| Безвозвратно удаляет {} файлов кэша ({}). Файлы не перемещаются в Корзину.
+Looking for Chrome, Edge, and Firefox… ||| Поиск Chrome, Edge и Firefox…
+Looking for supported applications… ||| Поиск поддерживаемых приложений…
+Reading startup entries from Windows… ||| Чтение записей автозагрузки из Windows…
+
+# --- Core category labels, notes, and skip reasons ---
+Your temporary files ||| Ваши временные файлы
+Scratch files that applications leave behind in your temporary folder. ||| Временные файлы, которые приложения оставляют в вашей временной папке.
+Only the folders reported by TEMP, TMP, and LocalAppData\Temp are read. Personal folders are never scanned. ||| Читаются только папки, указанные в TEMP, TMP и LocalAppData\Temp. Личные папки никогда не сканируются.
+Application crash dumps ||| Аварийные дампы приложений
+Memory dumps written when an application stops responding or crashes. ||| Дампы памяти, создаваемые при зависании или сбое приложения.
+Only .dmp files in LocalAppData\CrashDumps are measured. They can contain private memory contents, so they are marked sensitive. ||| Измеряются только файлы .dmp в LocalAppData\CrashDumps. Они могут содержать личные данные из памяти, поэтому помечены как чувствительные.
+Installer, servicing, and setup leftovers in the Windows temp folders. ||| Остатки установщиков, обслуживания и настройки во временных папках Windows.
+Restricted to Windows\Temp and Windows\SystemTemp. No other Windows directory is touched. ||| Только Windows\Temp и Windows\SystemTemp. Другие каталоги Windows не затрагиваются.
+Rebuildable image previews and Explorer icon cache entries. ||| Восстанавливаемые эскизы изображений и элементы кэша значков Проводника.
+Only thumbcache_*.db and iconcache_*.db files are measured. Explorer rebuilds them on demand. ||| Измеряются только файлы thumbcache_*.db и iconcache_*.db. Проводник восстанавливает их при необходимости.
+SAFE ||| БЕЗОПАСНО
+HDD ||| HDD
+SSD ||| SSD
+Disk ||| Диск
+Current user · Run key ||| Текущий пользователь · ключ Run
+Current user · 32-bit Run key ||| Текущий пользователь · 32-битный ключ Run
+All users · Run key ||| Все пользователи · ключ Run
+All users · 32-bit Run key ||| Все пользователи · 32-битный ключ Run
+Current user · Startup folder ||| Текущий пользователь · папка автозагрузки
+All users · Startup folder ||| Все пользователи · папка автозагрузки
+USER ||| ПОЛЬЗОВАТЕЛЬ
+unreadable ||| нечитаемо
+link or junction ||| ссылка или соединение
+directory ||| папка
+read-only ||| только для чтения
+in use by another app ||| используется другим приложением
+access denied ||| доступ запрещён
+already gone ||| уже отсутствует
+changed since preview ||| изменено после предпросмотра
+moved since preview ||| перемещено после предпросмотра
+outside approved folders ||| вне одобренных папок
+deletion failed ||| не удалось удалить
+other error ||| другая ошибка
+Rebuildable {} cache for this profile. ||| Восстанавливаемый кэш {} для этого профиля.
+Cache-only. Cookies, history, saved passwords, bookmarks, local storage, IndexedDB, sessions, extensions, and sign-in data are never included. ||| Только кэш. Файлы cookie, история, сохранённые пароли, закладки, локальное хранилище, IndexedDB, сеансы, расширения и данные входа никогда не затрагиваются.
+Rebuildable Discord web and GPU cache. ||| Восстанавливаемый веб-кэш и кэш GPU Discord.
+Rebuildable Slack web and GPU cache. ||| Восстанавливаемый веб-кэш и кэш GPU Slack.
+Rebuildable editor and extension-host cache. ||| Восстанавливаемый кэш редактора и хоста расширений.
+Rebuildable launcher, library, and shader cache. ||| Восстанавливаемый кэш лаунчера, библиотеки и шейдеров.
+Rebuildable launcher web cache. ||| Восстанавливаемый веб-кэш лаунчера.
+Rebuildable cached media. ||| Восстанавливаемые кэшированные медиафайлы.
+Cache-only. Messages, attachments, account data, settings, and local databases are never included. ||| Только кэш. Сообщения, вложения, данные аккаунта, настройки и локальные базы данных никогда не затрагиваются.
+Cache-only. Messages, files, workspace data, and sign-in state are never included. ||| Только кэш. Сообщения, файлы, данные рабочей области и состояние входа никогда не затрагиваются.
+Cache-only. Settings, extensions, workspace storage, and local history are never included. ||| Только кэш. Настройки, расширения, хранилище рабочих областей и локальная история никогда не затрагиваются.
+Cache-only. Installed games, saves, account data, and workshop content are never included. ||| Только кэш. Установленные игры, сохранения, данные аккаунта и контент мастерской никогда не затрагиваются.
+Cache-only. Installed games, account data, and cloud saves are never included. ||| Только кэш. Установленные игры, данные аккаунта и облачные сохранения никогда не затрагиваются.
+Cached media only. Chats, account data, session files, and saved downloads are never included. ||| Только кэшированные медиафайлы. Чаты, данные аккаунта, файлы сеансов и сохранённые загрузки никогда не затрагиваются.
+
+# --- Relative time, durations, and activity rows ---
+Just now ||| Только что
+less than a minute ||| меньше минуты
+{}m ago ||| {} мин назад
+{}h ago ||| {} ч назад
+{}d ago ||| {} дн. назад
+{}mo ago ||| {} мес. назад
+{}d {}h ||| {} д {} ч
+{}h {}m ||| {} ч {} мин
+{}m ||| {} мин
+{} ms ||| {} мс
+{} s ||| {} с
+{}m {}s ||| {} мин {} с
+{} physical · {} logical ||| {} физических · {} логических
+{} files · {} · {} ||| {} файлов · {} · {}
+completed ||| завершено
+cancelled ||| отменено
+failed ||| сбой
+
+# --- Live status and persistence messages ---
+Theme saved. ||| Тема сохранена.
+Language saved. ||| Язык сохранён.
+Confirmation preference saved. ||| Настройка подтверждения сохранена.
+Preview preference saved. ||| Настройка предпросмотра сохранена.
+Log level saved. Restart to apply. ||| Уровень журналирования сохранён. Перезапустите приложение.
+Settings reset to safe defaults. ||| Настройки сброшены к безопасным значениям по умолчанию.
+Configuration folder is unavailable. ||| Папка конфигурации недоступна.
+Unknown language: {} ||| Неизвестный язык: {}
+Stopping the scan… ||| Остановка сканирования…
+Finishing the current file, then keeping every measurement taken so far. ||| Завершение текущего файла с сохранением всех уже снятых измерений.
+Stopping the preview… ||| Остановка предпросмотра…
+Stopping cleanup… ||| Остановка очистки…
+Finishing the current file. Files already removed stay removed. ||| Завершение текущего файла. Уже удалённые файлы остаются удалёнными.
+Stopping the measurement… ||| Остановка измерения…
+Stopping browser cleanup… ||| Остановка очистки браузера…
+Finishing the current file. Cache files already removed stay removed. ||| Завершение текущего файла. Уже удалённые файлы кэша остаются удалёнными.
+Stopping application cleanup… ||| Остановка очистки приложений…
+Stopping the analysis… ||| Остановка анализа…
+Finishing the current file, then keeping every measurement already taken. ||| Завершение текущего файла с сохранением всех уже снятых измерений.
+Finish or cancel the cleanup preview before starting a scan. ||| Завершите или отмените предпросмотр очистки перед запуском сканирования.
+Only approved temporary folders and caches are read. You can cancel at any time. ||| Читаются только одобренные временные папки и кэши. Отменить можно в любой момент.
+Wait for the current preview or cleanup to finish. ||| Дождитесь завершения текущего предпросмотра или очистки.
+Category selection changed. Build a new preview before removing anything. ||| Выбор категорий изменён. Постройте новый предпросмотр перед удалением.
+A cleanup is already running. ||| Очистка уже выполняется.
+Wait for the Smart Scan to finish before building a preview. ||| Дождитесь завершения умного сканирования перед построением предпросмотра.
+Select at least one cleanup category first. ||| Сначала выберите хотя бы одну категорию очистки.
+Each candidate is validated with delete access. Nothing is removed during a preview. ||| Каждый кандидат проверяется с правом удаления. Во время предпросмотра ничего не удаляется.
+Building a cleanup preview. No files are being deleted. ||| Построение предпросмотра очистки. Файлы не удаляются.
+Wait for the current operation to finish. ||| Дождитесь завершения текущей операции.
+Build a cleanup preview first. ||| Сначала постройте предпросмотр очистки.
+Review the confirmation. Nothing is removed until you approve it. ||| Просмотрите подтверждение. Ничего не удаляется до вашего одобрения.
+Reading profile folders and checking for running browser processes. This is read-only. ||| Чтение папок профилей и проверка запущенных процессов браузеров. Только чтение.
+Only cache folders are read. Cookies, history, passwords, bookmarks, and sign-in data are never opened. ||| Читаются только папки кэша. Файлы cookie, история, пароли, закладки и данные входа никогда не открываются.
+Browser selection changed. Build a new preview before removing anything. ||| Выбор браузеров изменён. Постройте новый предпросмотр перед удалением.
+A browser cleanup is already running. ||| Очистка браузеров уже выполняется.
+Wait for browser detection or measurement to finish. ||| Дождитесь завершения обнаружения или измерения браузеров.
+Select at least one browser profile with cache folders. ||| Выберите хотя бы один профиль браузера с папками кэша.
+Building a browser cache preview. No files are being deleted. ||| Построение предпросмотра кэша браузера. Файлы не удаляются.
+Build a browser cache preview first. ||| Сначала постройте предпросмотр кэша браузера.
+Review the browser cache confirmation. Nothing is removed until you approve it. ||| Просмотрите подтверждение очистки кэша браузера. Ничего не удаляется до вашего одобрения.
+Reading the standard per-user and program-files folders and checking for running processes. This is read-only. ||| Чтение стандартных пользовательских папок и Program Files, проверка запущенных процессов. Только чтение.
+Only cache folders are read. Messages, accounts, settings, saves, and installed games are never opened. ||| Читаются только папки кэша. Сообщения, аккаунты, настройки, сохранения и установленные игры никогда не открываются.
+Application selection changed. Build a new preview before removing anything. ||| Выбор приложений изменён. Постройте новый предпросмотр перед удалением.
+Wait for application detection or measurement to finish. ||| Дождитесь завершения обнаружения или измерения приложений.
+Building an application cache preview. No files are being deleted. ||| Построение предпросмотра кэша приложений. Файлы не удаляются.
+Review the application cache confirmation. Nothing is removed until you approve it. ||| Просмотрите подтверждение очистки кэша приложений. Ничего не удаляется до вашего одобрения.
+
+# --- Cleanup, browser, and application live results ---
+You cancelled the preview. No files were removed; every measurement kept is real. ||| Вы отменили предпросмотр. Файлы не удалены; все сохранённые измерения реальны.
+The preview reached its file limit; narrow the selection to review the rest. ||| Предпросмотр достиг лимита файлов; сузьте выбор, чтобы просмотреть остальные.
+Every file is rechecked through an open handle. This is a dry run: nothing will be deleted. ||| Каждый файл повторно проверяется через открытый дескриптор. Это пробный запуск: ничего не будет удалено.
+Every file is rechecked through an open handle immediately before permanent deletion. Locked or changed files are skipped. ||| Каждый файл повторно проверяется через открытый дескриптор непосредственно перед безвозвратным удалением. Заблокированные или изменённые файлы пропускаются.
+Dry run started. Files are validated but not deleted. ||| Пробный запуск начат. Файлы проверяются, но не удаляются.
+Cleanup started. Files that changed or are in use are skipped. ||| Очистка начата. Изменённые или используемые файлы пропускаются.
+Removed so far ||| Удалено пока
+Actually removed ||| Фактически удалено
+Removed ||| Удалено
+Stopped before any file was removed. Nothing changed. ||| Остановлено до удаления каких-либо файлов. Ничего не изменено.
+Every planned file was skipped by the final safety checks. Nothing changed. ||| Все запланированные файлы пропущены финальными проверками безопасности. Ничего не изменено.
+ClearWin looked for Chrome, Edge, and Firefox profile folders in the standard per-user locations. Nothing is invented when a browser is missing. ||| ClearWin искал папки профилей Chrome, Edge и Firefox в стандартных пользовательских расположениях. Если браузер отсутствует, это не выдумывается.
+The browser data folder exists, but none of the supported cache folders were present. Open the browser once, then refresh. ||| Папка данных браузера существует, но поддерживаемые папки кэша не найдены. Откройте браузер один раз и обновите.
+You cancelled the preview. No cache files were removed; every measurement kept is real. ||| Вы отменили предпросмотр. Файлы кэша не удалены; все сохранённые измерения реальны.
+Browser preview finished. No eligible cache files were found. ||| Предпросмотр браузера завершён. Подходящие файлы кэша не найдены.
+Every cache file is rechecked through an open handle. This is a dry run: nothing will be deleted. ||| Каждый файл кэша повторно проверяется через открытый дескриптор. Это пробный запуск: ничего не будет удалено.
+Every cache file is rechecked through an open handle immediately before permanent deletion. Locked or changed files are skipped. ||| Каждый файл кэша повторно проверяется через открытый дескриптор непосредственно перед безвозвратным удалением. Заблокированные или изменённые файлы пропускаются.
+Browser cache dry run started. Files are validated but not deleted. ||| Пробный запуск кэша браузера начат. Файлы проверяются, но не удаляются.
+Browser cache cleanup started. Cookies and sign-in data are not included. ||| Очистка кэша браузера начата. Файлы cookie и данные входа не затрагиваются.
+Browser cleanup stopped ||| Очистка браузера остановлена
+Stopped before any cache file was removed. Nothing changed. ||| Остановлено до удаления каких-либо файлов кэша. Ничего не изменено.
+Every planned cache file was skipped by the final safety checks. Nothing changed. ||| Все запланированные файлы кэша пропущены финальными проверками безопасности. Ничего не изменено.
+Browser cache removed ||| Кэш браузера удалён
+0 files ||| 0 файлов
+Measure to see size ||| Измерьте, чтобы увидеть размер
+RUNNING ||| ЗАПУЩЕН
+NO CACHE ||| НЕТ КЭША
+No supported cache folders were found. ||| Поддерживаемые папки кэша не найдены.
+{} · {} cache folders ||| {} · {} папок кэша
+1 profile ||| 1 профиль
+{} of {} detected profiles selected · cache only ||| Выбрано {} из {} обнаруженных профилей · только кэш
+Cache-only cleanup for Chrome, Edge, and Firefox. Cookies, history, passwords, bookmarks, and sign-in data are never part of a preview. ||| Очистка только кэша для Chrome, Edge и Firefox. Файлы cookie, история, пароли, закладки и данные входа никогда не входят в предпросмотр.
+ClearWin looked for Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, and Telegram in their standard locations. Nothing is invented when an application is missing. ||| ClearWin искал Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher и Telegram в стандартных расположениях. Если приложение отсутствует, это не выдумывается.
+The application data folder exists, but none of the supported cache folders were present. Open the application once, then refresh. ||| Папка данных приложения существует, но поддерживаемые папки кэша не найдены. Откройте приложение один раз и обновите.
+Application preview finished. No eligible cache files were found. ||| Предпросмотр приложений завершён. Подходящие файлы кэша не найдены.
+Application cache dry run started. Files are validated but not deleted. ||| Пробный запуск кэша приложений начат. Файлы проверяются, но не удаляются.
+Application cache cleanup started. Messages, accounts, and saves are not included. ||| Очистка кэша приложений начата. Сообщения, аккаунты и сохранения не затрагиваются.
+Cache-only cleanup for supported desktop applications. Messages, accounts, settings, saves, and installed games are never part of a preview. ||| Очистка только кэша для поддерживаемых приложений. Сообщения, аккаунты, настройки, сохранения и установленные игры никогда не входят в предпросмотр.
+Its ||| Его
+Their ||| Их
+1 cache folder ||| 1 папка кэша
+1 application ||| 1 приложение
+{} of {} detected applications selected · cache only ||| Выбрано {} из {} обнаруженных приложений · только кэш
+1 browser ||| 1 браузер
+1 file ||| 1 файл
+{} - {} ||| {} - {}
+{} · {} ||| {} · {}
+Preview ||| Предпросмотр
+Cleanup ||| Очистка
+Desktop ||| Рабочий стол
+Documents ||| Документы
+Downloads ||| Загрузки
+Toggle ||| Переключатель
+ClearWin ||| ClearWin
+HTML ||| HTML
+Markdown ||| Markdown
+
+# --- Analyzer, reports, scan, and startup ---
+That file's folder is unavailable. ||| Папка этого файла недоступна.
+Read-only traversal. Junctions and symbolic links are not followed. You can cancel at any time. ||| Обход только для чтения. Соединения и символические ссылки не обходятся. Отменить можно в любой момент.
+CANCELLED ||| ОТМЕНЕНО
+COMPLETE ||| ЗАВЕРШЕНО
+The partial result below contains only files that were actually measured. Nothing was modified. ||| Частичный результат ниже содержит только фактически измеренные файлы. Ничего не изменено.
+Every value came from readable files. Click a folder to analyze it, or a large file to open its containing folder. ||| Все значения получены из читаемых файлов. Нажмите на папку, чтобы проанализировать её, или на крупный файл, чтобы открыть содержащую его папку.
+1 item could not be read and is excluded from the totals. It was left untouched. ||| 1 элемент не удалось прочитать, он исключён из итогов. Он остался нетронутым.
+Wait for the current scan, preview, or cleanup to finish before analyzing a folder. ||| Дождитесь завершения текущего сканирования, предпросмотра или очистки перед анализом папки.
+Select categories and build a preview. ClearWin validates every file before asking for approval. ||| Выберите категории и постройте предпросмотр. ClearWin проверяет каждый файл перед запросом подтверждения.
+Cleanup changed files on disk. Run a new scan to measure the current recoverable space. ||| Очистка изменила файлы на диске. Запустите новое сканирование, чтобы измерить текущее освобождаемое место.
+Reading the operation journal and writing the report… ||| Чтение журнала операций и запись отчёта…
+Generating a local report… ||| Создание локального отчёта…
+That report is no longer available. Refresh the list. ||| Этот отчёт больше недоступен. Обновите список.
+That file is not a ClearWin report. ||| Этот файл не является отчётом ClearWin.
+Scan cancelled ||| Сканирование отменено
+You stopped this scan. Every measurement already taken is shown and saved. ||| Вы остановили это сканирование. Все уже снятые измерения показаны и сохранены.
+The last scan was cancelled before it finished. Run it again for a complete preview. ||| Последнее сканирование было отменено до завершения. Запустите его снова для полного предпросмотра.
+Scan complete ||| Сканирование завершено
+Last scan complete ||| Последнее сканирование завершено
+Cancelled ||| Отменено
+Preview measures live ||| Предпросмотр измеряет вживую
+No categories selected ||| Категории не выбраны
+· last scan was cancelled; the preview measures live ||| · последнее сканирование отменено; предпросмотр измеряет вживую
+· {} measured in the last scan ||| · {} измерено в последнем сканировании
+· the preview measures current files live ||| · предпросмотр измеряет текущие файлы вживую
+{} of {} categories selected · last scan was cancelled; the preview measures live ||| Выбрано {} из {} категорий · последнее сканирование отменено; предпросмотр измеряет вживую
+{} of {} categories selected · {} measured in the last scan ||| Выбрано {} из {} категорий · {} измерено в последнем сканировании
+{} of {} categories selected · the preview measures current files live ||| Выбрано {} из {} категорий · предпросмотр измеряет текущие файлы вживую
+Reading both Run keys and both Startup folders. Nothing is changed. ||| Чтение обоих ключей Run и обеих папок автозагрузки. Ничего не изменяется.
+{} enabled · {} disabled · Run keys and Startup folders only ||| Включено {} · отключено {} · только ключи Run и папки автозагрузки
+1 startup entry found ||| Найдена 1 запись автозагрузки
+ENABLED ||| ВКЛЮЧЕНО
+DISABLED ||| ОТКЛЮЧЕНО
+enabled ||| включено
+disabled ||| отключено
+That startup entry is no longer available. Refresh the list. ||| Эта запись автозагрузки больше недоступна. Обновите список.
+This is a machine-wide entry, so Windows may require administrator permission. ||| Это общая запись, поэтому Windows может потребовать права администратора.
+ClearWin writes only the StartupApproved status that Windows Task Manager uses. The startup entry itself is not removed. The change takes effect the next time you sign in. ||| ClearWin записывает только статус StartupApproved, который использует Диспетчер задач Windows. Сама запись автозагрузки не удаляется. Изменение вступит в силу при следующем входе.
+This is a machine-wide entry, so Windows may require administrator permission. ClearWin writes only the StartupApproved status that Windows Task Manager uses. The startup entry itself is not removed. The change takes effect the next time you sign in. ||| Это общая запись, поэтому Windows может потребовать права администратора. ClearWin записывает только статус StartupApproved, который использует Диспетчер задач Windows. Сама запись автозагрузки не удаляется. Изменение вступит в силу при следующем входе.
+Review the startup change. Nothing is modified until you approve it. ||| Просмотрите изменение автозагрузки. Ничего не изменяется до вашего одобрения.
+Choose a startup entry to change first. ||| Сначала выберите запись автозагрузки для изменения.
+Disabling ||| Отключение
+Enabling ||| Включение
+Disabling "{}"… ||| Отключение «{}»…
+Enabling "{}"… ||| Включение «{}»…
+Writing only the StartupApproved status, then reading it back to confirm. ||| Запись только статуса StartupApproved с последующей проверкой.
+Startup entry enabled ||| Запись автозагрузки включена
+Startup entry disabled ||| Запись автозагрузки отключена
+The startup status was not changed. The list below was read again from Windows. ||| Статус автозагрузки не изменён. Список ниже повторно прочитан из Windows.
+
+# --- Reports coverage and system fallbacks ---
+No operations have been recorded yet. ||| Операции пока не записаны.
+Showing the most recent {} of {} recorded operations. The summary covers the listed operations. ||| Показаны последние {} из {} записанных операций. Сводка охватывает перечисленные операции.
+All {} recorded operations are included. ||| Включены все записанные операции: {}.
+Unknown processor ||| Неизвестный процессор
+Unknown ||| Неизвестно
+
+# --- Combined detail sentences (base text plus an appended note) ---
+{} files ({}) passed every safety check. Nothing has been removed yet. Review the sample below, then decide. The preview reached its file limit; narrow the selection to review the rest. ||| {} файлов ({}) прошли все проверки безопасности. Пока ничего не удалено. Просмотрите пример ниже и примите решение. Предпросмотр достиг лимита файлов; сузьте выбор, чтобы просмотреть остальные.
+{} cache files ({}) passed every safety check. Cookies, history, passwords, bookmarks, and sign-in data are not in this preview. Nothing has been removed yet. The preview reached its file limit; narrow the selection to review the rest. ||| {} файлов кэша ({}) прошли все проверки безопасности. Файлы cookie, история, пароли, закладки и данные входа не входят в этот предпросмотр. Пока ничего не удалено. Предпросмотр достиг лимита файлов; сузьте выбор, чтобы просмотреть остальные.
+{} cache files ({}) passed every safety check. Messages, accounts, settings, saves, and installed games are not in this preview. Nothing has been removed yet. The preview reached its file limit; narrow the selection to review the rest. ||| {} файлов кэша ({}) прошли все проверки безопасности. Сообщения, аккаунты, настройки, сохранения и установленные игры не входят в этот предпросмотр. Пока ничего не удалено. Предпросмотр достиг лимита файлов; сузьте выбор, чтобы просмотреть остальные.
+{} with cache folders across {}. Cache only: cookies, history, passwords, bookmarks, and sign-in data are never selected. {} is running, so its profiles stay unselectable. ||| {} с папками кэша в {}. Только кэш: файлы cookie, история, пароли, закладки и данные входа никогда не выбираются. {} запущен, поэтому его профили остаются недоступными для выбора.
+{} with supported cache folders. Cache only: messages, accounts, settings, saves, and installed games are never selected. {} is running, so its cache stays unselectable. ||| {} с поддерживаемыми папками кэша. Только кэш: сообщения, аккаунты, настройки, сохранения и установленные игры никогда не выбираются. {} запущен, поэтому его кэш остаётся недоступным для выбора.

@@ -1,0 +1,471 @@
+﻿import { Theme } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import {
+    AppIcon,
+    Badge,
+    Card,
+    ChoiceChip,
+    Divider,
+    InfoRow,
+    PageHeader,
+    PageScroll,
+    SecondaryButton,
+    SettingRow,
+    ToggleSwitch,
+} from "../components.slint";
+import { Tr } from "../tr.slint";
+
+component ThemeOption inherits Rectangle {
+    in property <string> label;
+    in property <bool> preview-dark: true;
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 82px;
+    border-radius: 12px;
+    background: root.selected ? Theme.accent-soft : Theme.surface-raised;
+    border-width: 1px;
+    border-color: root.selected ? Theme.accent : Theme.border;
+    animate background { duration: 130ms; }
+
+    HorizontalLayout {
+        padding: 14px;
+        spacing: 12px;
+        cross-axis-alignment: center;
+
+        Rectangle {
+            width: 46px;
+            height: 46px;
+            border-radius: 8px;
+            background: root.preview-dark ? #0b0e13 : #f5f7fa;
+            border-width: 1px;
+            border-color: root.preview-dark ? rgba(255, 255, 255, 0.10) : rgba(15, 23, 42, 0.10);
+
+            Rectangle {
+                x: 8px;
+                y: 9px;
+                width: 18px;
+                height: 3px;
+                border-radius: 2px;
+                background: root.preview-dark ? rgba(255, 255, 255, 0.55) : rgba(15, 23, 42, 0.50);
+            }
+            Rectangle {
+                x: 8px;
+                y: 17px;
+                width: 30px;
+                height: 3px;
+                border-radius: 2px;
+                background: root.preview-dark ? rgba(255, 255, 255, 0.16) : rgba(15, 23, 42, 0.14);
+            }
+            Rectangle {
+                x: 8px;
+                y: 25px;
+                width: 24px;
+                height: 3px;
+                border-radius: 2px;
+                background: root.preview-dark ? rgba(255, 255, 255, 0.16) : rgba(15, 23, 42, 0.14);
+            }
+            Rectangle {
+                x: 8px;
+                y: 33px;
+                width: 12px;
+                height: 3px;
+                border-radius: 2px;
+                background: root.preview-dark ? #4ade9b : #0f9f6e;
+            }
+        }
+
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: Theme.text;
+            font-size: 13px;
+            font-weight: 600;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+        }
+
+        if root.selected : Rectangle {
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            background: Theme.accent;
+            AppIcon {
+                x: 3px;
+                y: 3px;
+                size: 14px;
+                source: Icons.check;
+                color: Theme.accent-text;
+                thickness: 2.2px;
+            }
+        }
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component SettingsPage inherits PageScroll {
+    in property <bool> dark-theme: true;
+    in property <bool> confirm-before-delete: true;
+    in property <bool> dry-run-default: false;
+    in property <string> log-level: "info";
+    in property <string> language: "en";
+    in property <string> config-file: "";
+    in property <string> data-dir: "";
+    in property <string> log-dir: "";
+    in property <bool> portable: true;
+    in property <string> app-version: "0.1.0";
+    in property <string> build-profile: "Debug";
+    in property <string> status-message: "";
+    in property <bool> status-is-error: false;
+
+    callback theme-changed(bool);
+    callback language-changed(string);
+    callback confirm-changed(bool);
+    callback dry-run-changed(bool);
+    callback log-level-changed(string);
+    callback open-config-folder();
+    callback open-data-folder();
+    callback open-log-folder();
+    callback reset-settings();
+
+    PageHeader {
+        eyebrow: "PREFERENCES";
+        title: "Settings";
+        subtitle: "Local preferences, stored in a plain TOML file you can inspect and move.";
+    }
+
+    if root.status-message != "" : Rectangle {
+        border-radius: 10px;
+        background: root.status-is-error ? Theme.danger-soft : Theme.accent-soft;
+        border-width: 1px;
+        border-color: root.status-is-error ? Theme.danger : Theme.accent;
+
+        HorizontalLayout {
+            padding: 12px;
+            spacing: 10px;
+            cross-axis-alignment: center;
+            AppIcon {
+                source: root.status-is-error ? Icons.info : Icons.check;
+                size: 16px;
+                color: root.status-is-error ? Theme.danger : Theme.accent;
+            }
+            Text {
+                text: Tr.tr(Tr.ru, root.status-message);
+                color: root.status-is-error ? Theme.danger : Theme.text-secondary;
+                font-size: 12px;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+            }
+        }
+    }
+
+    Card {
+        title: "Appearance";
+        subtitle: "ClearWin uses its own theme and never changes your Windows theme.";
+
+        HorizontalLayout {
+            spacing: 12px;
+            ThemeOption {
+                horizontal-stretch: 1;
+                label: "Dark";
+                preview-dark: true;
+                selected: root.dark-theme;
+                clicked => { root.theme-changed(true); }
+            }
+            ThemeOption {
+                horizontal-stretch: 1;
+                label: "Light";
+                preview-dark: false;
+                selected: !root.dark-theme;
+                clicked => { root.theme-changed(false); }
+            }
+        }
+    }
+
+    Card {
+        title: "Language";
+        subtitle: "Interface language. The journal and reports keep the language they were recorded in.";
+
+        HorizontalLayout {
+            spacing: 6px;
+            ChoiceChip {
+                label: "English";
+                selected: root.language == "en";
+                clicked => { root.language-changed("en"); }
+            }
+            ChoiceChip {
+                label: "Русский";
+                selected: root.language == "ru";
+                clicked => { root.language-changed("ru"); }
+            }
+        }
+    }
+
+    Card {
+        title: "Safety & confirmations";
+        subtitle: "Cleanup always requires a preview that you build and review first.";
+
+        SettingRow {
+            title: "Confirm before deleting";
+            description: "Add a final approval card after the preview. When off, choosing Remove permanently starts deletion immediately.";
+            ToggleSwitch {
+                label: "Confirm before deleting";
+                checked: root.confirm-before-delete;
+                toggled(value) => { root.confirm-changed(value); }
+            }
+        }
+
+        Divider {}
+
+        SettingRow {
+            title: "Start cleanups in preview mode";
+            description: "Recheck every planned file through an open handle and report what would be removed, without deleting anything.";
+            ToggleSwitch {
+                label: "Start cleanups in preview mode";
+                checked: root.dry-run-default;
+                toggled(value) => { root.dry-run-changed(value); }
+            }
+        }
+
+        Rectangle {
+            height: 34px;
+            border-radius: 8px;
+            background: Theme.surface-raised;
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 8px;
+                cross-axis-alignment: center;
+                AppIcon {
+                    source: Icons.info;
+                    size: 13px;
+                    color: Theme.text-muted;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, "A preview is always required. Approved files are deleted permanently; the Recycle Bin is never used.");
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                    horizontal-stretch: 1;
+                }
+            }
+        }
+    }
+
+    Card {
+        title: "Diagnostics";
+        subtitle: "Local logs help diagnose filesystem permission and locked-file issues.";
+
+        SettingRow {
+            title: "Log level";
+            description: "Changes take effect after restarting ClearWin.";
+            HorizontalLayout {
+                spacing: 6px;
+                ChoiceChip {
+                    label: "Errors";
+                    selected: root.log-level == "error";
+                    clicked => { root.log-level-changed("error"); }
+                }
+                ChoiceChip {
+                    label: "Warnings";
+                    selected: root.log-level == "warn";
+                    clicked => { root.log-level-changed("warn"); }
+                }
+                ChoiceChip {
+                    label: "Normal";
+                    selected: root.log-level == "info";
+                    clicked => { root.log-level-changed("info"); }
+                }
+                ChoiceChip {
+                    label: "Verbose";
+                    selected: root.log-level == "debug";
+                    clicked => { root.log-level-changed("debug"); }
+                }
+            }
+        }
+
+        Divider {}
+
+        HorizontalLayout {
+            alignment: start;
+            spacing: 12px;
+            cross-axis-alignment: center;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 3px;
+                Text {
+                    text: Tr.tr(Tr.ru, "Log folder");
+                    color: Theme.text;
+                    font-size: 13px;
+                    font-weight: 600;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, root.log-dir);
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    overflow: elide;
+                }
+            }
+            SecondaryButton {
+                label: "Open logs";
+                icon: Icons.folder;
+                clicked => { root.open-log-folder(); }
+            }
+        }
+    }
+
+    Card {
+        title: "Data & portability";
+        subtitle: "Everything ClearWin stores stays on this computer.";
+
+        HorizontalLayout {
+            alignment: start;
+            spacing: 12px;
+            cross-axis-alignment: center;
+            AppIcon {
+                source: Icons.folder;
+                size: 18px;
+                color: Theme.text-muted;
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 3px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    cross-axis-alignment: center;
+                    Text {
+                        text: Tr.tr(Tr.ru, "Configuration file");
+                        color: Theme.text;
+                        font-size: 13px;
+                        font-weight: 600;
+                    }
+                    Badge {
+                        label: root.portable ? "PORTABLE" : "USER PROFILE";
+                        tone: root.portable ? Theme.accent : Theme.text-muted;
+                        fill: root.portable ? Theme.accent-soft : Theme.surface-raised;
+                    }
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, root.config-file);
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    overflow: elide;
+                }
+            }
+            SecondaryButton {
+                label: "Open";
+                icon: Icons.folder;
+                compact: true;
+                clicked => { root.open-config-folder(); }
+            }
+        }
+
+        HorizontalLayout {
+            alignment: start;
+            spacing: 12px;
+            cross-axis-alignment: center;
+            AppIcon {
+                source: Icons.disk;
+                size: 18px;
+                color: Theme.text-muted;
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 3px;
+                Text {
+                    text: Tr.tr(Tr.ru, "History, reports, and logs");
+                    color: Theme.text;
+                    font-size: 13px;
+                    font-weight: 600;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, root.data-dir);
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    overflow: elide;
+                }
+            }
+            SecondaryButton {
+                label: "Open";
+                icon: Icons.folder;
+                compact: true;
+                clicked => { root.open-data-folder(); }
+            }
+        }
+
+        Divider {}
+
+        Text {
+            text: Tr.tr(Tr.ru, root.portable
+                ? "Portable mode is active: ClearWin writes settings and logs next to the executable, so the whole folder can move to a USB drive."
+                : "The executable folder is read-only, so ClearWin stores settings in your roaming profile and data in your local profile.");
+            color: Theme.text-muted;
+            font-size: 11px;
+            wrap: word-wrap;
+        }
+    }
+
+    Card {
+        title: "About ClearWin";
+
+        HorizontalLayout {
+            spacing: 12px;
+            cross-axis-alignment: center;
+            Rectangle {
+                width: 42px;
+                height: 42px;
+                border-radius: 12px;
+                background: Theme.accent-soft;
+                AppIcon {
+                    x: 10px;
+                    y: 10px;
+                    size: 22px;
+                    source: Icons.shield;
+                    color: Theme.accent;
+                }
+            }
+            VerticalLayout {
+                spacing: 1px;
+                Text {
+                    text: Tr.tr(Tr.ru, "ClearWin");
+                    color: Theme.text;
+                    font-size: 15px;
+                    font-weight: 700;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, "A safety-first, portable Windows cleaner");
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                }
+            }
+        }
+
+        InfoRow { label: "Version"; value: root.app-version; }
+        InfoRow { label: "Build"; value: root.build-profile; }
+        InfoRow { label: "License"; value: "MIT"; }
+        InfoRow { label: "Network access"; value: "None required"; }
+        InfoRow { label: "Telemetry"; value: "None"; }
+
+        Divider {}
+
+        HorizontalLayout {
+            alignment: start;
+            spacing: 12px;
+            cross-axis-alignment: center;
+            Text {
+                text: Tr.tr(Tr.ru, "Reset returns every preference to its safe default. No files or logs are deleted.");
+                color: Theme.text-muted;
+                font-size: 11px;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+            }
+            SecondaryButton {
+                label: "Reset settings";
+                clicked => { root.reset-settings(); }
+            }
+        }
+    }
+}

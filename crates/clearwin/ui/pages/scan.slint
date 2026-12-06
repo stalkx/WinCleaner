@@ -1,0 +1,388 @@
+﻿import { Theme } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { ScanCategoryRow } from "../models.slint";
+import {
+    AppIcon,
+    Badge,
+    Bullet,
+    Card,
+    EmptyState,
+    PageHeader,
+    PageScroll,
+    PrimaryButton,
+    SecondaryButton,
+    UsageBar,
+} from "../components.slint";
+import { Tr } from "../tr.slint";
+
+component ScanMetric inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+
+    background: transparent;
+    min-width: 96px;
+    height: 46px;
+
+    VerticalLayout {
+        spacing: 1px;
+        Text {
+            text: Tr.tr(Tr.ru, root.value);
+            color: Theme.text;
+            font-size: 20px;
+            font-weight: 650;
+            vertical-alignment: center;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: Theme.text-muted;
+            font-size: 10px;
+            font-weight: 500;
+        }
+    }
+}
+
+export component SmartScanPage inherits PageScroll {
+    in property <bool> scanning: false;
+    in property <bool> scan-has-result: false;
+    in property <bool> scan-last-cancelled: false;
+    in property <float> scan-progress: 0.0;
+    in property <string> scan-status: "READY";
+    in property <string> scan-headline: "Ready to scan";
+    in property <string> scan-detail: "ClearWin inspects approved temporary folders and caches only.";
+    in property <string> scan-current-category: "";
+    in property <string> scan-current-path: "";
+    in property <string> scan-category-progress: "";
+    in property <string> scan-total: "—";
+    in property <string> scan-files: "—";
+    in property <string> scan-duration: "—";
+    in property <string> scan-last-completed: "Never";
+    in property <[ScanCategoryRow]> categories;
+
+    callback start-scan();
+    callback cancel-scan();
+
+    // Header
+    HorizontalLayout {
+        spacing: 12px;
+        cross-axis-alignment: center;
+        PageHeader {
+            eyebrow: "SMART SCAN";
+            title: "Smart Scan";
+            subtitle: "Measure disposable files in approved locations. Nothing is removed.";
+        }
+        Rectangle { horizontal-stretch: 1; }
+        if root.scanning : SecondaryButton {
+            min-width: 138px;
+            label: "Cancel scan";
+            icon: Icons.info;
+            clicked => { root.cancel-scan(); }
+        }
+        if !root.scanning : PrimaryButton {
+            min-width: 136px;
+            label: root.scan-has-result ? "Scan again" : "Start scan";
+            clicked => { root.start-scan(); }
+        }
+    }
+
+    // Scan status hero
+    Rectangle {
+        border-radius: 18px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+        clip: true;
+
+        HorizontalLayout {
+            padding: 24px;
+            spacing: 24px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 7px;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    cross-axis-alignment: center;
+                    Rectangle {
+                        width: 7px;
+                        height: 7px;
+                        border-radius: 4px;
+                        background: root.scanning ? Theme.accent : (root.scan-last-cancelled ? Theme.warning : (root.scan-has-result ? Theme.accent : Theme.text-muted));
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, root.scan-status);
+                        color: root.scanning ? Theme.accent : (root.scan-last-cancelled ? Theme.warning : (root.scan-has-result ? Theme.accent : Theme.text-muted));
+                        font-size: 10px;
+                        font-weight: 700;
+                        letter-spacing: 1.4px;
+                    }
+                    if root.scan-category-progress != "" : Text {
+                        text: Tr.tr(Tr.ru, root.scan-category-progress);
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        font-weight: 500;
+                    }
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.scan-headline);
+                    color: Theme.text;
+                    font-size: 23px;
+                    font-weight: 650;
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.scan-detail);
+                    color: Theme.text-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    max-width: 560px;
+                }
+
+                Rectangle { height: 4px; }
+
+                HorizontalLayout {
+                    spacing: 30px;
+                    ScanMetric {
+                        value: root.scan-total;
+                        label: root.scanning ? "Measured so far" : (root.scan-last-cancelled ? "Measured before cancel" : "Recoverable");
+                    }
+                    ScanMetric {
+                        value: root.scan-files;
+                        label: "Files found";
+                    }
+                    ScanMetric {
+                        value: root.scan-duration;
+                        label: "Duration";
+                    }
+                }
+
+                if root.scanning : VerticalLayout {
+                    spacing: 7px;
+                    Rectangle { height: 2px; }
+                    UsageBar { value: root.scan-progress; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+                        AppIcon {
+                            source: Icons.folder;
+                            size: 12px;
+                            color: Theme.text-muted;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, root.scan-current-category) + " · " + root.scan-current-path;
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                            horizontal-stretch: 1;
+                            overflow: elide;
+                        }
+                    }
+                }
+
+                if !root.scanning : Text {
+                    text: Tr.tr(Tr.ru, "Last completed scan:") + " " + Tr.tr(Tr.ru, root.scan-last-completed);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                }
+            }
+
+            Rectangle {
+                width: 252px;
+                border-radius: 14px;
+                background: Theme.accent-soft;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 9px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+                        Rectangle {
+                            width: 26px;
+                            height: 26px;
+                            border-radius: 8px;
+                            background: Theme.accent;
+                            AppIcon {
+                                x: 5px;
+                                y: 5px;
+                                size: 16px;
+                                source: Icons.scan;
+                                color: Theme.accent-text;
+                                thickness: 2px;
+                            }
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, "Measured categories");
+                            color: Theme.text;
+                            font-size: 13px;
+                            font-weight: 650;
+                        }
+                    }
+
+                    Text {
+                        text: Tr.tr(Tr.ru, "Approved folders only. Every size is read from file metadata.");
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+
+                    Bullet { text: Tr.tr(Tr.ru, "User temporary files"); }
+                    Bullet { text: Tr.tr(Tr.ru, "Windows temporary files"); }
+                    Bullet { text: Tr.tr(Tr.ru, "Thumbnail & icon cache"); }
+                    Bullet {
+                        text: Tr.tr(Tr.ru, "Crash dumps (sensitive)");
+                        positive: false;
+                    }
+                }
+            }
+        }
+    }
+
+    // Results
+    Card {
+        title: "Categories reviewed";
+        subtitle: "No estimates. No simulated results. Sizes reflect the files present at scan time.";
+
+        if root.scanning && root.categories.length == 0 : EmptyState {
+            icon: Icons.scan;
+            title: "Scanning approved locations";
+            body: "Results appear here as each category finishes. You can cancel at any time without changing anything on disk.";
+        }
+
+        if !root.scanning && root.categories.length == 0 : EmptyState {
+            icon: Icons.scan;
+            title: "No measurements yet";
+            body: "Start a Smart Scan to measure temporary files and caches. ClearWin only reads metadata from approved locations.";
+        }
+
+        if root.categories.length > 0 : VerticalLayout {
+            spacing: 10px;
+
+            for row in root.categories : Rectangle {
+                border-radius: 12px;
+                background: Theme.surface-raised;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 6px;
+
+                    HorizontalLayout {
+                        spacing: 9px;
+                        cross-axis-alignment: center;
+
+                        AppIcon {
+                            source: row.sensitive ? Icons.info : Icons.check;
+                            size: 16px;
+                            color: !row.present ? Theme.text-muted : (row.sensitive ? Theme.warning : Theme.accent);
+                            thickness: 2px;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, row.title);
+                            color: Theme.text;
+                            font-size: 13px;
+                            font-weight: 650;
+                            vertical-alignment: center;
+                        }
+                        Badge {
+                            label: row.safety;
+                            tone: row.sensitive ? Theme.warning : Theme.accent;
+                            fill: row.sensitive ? Theme.warning-soft : Theme.accent-soft;
+                        }
+                        if !row.present : Badge {
+                            label: "NOT FOUND";
+                            tone: Theme.text-muted;
+                            fill: Theme.surface;
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text {
+                            text: Tr.tr(Tr.ru, row.size);
+                            color: row.present ? Theme.text : Theme.text-muted;
+                            font-size: 16px;
+                            font-weight: 650;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Text {
+                            text: Tr.tr(Tr.ru, row.files);
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, "·");
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, row.description);
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                            horizontal-stretch: 1;
+                            overflow: elide;
+                        }
+                    }
+
+                    Text {
+                        text: Tr.tr(Tr.ru, row.note);
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+
+                    if row.skipped != "" : Text {
+                        text: Tr.tr(Tr.ru, row.skipped);
+                        color: Theme.warning;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+
+    // Scope + next step, stated plainly
+    Card {
+        title: "What this scan does — and does not do";
+        subtitle: "This scan is read-only. Cleanup previews and removes only files from these four approved categories.";
+
+        VerticalLayout {
+            spacing: 9px;
+
+            Bullet { text: Tr.tr(Tr.ru, "Every root is re-validated by the safety policy before it is walked."); }
+            Bullet { text: Tr.tr(Tr.ru, "Reparse points, junctions, and symbolic links are never followed."); }
+            Bullet { text: Tr.tr(Tr.ru, "Windows, Program Files, and personal folders are excluded by policy."); }
+            Bullet { text: Tr.tr(Tr.ru, "Unreadable files are counted and reported, never silently included."); }
+
+            Text {
+                text: Tr.tr(Tr.ru, "The Cleaner page builds a preview from your selection and rechecks every file through an open handle before deletion. This scan covers system temp and cache categories only; browser caches are measured on the Browsers page, and application caches on the Applications page.");
+                color: Theme.text-muted;
+                font-size: 11px;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        AppIcon {
+            source: Icons.shield;
+            size: 14px;
+            color: Theme.text-muted;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, "This page is read-only. Cancelling a scan only stops the traversal; it never changes files.");
+            color: Theme.text-muted;
+            font-size: 10px;
+            wrap: word-wrap;
+            horizontal-stretch: 1;
+        }
+    }
+}

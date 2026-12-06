@@ -1,0 +1,443 @@
+﻿import { Theme } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { StartupRow } from "../models.slint";
+import {
+    AppIcon,
+    Badge,
+    Bullet,
+    Card,
+    EmptyState,
+    PageHeader,
+    PageScroll,
+    PrimaryButton,
+    SecondaryButton,
+} from "../components.slint";
+import { Tr } from "../tr.slint";
+
+component StartupMetric inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+    in property <color> tone: Theme.text;
+
+    background: transparent;
+    min-width: 96px;
+    height: 46px;
+
+    VerticalLayout {
+        spacing: 1px;
+        Text {
+            text: Tr.tr(Tr.ru, root.value);
+            color: root.tone;
+            font-size: 20px;
+            font-weight: 650;
+            vertical-alignment: center;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: Theme.text-muted;
+            font-size: 10px;
+            font-weight: 500;
+        }
+    }
+}
+
+export component StartupPage inherits PageScroll {
+    in property <bool> loading: false;
+    in property <bool> loaded: false;
+    in property <bool> busy: false;
+    in property <bool> confirming: false;
+    in property <string> status: "READY";
+    in property <string> detail: "Review what starts with Windows. ClearWin never removes an entry.";
+    in property <string> headline: "Reading startup entries";
+    in property <int> entry-count: 0;
+    in property <int> enabled-count: 0;
+    in property <int> disabled-count: 0;
+    in property <string> entry-total: "—";
+    in property <string> enabled-total: "—";
+    in property <string> disabled-total: "—";
+    in property <string> summary: "";
+    in property <string> warning: "";
+    in property <string> pending-title: "";
+    in property <string> pending-detail: "";
+    in property <string> pending-action: "Disable";
+    in property <[StartupRow]> entries;
+
+    callback refresh();
+    callback request-toggle(string);
+    callback confirm();
+    callback cancel-confirm();
+    callback navigate(int);
+
+    changed confirming => {
+        if (root.confirming) {
+            root.content-y = 0px;
+        }
+    }
+
+    // Header
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        PageHeader {
+            eyebrow: "STARTUP";
+            title: "Startup";
+            subtitle: "Inspect what starts with Windows and change its status safely.";
+        }
+        Rectangle { horizontal-stretch: 1; }
+        if root.busy : Badge {
+            label: "APPLYING CHANGE";
+            tone: Theme.warning;
+            fill: Theme.warning-soft;
+        }
+        SecondaryButton {
+            min-width: 98px;
+            compact: true;
+            label: root.loading ? "Reading…" : "Refresh";
+            icon: Icons.refresh;
+            enabled: !root.loading && !root.busy;
+            clicked => { root.refresh(); }
+        }
+    }
+
+    // Status hero
+    Rectangle {
+        border-radius: 18px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+        clip: true;
+
+        HorizontalLayout {
+            padding: 22px;
+            spacing: 22px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 7px;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    cross-axis-alignment: center;
+                    Rectangle {
+                        width: 7px;
+                        height: 7px;
+                        border-radius: 4px;
+                        background: root.loading || root.busy ? Theme.accent : (root.confirming ? Theme.warning : Theme.text-muted);
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, root.status);
+                        color: root.loading || root.busy ? Theme.accent : (root.confirming ? Theme.warning : Theme.text-muted);
+                        font-size: 10px;
+                        font-weight: 700;
+                        letter-spacing: 1.4px;
+                    }
+                    if root.loading : Badge {
+                        label: "READ ONLY";
+                        tone: Theme.info;
+                        fill: Theme.info-soft;
+                    }
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.headline);
+                    color: Theme.text;
+                    font-size: 22px;
+                    font-weight: 650;
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.detail);
+                    color: Theme.text-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    max-width: 630px;
+                }
+
+                Rectangle { height: 2px; }
+
+                HorizontalLayout {
+                    spacing: 24px;
+                    StartupMetric {
+                        value: root.entry-total;
+                        label: "Entries";
+                    }
+                    StartupMetric {
+                        value: root.enabled-total;
+                        label: "Enabled";
+                        tone: Theme.accent;
+                    }
+                    StartupMetric {
+                        value: root.disabled-total;
+                        label: "Disabled";
+                        tone: Theme.warning;
+                    }
+                }
+
+                if root.summary != "" : Text {
+                    text: Tr.tr(Tr.ru, root.summary);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+
+                if root.warning != "" : Text {
+                    text: Tr.tr(Tr.ru, root.warning);
+                    color: Theme.warning;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+            }
+
+            Rectangle {
+                width: 250px;
+                border-radius: 14px;
+                background: Theme.accent-soft;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                VerticalLayout {
+                    padding: 15px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+                        Rectangle {
+                            width: 26px;
+                            height: 26px;
+                            border-radius: 8px;
+                            background: Theme.accent;
+                            AppIcon {
+                                x: 5px;
+                                y: 5px;
+                                size: 16px;
+                                source: Icons.power;
+                                color: Theme.accent-text;
+                                thickness: 2px;
+                            }
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, "Never removed");
+                            color: Theme.text;
+                            font-size: 13px;
+                            font-weight: 650;
+                        }
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, "Disabling uses the same StartupApproved status as Windows Task Manager. The startup entry itself is kept.");
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+                    Bullet { text: Tr.tr(Tr.ru, "Explicit confirmation for every change"); }
+                    Bullet { text: Tr.tr(Tr.ru, "Applies at the next sign-in"); }
+                    Bullet { text: Tr.tr(Tr.ru, "No registry cleaning"); }
+                }
+            }
+        }
+    }
+
+    // Confirmation
+    if root.confirming : Rectangle {
+        border-radius: 14px;
+        background: Theme.warning-soft;
+        border-width: 1px;
+        border-color: Theme.warning;
+
+        HorizontalLayout {
+            padding: 16px;
+            spacing: 14px;
+            cross-axis-alignment: center;
+
+            AppIcon {
+                source: Icons.power;
+                size: 22px;
+                color: Theme.warning;
+                thickness: 2px;
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 4px;
+                Text {
+                    text: Tr.tr(Tr.ru, root.pending-title);
+                    color: Theme.text;
+                    font-size: 13px;
+                    font-weight: 650;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, root.pending-detail);
+                    color: Theme.text-secondary;
+                    font-size: 11px;
+                    wrap: word-wrap;
+                }
+            }
+            SecondaryButton {
+                min-width: 96px;
+                label: "Cancel";
+                clicked => { root.cancel-confirm(); }
+            }
+            PrimaryButton {
+                min-width: 138px;
+                label: root.pending-action;
+                clicked => { root.confirm(); }
+            }
+        }
+    }
+
+    // Entries
+    Card {
+        title: "Startup entries";
+        subtitle: "Per-user and machine Run keys plus both Startup folders. Scheduled tasks and services are not shown.";
+
+        if root.loading && root.entries.length == 0 : Text {
+            text: Tr.tr(Tr.ru, "Reading startup entries from Windows…");
+            color: Theme.text-muted;
+            font-size: 12px;
+        }
+
+        if root.loaded && root.entries.length == 0 : EmptyState {
+            icon: Icons.bolt;
+            title: "No startup entries found";
+            body: "Windows reported no entries in the Run keys or Startup folders.";
+        }
+
+        for entry in root.entries : Rectangle {
+            border-radius: 12px;
+            background: entry.enabled ? Theme.surface-raised : Theme.surface;
+            border-width: 1px;
+            border-color: entry.enabled ? Theme.border : Theme.border-strong;
+            opacity: entry.enabled ? 1.0 : 0.82;
+
+            VerticalLayout {
+                padding: 13px;
+                spacing: 6px;
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    cross-axis-alignment: center;
+
+                    Rectangle {
+                        width: 30px;
+                        height: 30px;
+                        border-radius: 9px;
+                        background: entry.enabled ? Theme.accent-soft : Theme.surface;
+                        AppIcon {
+                            x: 7px;
+                            y: 7px;
+                            size: 16px;
+                            source: Icons.bolt;
+                            color: entry.enabled ? Theme.accent : Theme.text-muted;
+                        }
+                    }
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 1px;
+                        Text {
+                            text: Tr.tr(Tr.ru, entry.name);
+                            color: entry.enabled ? Theme.text : Theme.text-secondary;
+                            font-size: 13px;
+                            font-weight: 650;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, entry.publisher != "" ? entry.publisher : "Publisher unavailable");
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                            overflow: elide;
+                        }
+                    }
+
+                    Badge {
+                        label: entry.scope;
+                        tone: entry.scope == "MACHINE" ? Theme.info : Theme.text-muted;
+                        fill: entry.scope == "MACHINE" ? Theme.info-soft : Theme.surface;
+                    }
+                    Badge {
+                        label: entry.status;
+                        tone: entry.enabled ? Theme.accent : Theme.warning;
+                        fill: entry.enabled ? Theme.accent-soft : Theme.warning-soft;
+                    }
+
+                    SecondaryButton {
+                        min-width: 104px;
+                        compact: true;
+                        label: entry.enabled ? "Disable" : "Enable";
+                        enabled: !root.loading && !root.busy && !root.confirming;
+                        clicked => { root.request-toggle(entry.id); }
+                    }
+                }
+
+                if entry.description != "" : Text {
+                    text: Tr.tr(Tr.ru, entry.description);
+                    color: Theme.text-secondary;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, entry.command);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    font-family: "Cascadia Mono";
+                    overflow: elide;
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, entry.location);
+                    color: Theme.text-muted;
+                    font-size: 9px;
+                    overflow: elide;
+                }
+
+                if entry.note != "" : Text {
+                    text: Tr.tr(Tr.ru, entry.note);
+                    color: Theme.warning;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+
+    // Scope
+    Card {
+        title: "What this page does not change";
+        subtitle: "Only the documented startup locations are inspected.";
+        VerticalLayout {
+            spacing: 8px;
+            Bullet { text: Tr.tr(Tr.ru, "Startup entries are never deleted or removed from their Run key."); }
+            Bullet { text: Tr.tr(Tr.ru, "Disabling writes only the StartupApproved status used by Task Manager."); }
+            Bullet { text: Tr.tr(Tr.ru, "Scheduled tasks, services, drivers, and logon scripts are out of scope."); }
+            Bullet { text: Tr.tr(Tr.ru, "Machine-wide changes may require administrator permission; failures are reported, not hidden."); }
+            Text {
+                text: Tr.tr(Tr.ru, "A change takes effect the next time you sign in. Already running applications are not stopped. Publisher and description are read from the version resource of the executable when present.");
+                color: Theme.text-muted;
+                font-size: 11px;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        AppIcon {
+            source: Icons.shield;
+            size: 14px;
+            color: Theme.text-muted;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, "Startup inspection is local-only. ClearWin never removes an entry automatically and never edits the Run keys themselves.");
+            color: Theme.text-muted;
+            font-size: 10px;
+            wrap: word-wrap;
+            horizontal-stretch: 1;
+        }
+        SecondaryButton {
+            compact: true;
+            label: "Dashboard";
+            clicked => { root.navigate(0); }
+        }
+    }
+}

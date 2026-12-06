@@ -1,0 +1,685 @@
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Tr } from "tr.slint";
+export { Tr }
+import { DiskRow, ActivityRow, ScanCategoryRow, CleanupCategoryRow, CleanupSummaryRow, BrowserRow, BrowserProfileRow, AppRow, AnalyzerShortcutRow, AnalyzerFolderRow, AnalyzerFileRow, StartupRow, ReportRow } from "models.slint";
+import { Sidebar } from "sidebar.slint";
+import { DashboardPage } from "pages/dashboard.slint";
+import { SmartScanPage } from "pages/scan.slint";
+import { CleanerPage } from "pages/cleaner.slint";
+import { BrowserPage } from "pages/browser.slint";
+import { AppsPage } from "pages/apps.slint";
+import { AnalyzerPage } from "pages/analyzer.slint";
+import { StartupPage } from "pages/startup.slint";
+import { ReportsPage } from "pages/reports.slint";
+import { SettingsPage } from "pages/settings.slint";
+
+export component AppWindow inherits Window {
+    title: "ClearWin";
+    width: 1200px;
+    height: 800px;
+    background: Theme.bg;
+    default-font-family: "Segoe UI";
+    default-font-size: 13px;
+
+    // Theme + persisted settings
+    in-out property <bool> dark-theme: true;
+    in-out property <bool> confirm-before-delete: true;
+    in-out property <bool> dry-run-default: false;
+    in-out property <string> log-level: "info";
+    in-out property <string> language: "en";
+
+    // Navigation
+    in-out property <int> current-page: 0;
+
+    // Application / paths
+    in property <string> app-version: "0.1.0";
+    in property <string> build-profile: "Debug";
+    in property <bool> portable: true;
+    in property <string> config-file: "";
+    in property <string> data-dir: "";
+    in property <string> log-dir: "";
+    in property <string> status-message: "";
+    in property <bool> status-is-error: false;
+
+    // Live system data (filled from Rust; never simulated)
+    in property <bool> refreshing: false;
+    in property <string> host-name: "—";
+    in property <string> os-name: "—";
+    in property <string> os-version: "—";
+    in property <string> cpu-name: "—";
+    in property <string> cores-text: "—";
+    in property <string> memory-text: "—";
+    in property <float> memory-percent: 0.0;
+    in property <string> uptime-text: "—";
+    in property <string> reclaimable-text: "—";
+    in property <string> detected-files-text: "—";
+    in property <string> last-scan-text: "Never";
+    in property <string> fixed-storage-text: "—";
+    in property <float> fixed-storage-percent: 0.0;
+    in property <[DiskRow]> disks;
+    in property <[ActivityRow]> activity;
+
+    // Smart Scan state (filled from the core scanner; never simulated)
+    in-out property <bool> scanning: false;
+    in property <bool> scan-has-result: false;
+    in property <bool> scan-last-cancelled: false;
+    in property <float> scan-progress: 0.0;
+    in property <string> scan-status: "READY";
+    in property <string> scan-headline: "Ready to scan";
+    in property <string> scan-detail: "ClearWin inspects approved temporary folders and caches only.";
+    in property <string> scan-current-category: "";
+    in property <string> scan-current-path: "";
+    in property <string> scan-category-progress: "";
+    in property <string> scan-total: "—";
+    in property <string> scan-files: "—";
+    in property <string> scan-duration: "—";
+    in property <string> scan-last-completed: "Never";
+    in property <[ScanCategoryRow]> scan-categories;
+
+    // Cleaner state (real preview and cleanup; never simulated)
+    in property <bool> cleanup-planning: false;
+    in property <bool> cleanup-has-plan: false;
+    in property <bool> cleanup-confirming: false;
+    in property <bool> cleanup-running: false;
+    in property <bool> cleanup-has-report: false;
+    in property <bool> cleanup-last-cancelled: false;
+    in property <bool> cleanup-dry-run: false;
+    in property <bool> cleanup-can-remove: false;
+    in property <float> cleanup-progress: 0.0;
+    in property <string> cleanup-status: "READY";
+    in property <string> cleanup-headline: "Nothing has been removed";
+    in property <string> cleanup-detail: "Select categories and build a preview. ClearWin validates every file before asking for approval.";
+    in property <string> cleanup-current-path: "";
+    in property <string> cleanup-category-progress: "";
+    in property <string> cleanup-total: "—";
+    in property <string> cleanup-files: "—";
+    in property <string> cleanup-total-label: "Selected";
+    in property <string> cleanup-files-label: "Files";
+    in property <string> cleanup-duration: "—";
+    in property <string> cleanup-selection: "";
+    in property <string> cleanup-sensitive-note: "";
+    in property <string> cleanup-skipped-text: "";
+    in property <string> cleanup-sample-caption: "";
+    in property <[CleanupCategoryRow]> cleanup-categories;
+    in property <[CleanupSummaryRow]> cleanup-summary;
+    in property <[string]> cleanup-samples;
+
+    // Browser cleaner state (real detection, measurement, preview, and cleanup)
+    in property <bool> browser-detecting: false;
+    in property <bool> browser-detected: false;
+    in property <bool> browser-measuring: false;
+    in property <bool> browser-measured: false;
+    in property <bool> browser-measuring-cancelled: false;
+    in property <bool> browser-planning: false;
+    in property <bool> browser-executing: false;
+    in property <bool> browser-has-plan: false;
+    in property <bool> browser-confirming: false;
+    in property <bool> browser-has-report: false;
+    in property <bool> browser-last-cancelled: false;
+    in property <bool> browser-dry-run: false;
+    in property <bool> browser-can-remove: false;
+    in property <float> browser-progress: 0.0;
+    in property <string> browser-status: "READY";
+    in property <string> browser-headline: "Nothing has been removed";
+    in property <string> browser-detail: "Cache-only cleanup for Chrome, Edge, and Firefox. Cookies, history, passwords, bookmarks, and sign-in data are never part of a preview.";
+    in property <string> browser-current-path: "";
+    in property <string> browser-category-progress: "";
+    in property <string> browser-total: "—";
+    in property <string> browser-files: "—";
+    in property <string> browser-total-label: "Measured";
+    in property <string> browser-files-label: "Cache files";
+    in property <string> browser-duration: "—";
+    in property <string> browser-selection: "";
+    in property <int> browser-selected-count: 0;
+    in property <string> browser-running-note: "";
+    in property <string> browser-skipped-text: "";
+    in property <string> browser-sample-caption: "";
+    in property <[BrowserRow]> browser-rows;
+    in property <[BrowserProfileRow]> browser-profiles;
+    in property <[CleanupSummaryRow]> browser-summary;
+    in property <[string]> browser-samples;
+
+    // Application cleaner state (real detection, measurement, preview, and cleanup)
+    in property <bool> app-detecting: false;
+    in property <bool> app-measuring: false;
+    in property <bool> app-measured: false;
+    in property <bool> app-measuring-cancelled: false;
+    in property <bool> app-planning: false;
+    in property <bool> app-executing: false;
+    in property <bool> app-has-plan: false;
+    in property <bool> app-confirming: false;
+    in property <bool> app-has-report: false;
+    in property <bool> app-last-cancelled: false;
+    in property <bool> app-dry-run: false;
+    in property <bool> app-can-remove: false;
+    in property <float> app-progress: 0.0;
+    in property <string> app-status: "READY";
+    in property <string> app-headline: "Nothing has been removed";
+    in property <string> app-detail: "Cache-only cleanup for supported desktop applications. Messages, accounts, settings, saves, and installed games are never part of a preview.";
+    in property <string> app-current-path: "";
+    in property <string> app-category-progress: "";
+    in property <string> app-total: "—";
+    in property <string> app-files: "—";
+    in property <string> app-total-label: "Measured";
+    in property <string> app-files-label: "Cache files";
+    in property <string> app-duration: "—";
+    in property <string> app-selection: "";
+    in property <int> app-selected-count: 0;
+    in property <int> app-cache-app-count: 0;
+    in property <string> app-running-note: "";
+    in property <string> app-skipped-text: "";
+    in property <string> app-sample-caption: "";
+    in property <[AppRow]> app-rows;
+    in property <[CleanupSummaryRow]> app-summary;
+    in property <[string]> app-samples;
+
+    // Disk analyzer state (read-only; never simulated)
+    in property <bool> analyzer-running: false;
+    in property <bool> analyzer-has-report: false;
+    in property <bool> analyzer-cancelled: false;
+    in property <bool> analyzer-can-up: false;
+    in property <string> analyzer-status: "READY";
+    in property <string> analyzer-headline: "See what is using your disk";
+    in property <string> analyzer-detail: "Choose a starting folder. ClearWin measures real file sizes and never changes anything.";
+    in property <string> analyzer-root-path: "—";
+    in property <string> analyzer-current-path: "";
+    in property <string> analyzer-total: "—";
+    in property <string> analyzer-file-total: "—";
+    in property <string> analyzer-skipped: "—";
+    in property <string> analyzer-duration: "—";
+    in property <string> analyzer-loose-text: "";
+    in property <string> analyzer-folder-note: "";
+    in property <string> analyzer-skipped-text: "";
+    in property <[AnalyzerShortcutRow]> analyzer-shortcuts;
+    in property <[AnalyzerFolderRow]> analyzer-folders;
+    in property <[AnalyzerFileRow]> analyzer-files;
+
+    // Startup state (explicit, reversible changes only)
+    in property <bool> startup-loading: false;
+    in property <bool> startup-loaded: false;
+    in property <bool> startup-busy: false;
+    in property <bool> startup-confirming: false;
+    in property <string> startup-status: "READY";
+    in property <string> startup-detail: "Review what starts with Windows. ClearWin never removes an entry.";
+    in property <string> startup-headline: "Reading startup entries";
+    in property <int> startup-entry-count: 0;
+    in property <int> startup-enabled-count: 0;
+    in property <int> startup-disabled-count: 0;
+    in property <string> startup-entry-total: "—";
+    in property <string> startup-enabled-total: "—";
+    in property <string> startup-disabled-total: "—";
+    in property <string> startup-summary: "";
+    in property <string> startup-warning: "";
+    in property <string> startup-pending-title: "";
+    in property <string> startup-pending-detail: "";
+    in property <string> startup-pending-action: "Disable";
+    in property <[StartupRow]> startup-rows;
+
+    // Reports state (local Markdown and HTML reports; never simulated)
+    in property <bool> report-generating: false;
+    in property <string> report-status: "READY";
+    in property <string> report-headline: "Local activity reports";
+    in property <string> report-detail: "Generate a Markdown or HTML report from the operation journal stored on this computer. Nothing is uploaded.";
+    in property <string> report-records-text: "—";
+    in property <string> report-scans-text: "—";
+    in property <string> report-removed-text: "—";
+    in property <bool> report-removed-known: false;
+    in property <string> report-last-cleanup-text: "None yet";
+    in property <string> report-saved-text: "0";
+    in property <string> report-coverage-text: "";
+    in property <string> report-format: "markdown";
+    in property <string> report-reports-dir: "";
+    in property <string> report-last-generated: "";
+    in property <bool> report-has-reports: false;
+    in property <[ReportRow]> report-rows;
+
+    callback refresh-requested();
+    callback theme-changed(bool);
+    callback language-changed(string);
+    callback confirm-changed(bool);
+    callback dry-run-changed(bool);
+    callback log-level-changed(string);
+    callback open-config-folder();
+    callback open-data-folder();
+    callback open-log-folder();
+    callback reset-settings();
+    callback start-scan();
+    callback cancel-scan();
+    callback cleanup-toggle(string);
+    callback cleanup-preview();
+    callback cleanup-cancel-preview();
+    callback cleanup-request-confirm();
+    callback cleanup-confirm();
+    callback cleanup-cancel-confirm();
+    callback cleanup-cancel();
+    callback browser-refresh();
+    callback browser-measure();
+    callback browser-cancel-measure();
+    callback browser-toggle(string);
+    callback browser-preview();
+    callback browser-cancel-preview();
+    callback browser-request-confirm();
+    callback browser-confirm();
+    callback browser-cancel-confirm();
+    callback browser-cancel();
+    callback app-refresh();
+    callback app-measure();
+    callback app-cancel-measure();
+    callback app-toggle(string);
+    callback app-preview();
+    callback app-cancel-preview();
+    callback app-request-confirm();
+    callback app-confirm();
+    callback app-cancel-confirm();
+    callback app-cancel();
+    callback analyzer-start(string);
+    callback analyzer-open(string);
+    callback analyzer-up();
+    callback analyzer-refresh();
+    callback analyzer-cancel();
+    callback analyzer-reveal(string);
+    callback startup-refresh();
+    callback startup-toggle(string);
+    callback startup-confirm();
+    callback startup-cancel-confirm();
+    callback report-generate();
+    callback report-refresh();
+    callback report-open-folder();
+    callback report-open(string);
+    callback report-format-changed(string);
+
+    init => {
+        Theme.dark = root.dark-theme;
+        Tr.ru = root.language == "ru";
+        shortcuts.focus();
+    }
+
+    changed dark-theme => {
+        Theme.dark = root.dark-theme;
+    }
+
+    changed language => {
+        Tr.ru = root.language == "ru";
+    }
+
+    // Global keyboard shortcuts. The scope wraps the whole interface so keys
+    // bubble up from any focused control. Ctrl+1..9 jump to a page, F5 refreshes
+    // live system data.
+    shortcuts := FocusScope {
+        width: parent.width;
+        height: parent.height;
+
+        key-pressed(event) => {
+            if (event.modifiers.control) {
+                if (event.text == Key.Digit1) { root.current-page = 0; return accept; }
+                if (event.text == Key.Digit2) { root.current-page = 1; return accept; }
+                if (event.text == Key.Digit3) { root.current-page = 2; return accept; }
+                if (event.text == Key.Digit4) { root.current-page = 3; return accept; }
+                if (event.text == Key.Digit5) { root.current-page = 4; return accept; }
+                if (event.text == Key.Digit6) { root.current-page = 5; return accept; }
+                if (event.text == Key.Digit7) { root.current-page = 6; return accept; }
+                if (event.text == Key.Digit8) { root.current-page = 7; return accept; }
+                if (event.text == Key.Digit9) { root.current-page = 8; return accept; }
+            }
+            if (event.text == Key.F5) {
+                root.refresh-requested();
+                return accept;
+            }
+            return reject;
+        }
+
+    HorizontalLayout {
+        Sidebar {
+            current-page: root.current-page;
+            app-version: root.app-version;
+            portable: root.portable;
+            navigate(page) => {
+                root.current-page = page;
+            }
+        }
+
+        Rectangle {
+            background: Theme.bg;
+
+            if root.current-page == 0 : DashboardPage {
+                host-name: root.host-name;
+                os-name: root.os-name;
+                os-version: root.os-version;
+                cpu-name: root.cpu-name;
+                cores-text: root.cores-text;
+                memory-text: root.memory-text;
+                memory-percent: root.memory-percent;
+                uptime-text: root.uptime-text;
+                disks: root.disks;
+                activity: root.activity;
+                refreshing: root.refreshing;
+                reclaimable-text: root.reclaimable-text;
+                detected-files-text: root.detected-files-text;
+                last-scan-text: root.last-scan-text;
+                fixed-storage-text: root.fixed-storage-text;
+                fixed-storage-percent: root.fixed-storage-percent;
+                navigate(page) => {
+                    root.current-page = page;
+                }
+                refresh() => {
+                    root.refresh-requested();
+                }
+            }
+
+            if root.current-page == 1 : SmartScanPage {
+                scanning: root.scanning;
+                scan-has-result: root.scan-has-result;
+                scan-last-cancelled: root.scan-last-cancelled;
+                scan-progress: root.scan-progress;
+                scan-status: root.scan-status;
+                scan-headline: root.scan-headline;
+                scan-detail: root.scan-detail;
+                scan-current-category: root.scan-current-category;
+                scan-current-path: root.scan-current-path;
+                scan-category-progress: root.scan-category-progress;
+                scan-total: root.scan-total;
+                scan-files: root.scan-files;
+                scan-duration: root.scan-duration;
+                scan-last-completed: root.scan-last-completed;
+                categories: root.scan-categories;
+                start-scan() => {
+                    root.start-scan();
+                }
+                cancel-scan() => {
+                    root.cancel-scan();
+                }
+            }
+
+            if root.current-page == 2 : CleanerPage {
+                cleanup-planning: root.cleanup-planning;
+                cleanup-has-plan: root.cleanup-has-plan;
+                cleanup-confirming: root.cleanup-confirming;
+                cleanup-running: root.cleanup-running;
+                cleanup-has-report: root.cleanup-has-report;
+                cleanup-last-cancelled: root.cleanup-last-cancelled;
+                cleanup-dry-run: root.cleanup-dry-run;
+                cleanup-can-remove: root.cleanup-can-remove;
+                cleanup-progress: root.cleanup-progress;
+                cleanup-status: root.cleanup-status;
+                cleanup-headline: root.cleanup-headline;
+                cleanup-detail: root.cleanup-detail;
+                cleanup-current-path: root.cleanup-current-path;
+                cleanup-category-progress: root.cleanup-category-progress;
+                cleanup-total: root.cleanup-total;
+                cleanup-files: root.cleanup-files;
+                cleanup-total-label: root.cleanup-total-label;
+                cleanup-files-label: root.cleanup-files-label;
+                cleanup-duration: root.cleanup-duration;
+                cleanup-selection: root.cleanup-selection;
+                cleanup-sensitive-note: root.cleanup-sensitive-note;
+                cleanup-skipped-text: root.cleanup-skipped-text;
+                cleanup-sample-caption: root.cleanup-sample-caption;
+                categories: root.cleanup-categories;
+                summary: root.cleanup-summary;
+                samples: root.cleanup-samples;
+                confirm-before-delete: root.confirm-before-delete;
+                dry-run-default: root.dry-run-default;
+                scanning: root.scanning;
+                toggle(id) => {
+                    root.cleanup-toggle(id);
+                }
+                preview-requested() => {
+                    root.cleanup-preview();
+                }
+                cancel-preview() => {
+                    root.cleanup-cancel-preview();
+                }
+                confirm-requested() => {
+                    root.cleanup-request-confirm();
+                }
+                confirm() => {
+                    root.cleanup-confirm();
+                }
+                cancel-confirm() => {
+                    root.cleanup-cancel-confirm();
+                }
+                cancel-cleanup() => {
+                    root.cleanup-cancel();
+                }
+                navigate(page) => {
+                    root.current-page = page;
+                }
+            }
+
+            if root.current-page == 3 : BrowserPage {
+                detecting: root.browser-detecting;
+                detected: root.browser-detected;
+                measuring: root.browser-measuring;
+                measured: root.browser-measured;
+                measuring-cancelled: root.browser-measuring-cancelled;
+                planning: root.browser-planning;
+                executing: root.browser-executing;
+                has-plan: root.browser-has-plan;
+                confirming: root.browser-confirming;
+                has-report: root.browser-has-report;
+                last-cancelled: root.browser-last-cancelled;
+                dry-run: root.browser-dry-run;
+                can-remove: root.browser-can-remove;
+                progress: root.browser-progress;
+                status: root.browser-status;
+                headline: root.browser-headline;
+                detail: root.browser-detail;
+                current-path: root.browser-current-path;
+                category-progress: root.browser-category-progress;
+                total: root.browser-total;
+                files: root.browser-files;
+                total-label: root.browser-total-label;
+                files-label: root.browser-files-label;
+                duration: root.browser-duration;
+                selection: root.browser-selection;
+                selected-count: root.browser-selected-count;
+                running-note: root.browser-running-note;
+                skipped-text: root.browser-skipped-text;
+                sample-caption: root.browser-sample-caption;
+                browsers: root.browser-rows;
+                profiles: root.browser-profiles;
+                summary: root.browser-summary;
+                samples: root.browser-samples;
+                confirm-before-delete: root.confirm-before-delete;
+                dry-run-default: root.dry-run-default;
+                refresh() => { root.browser-refresh(); }
+                measure() => { root.browser-measure(); }
+                cancel-measure() => { root.browser-cancel-measure(); }
+                toggle(id) => { root.browser-toggle(id); }
+                preview() => { root.browser-preview(); }
+                cancel-preview() => { root.browser-cancel-preview(); }
+                confirm-requested() => { root.browser-request-confirm(); }
+                confirm() => { root.browser-confirm(); }
+                cancel-confirm() => { root.browser-cancel-confirm(); }
+                cancel-cleanup() => { root.browser-cancel(); }
+                navigate(page) => {
+                    root.current-page = page;
+                }
+            }
+
+            if root.current-page == 4 : AppsPage {
+                detecting: root.app-detecting;
+                measuring: root.app-measuring;
+                measured: root.app-measured;
+                measuring-cancelled: root.app-measuring-cancelled;
+                planning: root.app-planning;
+                executing: root.app-executing;
+                has-plan: root.app-has-plan;
+                confirming: root.app-confirming;
+                has-report: root.app-has-report;
+                last-cancelled: root.app-last-cancelled;
+                dry-run: root.app-dry-run;
+                can-remove: root.app-can-remove;
+                progress: root.app-progress;
+                status: root.app-status;
+                headline: root.app-headline;
+                detail: root.app-detail;
+                current-path: root.app-current-path;
+                category-progress: root.app-category-progress;
+                total: root.app-total;
+                files: root.app-files;
+                total-label: root.app-total-label;
+                files-label: root.app-files-label;
+                duration: root.app-duration;
+                selection: root.app-selection;
+                selected-count: root.app-selected-count;
+                cache-app-count: root.app-cache-app-count;
+                running-note: root.app-running-note;
+                skipped-text: root.app-skipped-text;
+                sample-caption: root.app-sample-caption;
+                apps: root.app-rows;
+                summary: root.app-summary;
+                samples: root.app-samples;
+                confirm-before-delete: root.confirm-before-delete;
+                dry-run-default: root.dry-run-default;
+                refresh() => { root.app-refresh(); }
+                measure() => { root.app-measure(); }
+                cancel-measure() => { root.app-cancel-measure(); }
+                toggle(id) => { root.app-toggle(id); }
+                preview() => { root.app-preview(); }
+                cancel-preview() => { root.app-cancel-preview(); }
+                confirm-requested() => { root.app-request-confirm(); }
+                confirm() => { root.app-confirm(); }
+                cancel-confirm() => { root.app-cancel-confirm(); }
+                cancel-cleanup() => { root.app-cancel(); }
+                navigate(page) => {
+                    root.current-page = page;
+                }
+            }
+
+            if root.current-page == 5 : AnalyzerPage {
+                running: root.analyzer-running;
+                has-report: root.analyzer-has-report;
+                cancelled: root.analyzer-cancelled;
+                can-up: root.analyzer-can-up;
+                status: root.analyzer-status;
+                headline: root.analyzer-headline;
+                detail: root.analyzer-detail;
+                root-path: root.analyzer-root-path;
+                current-path: root.analyzer-current-path;
+                total: root.analyzer-total;
+                file-total: root.analyzer-file-total;
+                skipped: root.analyzer-skipped;
+                duration: root.analyzer-duration;
+                loose-text: root.analyzer-loose-text;
+                folder-note: root.analyzer-folder-note;
+                skipped-text: root.analyzer-skipped-text;
+                shortcuts: root.analyzer-shortcuts;
+                folders: root.analyzer-folders;
+                files: root.analyzer-files;
+                volumes: root.disks;
+                start(key) => { root.analyzer-start(key); }
+                open(path) => { root.analyzer-open(path); }
+                up() => { root.analyzer-up(); }
+                refresh() => { root.analyzer-refresh(); }
+                cancel() => { root.analyzer-cancel(); }
+                show-file(path) => { root.analyzer-reveal(path); }
+                navigate(page) => {
+                    root.current-page = page;
+                }
+            }
+
+            if root.current-page == 6 : StartupPage {
+                loading: root.startup-loading;
+                loaded: root.startup-loaded;
+                busy: root.startup-busy;
+                confirming: root.startup-confirming;
+                status: root.startup-status;
+                detail: root.startup-detail;
+                headline: root.startup-headline;
+                entry-count: root.startup-entry-count;
+                enabled-count: root.startup-enabled-count;
+                disabled-count: root.startup-disabled-count;
+                entry-total: root.startup-entry-total;
+                enabled-total: root.startup-enabled-total;
+                disabled-total: root.startup-disabled-total;
+                summary: root.startup-summary;
+                warning: root.startup-warning;
+                pending-title: root.startup-pending-title;
+                pending-detail: root.startup-pending-detail;
+                pending-action: root.startup-pending-action;
+                entries: root.startup-rows;
+                refresh() => { root.startup-refresh(); }
+                request-toggle(id) => { root.startup-toggle(id); }
+                confirm() => { root.startup-confirm(); }
+                cancel-confirm() => { root.startup-cancel-confirm(); }
+                navigate(page) => {
+                    root.current-page = page;
+                }
+            }
+
+            if root.current-page == 7 : ReportsPage {
+                generating: root.report-generating;
+                status: root.report-status;
+                headline: root.report-headline;
+                detail: root.report-detail;
+                records-text: root.report-records-text;
+                scans-text: root.report-scans-text;
+                removed-text: root.report-removed-text;
+                removed-known: root.report-removed-known;
+                last-cleanup-text: root.report-last-cleanup-text;
+                saved-text: root.report-saved-text;
+                coverage-text: root.report-coverage-text;
+                format: root.report-format;
+                reports-dir: root.report-reports-dir;
+                last-generated: root.report-last-generated;
+                has-reports: root.report-has-reports;
+                reports: root.report-rows;
+                generate() => { root.report-generate(); }
+                refresh() => { root.report-refresh(); }
+                open-folder() => { root.report-open-folder(); }
+                open-report(path) => { root.report-open(path); }
+                format-changed(value) => { root.report-format-changed(value); }
+                navigate(page) => {
+                    root.current-page = page;
+                }
+            }
+
+            if root.current-page == 8 : SettingsPage {
+                dark-theme: root.dark-theme;
+                confirm-before-delete: root.confirm-before-delete;
+                dry-run-default: root.dry-run-default;
+                log-level: root.log-level;
+                language: root.language;
+                config-file: root.config-file;
+                data-dir: root.data-dir;
+                log-dir: root.log-dir;
+                portable: root.portable;
+                app-version: root.app-version;
+                build-profile: root.build-profile;
+                status-message: root.status-message;
+                status-is-error: root.status-is-error;
+                theme-changed(dark) => {
+                    root.theme-changed(dark);
+                }
+                language-changed(value) => {
+                    root.language = value;
+                    root.language-changed(value);
+                }
+                confirm-changed(value) => {
+                    root.confirm-changed(value);
+                }
+                dry-run-changed(value) => {
+                    root.dry-run-changed(value);
+                }
+                log-level-changed(level) => {
+                    root.log-level-changed(level);
+                }
+                open-config-folder() => {
+                    root.open-config-folder();
+                }
+                open-data-folder() => {
+                    root.open-data-folder();
+                }
+                open-log-folder() => {
+                    root.open-log-folder();
+                }
+                reset-settings() => {
+                    root.reset-settings();
+                }
+            }
+        }
+    }
+    }
+}

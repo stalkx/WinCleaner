@@ -1,0 +1,135 @@
+// Data shapes shared between Rust and the UI.
+
+export struct DiskRow {
+    name: string,
+    mount: string,
+    file-system: string,
+    kind: string,
+    total: string,
+    free: string,
+    used-percent: float,
+    removable: bool,
+}
+
+export struct ActivityRow {
+    title: string,
+    detail: string,
+    when: string,
+    success: bool,
+}
+
+export struct ScanCategoryRow {
+    title: string,
+    description: string,
+    note: string,
+    safety: string,
+    size: string,
+    files: string,
+    skipped: string,
+    present: bool,
+    sensitive: bool,
+}
+
+export struct CleanupCategoryRow {
+    id: string,
+    title: string,
+    description: string,
+    safety: string,
+    size: string,
+    files: string,
+    measured: bool,
+    selected: bool,
+    present: bool,
+    sensitive: bool,
+}
+
+export struct CleanupSummaryRow {
+    title: string,
+    files: string,
+    size: string,
+    note: string,
+    safety: string,
+    sensitive: bool,
+    present: bool,
+}
+
+export struct BrowserRow {
+    name: string,
+    status: string,
+    detail: string,
+    installed: bool,
+    running: bool,
+    profiles: string,
+}
+
+export struct BrowserProfileRow {
+    id: string,
+    browser: string,
+    title: string,
+    folders: string,
+    size: string,
+    files: string,
+    measured: bool,
+    selected: bool,
+    running: bool,
+}
+
+export struct AppRow {
+    id: string,
+    name: string,
+    status: string,
+    detail: string,
+    installed: bool,
+    running: bool,
+    selected: bool,
+    measured: bool,
+    size: string,
+    files: string,
+}
+
+export struct AnalyzerShortcutRow {
+    key: string,
+    label: string,
+    path: string,
+    available: bool,
+}
+
+export struct AnalyzerFolderRow {
+    name: string,
+    path: string,
+    size: string,
+    files: string,
+    share: float,
+    share-text: string,
+}
+
+export struct AnalyzerFileRow {
+    path: string,
+    name: string,
+    folder: string,
+    size: string,
+    modified: string,
+}
+
+export struct StartupRow {
+    id: string,
+    name: string,
+    publisher: string,
+    description: string,
+    location: string,
+    command: string,
+    source: string,
+    scope: string,
+    status: string,
+    enabled: bool,
+    note: string,
+}
+
+export struct ReportRow {
+    name: string,
+    format: string,
+    size: string,
+    when: string,
+    path: string,
+}
+

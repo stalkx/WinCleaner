@@ -1,0 +1,672 @@
+﻿import { Theme } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { AppRow, CleanupSummaryRow } from "../models.slint";
+import {
+    AppIcon,
+    Badge,
+    Bullet,
+    Card,
+    DangerButton,
+    Divider,
+    PageHeader,
+    PageScroll,
+    PrimaryButton,
+    SecondaryButton,
+    UsageBar,
+} from "../components.slint";
+import { Tr } from "../tr.slint";
+
+component AppMetric inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+
+    background: transparent;
+    min-width: 104px;
+    height: 46px;
+
+    VerticalLayout {
+        spacing: 1px;
+        Text {
+            text: Tr.tr(Tr.ru, root.value);
+            color: Theme.text;
+            font-size: 20px;
+            font-weight: 650;
+            vertical-alignment: center;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: Theme.text-muted;
+            font-size: 10px;
+            font-weight: 500;
+        }
+    }
+}
+
+export component AppsPage inherits PageScroll {
+    in property <bool> detecting: false;
+    in property <bool> measuring: false;
+    in property <bool> measured: false;
+    in property <bool> measuring-cancelled: false;
+    in property <bool> planning: false;
+    in property <bool> executing: false;
+    in property <bool> has-plan: false;
+    in property <bool> confirming: false;
+    in property <bool> has-report: false;
+    in property <bool> last-cancelled: false;
+    in property <bool> dry-run: false;
+    in property <bool> can-remove: false;
+    in property <float> progress: 0.0;
+    in property <string> status: "READY";
+    in property <string> headline: "Nothing has been removed";
+    in property <string> detail: "Cache-only cleanup for supported desktop applications. Messages, accounts, settings, saves, and installed games are never part of a preview.";
+    in property <string> current-path: "";
+    in property <string> category-progress: "";
+    in property <string> total: "—";
+    in property <string> files: "—";
+    in property <string> total-label: "Measured";
+    in property <string> files-label: "Cache files";
+    in property <string> duration: "—";
+    in property <string> selection: "";
+    in property <int> selected-count: 0;
+    in property <int> cache-app-count: 0;
+    in property <string> running-note: "";
+    in property <string> skipped-text: "";
+    in property <string> sample-caption: "";
+    in property <[AppRow]> apps;
+    in property <[CleanupSummaryRow]> summary;
+    in property <[string]> samples;
+    in property <bool> confirm-before-delete: true;
+    in property <bool> dry-run-default: false;
+
+    callback refresh();
+    callback measure();
+    callback cancel-measure();
+    callback toggle(string);
+    callback preview();
+    callback cancel-preview();
+    callback confirm-requested();
+    callback confirm();
+    callback cancel-confirm();
+    callback cancel-cleanup();
+    callback navigate(int);
+
+    changed confirming => {
+        if (root.confirming) {
+            root.content-y = 0px;
+        }
+    }
+
+    // Header
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        PageHeader {
+            eyebrow: "APPLICATIONS";
+            title: "Application Cleaner";
+            subtitle: "Rebuildable caches for common desktop apps. Never personal data.";
+        }
+        Rectangle { horizontal-stretch: 1; }
+        if root.executing : SecondaryButton {
+            min-width: 140px;
+            compact: true;
+            label: "Cancel cleanup";
+            icon: Icons.info;
+            clicked => { root.cancel-cleanup(); }
+        }
+        if root.planning : SecondaryButton {
+            min-width: 136px;
+            compact: true;
+            label: "Cancel preview";
+            icon: Icons.info;
+            clicked => { root.cancel-preview(); }
+        }
+        if root.measuring : SecondaryButton {
+            min-width: 152px;
+            compact: true;
+            label: "Cancel measuring";
+            icon: Icons.info;
+            clicked => { root.cancel-measure(); }
+        }
+        if !root.executing && !root.planning && !root.measuring : SecondaryButton {
+            min-width: 92px;
+            compact: true;
+            label: "Refresh";
+            icon: Icons.refresh;
+            enabled: !root.detecting;
+            clicked => { root.refresh(); }
+        }
+        if !root.executing && !root.planning && !root.measuring : SecondaryButton {
+            min-width: 130px;
+            compact: true;
+            label: root.detecting ? "Detecting…" : (root.measured ? "Measure again" : "Measure caches");
+            icon: Icons.disk;
+            enabled: !root.detecting && root.cache-app-count > 0;
+            clicked => { root.measure(); }
+        }
+        if !root.executing && !root.planning && !root.measuring && root.has-plan : SecondaryButton {
+            min-width: 136px;
+            compact: true;
+            label: root.confirming ? "Back to preview" : "Discard preview";
+            clicked => {
+                if root.confirming {
+                    root.cancel-confirm();
+                } else {
+                    root.cancel-preview();
+                }
+            }
+        }
+        if !root.executing && !root.planning && !root.measuring && !root.has-plan : PrimaryButton {
+            min-width: 132px;
+            compact: true;
+            label: root.has-report ? "Preview again" : "Build preview";
+            enabled: !root.detecting && root.selected-count > 0;
+            clicked => { root.preview(); }
+        }
+    }
+
+    // Status hero
+    Rectangle {
+        border-radius: 18px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+        clip: true;
+
+        HorizontalLayout {
+            padding: 22px;
+            spacing: 22px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 7px;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    cross-axis-alignment: center;
+                    Rectangle {
+                        width: 7px;
+                        height: 7px;
+                        border-radius: 4px;
+                        background: root.last-cancelled ? Theme.warning : (root.confirming || (root.has-report && !root.dry-run) ? Theme.danger : (root.planning || root.executing || root.has-plan || root.measuring || root.detecting ? Theme.accent : Theme.text-muted));
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, root.status);
+                        color: root.last-cancelled ? Theme.warning : (root.confirming || (root.has-report && !root.dry-run) ? Theme.danger : (root.planning || root.executing || root.has-plan || root.measuring || root.detecting ? Theme.accent : Theme.text-muted));
+                        font-size: 10px;
+                        font-weight: 700;
+                        letter-spacing: 1.4px;
+                    }
+                    if root.category-progress != "" : Text {
+                        text: Tr.tr(Tr.ru, root.category-progress);
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        font-weight: 500;
+                    }
+                    if root.has-plan || root.executing || root.has-report : Badge {
+                        label: root.dry-run || (root.has-plan && root.dry-run-default) ? "DRY RUN" : "PERMANENT";
+                        tone: root.dry-run || (root.has-plan && root.dry-run-default) ? Theme.info : Theme.danger;
+                        fill: root.dry-run || (root.has-plan && root.dry-run-default) ? Theme.info-soft : Theme.danger-soft;
+                    }
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.headline);
+                    color: Theme.text;
+                    font-size: 22px;
+                    font-weight: 650;
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.detail);
+                    color: Theme.text-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    max-width: 610px;
+                }
+
+                Rectangle { height: 2px; }
+
+                HorizontalLayout {
+                    spacing: 26px;
+                    AppMetric {
+                        value: root.total;
+                        label: root.total-label;
+                    }
+                    AppMetric {
+                        value: root.files;
+                        label: root.files-label;
+                    }
+                    AppMetric {
+                        value: root.duration;
+                        label: "Duration";
+                    }
+                }
+
+                if root.measuring || root.planning || root.executing : VerticalLayout {
+                    spacing: 7px;
+                    Rectangle { height: 2px; }
+                    UsageBar { value: root.progress; }
+                    if root.current-path != "" : Text {
+                        text: Tr.tr(Tr.ru, root.current-path);
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        overflow: elide;
+                    }
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.selection);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+
+                if root.running-note != "" : Text {
+                    text: Tr.tr(Tr.ru, root.running-note);
+                    color: Theme.warning;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+            }
+
+            Rectangle {
+                width: 250px;
+                border-radius: 14px;
+                background: root.confirming ? Theme.danger-soft : Theme.accent-soft;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                VerticalLayout {
+                    padding: 15px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+                        Rectangle {
+                            width: 26px;
+                            height: 26px;
+                            border-radius: 8px;
+                            background: root.confirming ? Theme.danger : Theme.accent;
+                            AppIcon {
+                                x: 5px;
+                                y: 5px;
+                                size: 16px;
+                                source: root.confirming ? Icons.info : Icons.shield;
+                                color: root.confirming ? #ffffff : Theme.accent-text;
+                                thickness: 2px;
+                            }
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, root.confirming ? "Confirm deletion" : "Cache only");
+                            color: Theme.text;
+                            font-size: 13px;
+                            font-weight: 650;
+                        }
+                    }
+
+                    if root.confirming : Text {
+                        text: Tr.tr(Tr.ru, "This permanently removes " + root.files + " cache files (" + root.total + "). Files are not moved to the Recycle Bin.");
+                        color: Theme.text-secondary;
+                        font-size: 11px;
+                        wrap: word-wrap;
+                    }
+                    if !root.confirming : Text {
+                        text: Tr.tr(Tr.ru, "Only known cache folders are selected. Messages, accounts, settings, saves, installed games, and session data are outside this feature by design.");
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+                    Bullet { text: Tr.tr(Tr.ru, "Detects running applications first"); }
+                    Bullet { text: Tr.tr(Tr.ru, "Revalidates every file by handle"); }
+                    Bullet { text: Tr.tr(Tr.ru, "No Recycle Bin, no registry"); }
+                }
+            }
+        }
+    }
+
+    // Final confirmation
+    if root.confirming : Rectangle {
+        border-radius: 14px;
+        background: Theme.danger-soft;
+        border-width: 1px;
+        border-color: Theme.danger;
+
+        HorizontalLayout {
+            padding: 16px;
+            spacing: 14px;
+            cross-axis-alignment: center;
+
+            AppIcon {
+                source: Icons.info;
+                size: 22px;
+                color: Theme.danger;
+                thickness: 2px;
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 4px;
+                Text {
+                    text: Tr.tr(Tr.ru, "This action cannot be undone");
+                    color: Theme.text;
+                    font-size: 13px;
+                    font-weight: 650;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, "Only application cache files are affected. Approve only if the preview matches what you expect.");
+                    color: Theme.text-secondary;
+                    font-size: 11px;
+                    wrap: word-wrap;
+                }
+            }
+            SecondaryButton {
+                min-width: 104px;
+                label: "Cancel";
+                clicked => { root.cancel-confirm(); }
+            }
+            DangerButton {
+                min-width: 168px;
+                label: "Delete cache";
+                clicked => { root.confirm(); }
+            }
+        }
+    }
+
+    // Detected applications
+    Card {
+        title: "Detected applications";
+        subtitle: "Only standard per-user and program-files locations are checked. Running applications are never modified or cleaned.";
+
+        if root.apps.length == 0 : Text {
+            text: Tr.tr(Tr.ru, root.detecting ? "Looking for supported applications…" : "No supported applications were detected.");
+            color: Theme.text-muted;
+            font-size: 12px;
+        }
+
+        for row in root.apps : Rectangle {
+            border-radius: 12px;
+            background: row.selected ? Theme.accent-soft : (row.running ? Theme.surface : (touch.has-hover ? Theme.hover : Theme.surface-raised));
+            border-width: 1px;
+            border-color: row.selected ? Theme.accent : (row.running ? Theme.warning : Theme.border);
+            animate background { duration: 120ms; }
+
+            VerticalLayout {
+                padding: 13px;
+                spacing: 5px;
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    cross-axis-alignment: center;
+
+                    Rectangle {
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 6px;
+                        background: row.status == "READY" ? (row.selected ? Theme.accent : Theme.surface) : transparent;
+                        border-width: row.status == "READY" ? 1px : 0px;
+                        border-color: row.selected ? Theme.accent : (row.running ? Theme.warning : Theme.border-strong);
+                        if row.selected : AppIcon {
+                            x: 3px;
+                            y: 3px;
+                            size: 14px;
+                            source: Icons.check;
+                            color: Theme.accent-text;
+                            thickness: 2.2px;
+                        }
+                    }
+
+                    Rectangle {
+                        width: 30px;
+                        height: 30px;
+                        border-radius: 9px;
+                        background: row.installed ? (row.running ? Theme.warning-soft : Theme.accent-soft) : Theme.surface;
+                        AppIcon {
+                            x: 7px;
+                            y: 7px;
+                            size: 16px;
+                            source: Icons.grid;
+                            color: row.installed ? (row.running ? Theme.warning : Theme.accent) : Theme.text-muted;
+                        }
+                    }
+
+                    Text {
+                        text: Tr.tr(Tr.ru, row.name);
+                        color: row.installed ? Theme.text : Theme.text-muted;
+                        font-size: 13px;
+                        font-weight: 650;
+                        vertical-alignment: center;
+                    }
+                    if row.running : Badge {
+                        label: "CLOSE APP";
+                        tone: Theme.warning;
+                        fill: Theme.warning-soft;
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+
+                    VerticalLayout {
+                        width: 170px;
+                        spacing: 1px;
+                        Text {
+                            text: Tr.tr(Tr.ru, row.size);
+                            color: row.measured ? Theme.text : Theme.text-muted;
+                            font-size: 14px;
+                            font-weight: 650;
+                            horizontal-alignment: right;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, row.files);
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                            horizontal-alignment: right;
+                        }
+                    }
+
+                    Badge {
+                        label: row.status;
+                        tone: row.running ? Theme.warning : (row.installed ? Theme.accent : Theme.text-muted);
+                        fill: row.running ? Theme.warning-soft : (row.installed ? Theme.accent-soft : Theme.surface);
+                    }
+                }
+
+                Text {
+                    text: Tr.tr(Tr.ru, row.detail);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+            }
+
+            touch := TouchArea {
+                enabled: row.installed && !row.running && !root.detecting && !root.measuring && !root.planning && !root.executing;
+                mouse-cursor: pointer;
+                clicked => { root.toggle(row.id); }
+            }
+        }
+
+        if !root.measured && root.apps.length > 0 : Text {
+            text: Tr.tr(Tr.ru, "Cache sizes are not measured yet. Measuring is read-only and only reads known cache folders.");
+            color: Theme.text-muted;
+            font-size: 10px;
+            wrap: word-wrap;
+        }
+    }
+
+    // Preview breakdown or result
+    if root.has-plan || root.has-report : Card {
+        title: root.has-report ? "Application cleanup result" : "Cache preview";
+        subtitle: root.has-report ? "Recorded locally in the activity journal. No file list is uploaded." : "These cache files passed the safety checks. Nothing has been removed yet.";
+
+        for row in root.summary : Rectangle {
+            border-radius: 10px;
+            background: Theme.surface-raised;
+            border-width: 1px;
+            border-color: Theme.border;
+
+            HorizontalLayout {
+                padding: 11px;
+                spacing: 10px;
+                cross-axis-alignment: center;
+
+                AppIcon {
+                    source: Icons.grid;
+                    size: 15px;
+                    color: row.present ? Theme.accent : Theme.text-muted;
+                    thickness: 2px;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, row.title);
+                    color: Theme.text;
+                    font-size: 12px;
+                    font-weight: 600;
+                    horizontal-stretch: 1;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, row.files);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    horizontal-alignment: right;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, row.size);
+                    color: row.present ? Theme.text : Theme.text-muted;
+                    font-size: 14px;
+                    font-weight: 650;
+                    horizontal-alignment: right;
+                    width: 90px;
+                }
+            }
+        }
+
+        if root.sample-caption != "" && root.samples.length > 0 : VerticalLayout {
+            spacing: 6px;
+            Text {
+                text: Tr.tr(Tr.ru, root.sample-caption);
+                color: Theme.text-muted;
+                font-size: 10px;
+                font-weight: 600;
+            }
+            Rectangle {
+                border-radius: 10px;
+                background: Theme.bg;
+                border-width: 1px;
+                border-color: Theme.border;
+                VerticalLayout {
+                    padding: 11px;
+                    spacing: 4px;
+                    for sample in root.samples : Text {
+                        text: Tr.tr(Tr.ru, sample);
+                        color: Theme.text-secondary;
+                        font-size: 10px;
+                        font-family: "Cascadia Mono";
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+
+        if root.skipped-text != "" : Text {
+            text: Tr.tr(Tr.ru, root.skipped-text);
+            color: Theme.warning;
+            font-size: 10px;
+            wrap: word-wrap;
+        }
+
+        if root.has-plan && !root.confirming : VerticalLayout {
+            spacing: 10px;
+            Divider { }
+            HorizontalLayout {
+                spacing: 10px;
+                cross-axis-alignment: center;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text {
+                        text: Tr.tr(Tr.ru, root.dry-run-default ? "Preview mode is on" : "Permanent deletion");
+                        color: Theme.text;
+                        font-size: 12px;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, root.dry-run-default ? "The next step validates every cache file and deletes nothing. Turn off preview mode in Settings to clean for real." : (root.confirm-before-delete ? "You will see one final confirmation before any cache file is removed." : "Pressing the button starts permanent deletion. The preview is always required."));
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                        max-width: 470px;
+                    }
+                }
+
+                SecondaryButton {
+                    min-width: 116px;
+                    label: "Discard";
+                    clicked => { root.cancel-preview(); }
+                }
+                if root.dry-run-default : PrimaryButton {
+                    min-width: 140px;
+                    label: "Run dry run";
+                    enabled: root.can-remove && !root.detecting;
+                    clicked => { root.confirm-requested(); }
+                }
+                if !root.dry-run-default : DangerButton {
+                    min-width: 170px;
+                    label: "Remove cache";
+                    enabled: root.can-remove && !root.detecting;
+                    clicked => { root.confirm-requested(); }
+                }
+            }
+        }
+
+        if root.has-report : HorizontalLayout {
+            spacing: 10px;
+            Rectangle { horizontal-stretch: 1; }
+            SecondaryButton {
+                min-width: 144px;
+                label: "Measure again";
+                icon: Icons.refresh;
+                clicked => { root.measure(); }
+            }
+            PrimaryButton {
+                min-width: 148px;
+                label: "Preview again";
+                clicked => { root.preview(); }
+            }
+        }
+    }
+
+    // Exclusions
+    Card {
+        title: "Never touched by this page";
+        subtitle: "Application data that is personal, security-sensitive, or required to keep working.";
+        VerticalLayout {
+            spacing: 8px;
+            Bullet { text: Tr.tr(Tr.ru, "Messages, chats, attachments, and cached media you saved"); }
+            Bullet { text: Tr.tr(Tr.ru, "Accounts, sign-in state, tokens, and session files"); }
+            Bullet { text: Tr.tr(Tr.ru, "Settings, local databases, and user profiles"); }
+            Bullet { text: Tr.tr(Tr.ru, "Installed games, game saves, workshop content, and cloud saves"); }
+            Bullet { text: Tr.tr(Tr.ru, "Editor settings, extensions, workspace storage, and local history"); }
+            Text {
+                text: Tr.tr(Tr.ru, "Only Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, and Telegram Desktop are supported. Other applications are reported honestly and never guessed. No cache folder is deleted while its application is running.");
+                color: Theme.text-muted;
+                font-size: 11px;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        AppIcon {
+            source: Icons.shield;
+            size: 14px;
+            color: Theme.text-muted;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, "Application cleanup uses the same deny-by-default policy as the Cleaner: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval.");
+            color: Theme.text-muted;
+            font-size: 10px;
+            wrap: word-wrap;
+            horizontal-stretch: 1;
+        }
+    }
+}
