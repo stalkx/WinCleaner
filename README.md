@@ -23,8 +23,8 @@ telemetry, no accounts, no network access, and no background service.
 > Windows' own StartupApproved status. The Reports page writes Markdown or HTML
 > audit reports from the real operation journal, and the main controls support
 > keyboard focus and activation. The interface is available in English and
-> Russian; the language can be changed live in Settings. ClearWin never removes
-> or cleans registry entries.
+> Russian; the language can be changed live from the top bar or in Settings.
+> ClearWin never removes or cleans registry entries.
 >
 > Distribution packaging (MSI/EXE installers and a signed release) is **not**
 > included in this stage; the build remains a portable unsigned executable.
@@ -70,11 +70,12 @@ backup or rollback journal.
 
 ## Languages
 
-The interface is available in English and Russian. Choose the language in
-**Settings → Language**; the change applies immediately and is saved to
-`clearwin.toml`. All pages, buttons, hints, live status messages, and
-confirmation text are translated. Operating-system and application names
-(browsers, applications, volumes, paths) are shown as Windows reports them.
+The interface is available in English and Russian. Choose the language with the
+compact EN/RU switch in the top bar, or in **Settings → Language**; the change
+applies immediately and is saved to `clearwin.toml`. All pages, buttons, hints,
+live status messages, and confirmation text are translated. Operating-system and
+application names (browsers, applications, volumes, paths) are shown as Windows
+reports them.
 
 The operation journal and generated reports are audit records: they keep the
 language they were written in and are not rewritten when the interface language
@@ -256,6 +257,7 @@ crates/
     ui/components.slint        Reusable controls with focus rings and accessible roles
     ui/icons.slint             Vector icon paths
     ui/sidebar.slint           Navigation
+    ui/topbar.slint            Utility bar with breadcrumb, language, and theme controls
     ui/pages/                  Dashboard, Smart Scan, Cleaner, Browsers, Applications, Disk Analyzer, Startup, Reports, Settings
     ui/app-window.slint        Window, router, and data bindings
     src/bridge.rs              Slint <-> core bridge, scan/cleanup/analysis workers

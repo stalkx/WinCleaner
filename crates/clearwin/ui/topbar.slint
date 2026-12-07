@@ -1,0 +1,99 @@
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { IconButton, LanguageSwitch } from "components.slint";
+import { Tr } from "tr.slint";
+
+// Slim utility bar above the page content. It gives the window a stable frame,
+// a quiet location marker, and direct access to language and appearance without
+// competing with the page-level actions.
+export component TopBar inherits Rectangle {
+    in property <int> current-page: 0;
+    in property <string> language: "en";
+    in property <bool> dark-theme: true;
+    callback language-changed(string);
+    callback theme-toggled();
+
+    out property <string> page-title: root.current-page == 0 ? "Dashboard"
+        : root.current-page == 1 ? "Smart Scan"
+        : root.current-page == 2 ? "Cleaner"
+        : root.current-page == 3 ? "Browsers"
+        : root.current-page == 4 ? "Applications"
+        : root.current-page == 5 ? "Disk Analyzer"
+        : root.current-page == 6 ? "Startup"
+        : root.current-page == 7 ? "Reports"
+        : "Settings";
+
+    height: 50px;
+    background: Theme.bg;
+
+    Rectangle {
+        y: parent.height - 1px;
+        width: parent.width;
+        height: 1px;
+        background: Theme.border;
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.page-padding;
+        padding-right: Theme.page-padding;
+        spacing: 9px;
+        cross-axis-alignment: center;
+
+        Text {
+            text: Tr.tr(Tr.ru, "ClearWin");
+            color: Theme.text-secondary;
+            font-size: 11px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+        Text {
+            text: "/";
+            color: Theme.border-strong;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.page-title);
+            color: Theme.text-muted;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+
+        Rectangle { horizontal-stretch: 1; }
+
+        HorizontalLayout {
+            spacing: 7px;
+            cross-axis-alignment: center;
+            Rectangle {
+                width: 5px;
+                height: 5px;
+                border-radius: 3px;
+                background: Theme.accent;
+            }
+            Text {
+                text: Tr.tr(Tr.ru, "Local only");
+                color: Theme.text-muted;
+                font-size: 10px;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle {
+            width: 1px;
+            height: 18px;
+            background: Theme.border;
+        }
+
+        LanguageSwitch {
+            language: root.language;
+            changed(value) => { root.language-changed(value); }
+        }
+
+        IconButton {
+            icon: root.dark-theme ? Icons.sun : Icons.moon;
+            label: "Toggle theme";
+            tone: Theme.text-muted;
+            clicked => { root.theme-toggled(); }
+        }
+    }
+}

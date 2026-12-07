@@ -5,6 +5,8 @@
 # The audit journal and generated reports are intentionally not translated.
 
 # --- Late additions ---
+Local only ||| Только локально
+Toggle theme ||| Переключить тему
 {} physical ||| {} физических
 ClearWin inspects approved temporary folders and caches only. ||| ClearWin проверяет только одобренные временные папки и кэши.
 
@@ -412,6 +414,7 @@ No browser profiles with supported cache folders were found. Open a browser once
 Detection has not finished yet. ||| Обнаружение ещё не завершено.
 Cache sizes are not measured yet. Measuring is read-only and only reads cache folders. ||| Размеры кэша ещё не измерены. Измерение только читает папки кэша.
 Browser cleanup result ||| Результат очистки браузера
+Cache preview ||| Предпросмотр кэша
 Recorded locally in the activity journal. No cache file list is uploaded. ||| Записано локально в журнал активности. Список файлов кэша не отправляется.
 These cache files passed the safety checks. Nothing has been removed yet. ||| Эти файлы кэша прошли проверки безопасности. Пока ничего не удалено.
 The next step validates every cache file and deletes nothing. Turn off preview mode in Settings to clean for real. ||| Следующий шаг проверит каждый файл кэша и ничего не удалит. Отключите режим предпросмотра в настройках, чтобы удалять по-настоящему.

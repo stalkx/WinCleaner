@@ -21,22 +21,22 @@ component ScanMetric inherits Rectangle {
 
     background: transparent;
     min-width: 96px;
-    height: 46px;
+    height: 52px;
 
     VerticalLayout {
-        spacing: 1px;
+        spacing: 2px;
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: Theme.text;
-            font-size: 20px;
-            font-weight: 650;
+            font-size: 24px;
+            font-weight: 600;
             vertical-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text-muted;
             font-size: 10px;
-            font-weight: 500;
+            font-weight: 450;
         }
     }
 }
@@ -84,7 +84,7 @@ export component SmartScanPage inherits PageScroll {
         }
     }
 
-    // Scan status hero
+    // Scan status, measurements, and the scope of what is read.
     Rectangle {
         border-radius: 18px;
         background: Theme.surface;
@@ -93,8 +93,8 @@ export component SmartScanPage inherits PageScroll {
         clip: true;
 
         HorizontalLayout {
-            padding: 24px;
-            spacing: 24px;
+            padding: 26px;
+            spacing: 28px;
 
             VerticalLayout {
                 horizontal-stretch: 1;
@@ -104,31 +104,32 @@ export component SmartScanPage inherits PageScroll {
                     spacing: 8px;
                     cross-axis-alignment: center;
                     Rectangle {
-                        width: 7px;
-                        height: 7px;
-                        border-radius: 4px;
+                        width: 6px;
+                        height: 6px;
+                        border-radius: 3px;
                         background: root.scanning ? Theme.accent : (root.scan-last-cancelled ? Theme.warning : (root.scan-has-result ? Theme.accent : Theme.text-muted));
                     }
                     Text {
                         text: Tr.tr(Tr.ru, root.scan-status);
                         color: root.scanning ? Theme.accent : (root.scan-last-cancelled ? Theme.warning : (root.scan-has-result ? Theme.accent : Theme.text-muted));
-                        font-size: 10px;
-                        font-weight: 700;
-                        letter-spacing: 1.4px;
+                        font-size: 9px;
+                        font-weight: 600;
+                        letter-spacing: 1.7px;
                     }
                     if root.scan-category-progress != "" : Text {
                         text: Tr.tr(Tr.ru, root.scan-category-progress);
                         color: Theme.text-muted;
                         font-size: 10px;
-                        font-weight: 500;
+                        font-weight: 450;
                     }
                 }
 
                 Text {
                     text: Tr.tr(Tr.ru, root.scan-headline);
                     color: Theme.text;
-                    font-size: 23px;
-                    font-weight: 650;
+                    font-size: 26px;
+                    font-weight: 600;
+                    wrap: word-wrap;
                 }
 
                 Text {
@@ -139,10 +140,10 @@ export component SmartScanPage inherits PageScroll {
                     max-width: 560px;
                 }
 
-                Rectangle { height: 4px; }
+                Rectangle { height: 8px; }
 
                 HorizontalLayout {
-                    spacing: 30px;
+                    spacing: 40px;
                     ScanMetric {
                         value: root.scan-total;
                         label: root.scanning ? "Measured so far" : (root.scan-last-cancelled ? "Measured before cancel" : "Recoverable");
@@ -158,7 +159,7 @@ export component SmartScanPage inherits PageScroll {
                 }
 
                 if root.scanning : VerticalLayout {
-                    spacing: 7px;
+                    spacing: 8px;
                     Rectangle { height: 2px; }
                     UsageBar { value: root.scan-progress; }
                     HorizontalLayout {
@@ -187,55 +188,56 @@ export component SmartScanPage inherits PageScroll {
             }
 
             Rectangle {
-                width: 252px;
-                border-radius: 14px;
-                background: Theme.accent-soft;
-                border-width: 1px;
-                border-color: Theme.border;
+                width: 1px;
+                vertical-stretch: 1;
+                background: Theme.border;
+            }
 
-                VerticalLayout {
-                    padding: 16px;
+            VerticalLayout {
+                width: 246px;
+                spacing: 10px;
+                alignment: start;
+
+                HorizontalLayout {
                     spacing: 9px;
-
-                    HorizontalLayout {
-                        spacing: 8px;
-                        cross-axis-alignment: center;
-                        Rectangle {
-                            width: 26px;
-                            height: 26px;
-                            border-radius: 8px;
-                            background: Theme.accent;
-                            AppIcon {
-                                x: 5px;
-                                y: 5px;
-                                size: 16px;
-                                source: Icons.scan;
-                                color: Theme.accent-text;
-                                thickness: 2px;
-                            }
-                        }
-                        Text {
-                            text: Tr.tr(Tr.ru, "Measured categories");
-                            color: Theme.text;
-                            font-size: 13px;
-                            font-weight: 650;
+                    cross-axis-alignment: center;
+                    Rectangle {
+                        width: 30px;
+                        height: 30px;
+                        border-radius: 9px;
+                        background: Theme.accent-soft;
+                        AppIcon {
+                            x: 7px;
+                            y: 7px;
+                            size: 16px;
+                            source: Icons.scan;
+                            color: Theme.accent;
+                            thickness: 1.8px;
                         }
                     }
-
                     Text {
-                        text: Tr.tr(Tr.ru, "Approved folders only. Every size is read from file metadata.");
-                        color: Theme.text-muted;
-                        font-size: 10px;
-                        wrap: word-wrap;
+                        text: Tr.tr(Tr.ru, "Measured categories");
+                        color: Theme.text;
+                        font-size: 12.5px;
+                        font-weight: 600;
                     }
+                }
 
-                    Bullet { text: Tr.tr(Tr.ru, "User temporary files"); }
-                    Bullet { text: Tr.tr(Tr.ru, "Windows temporary files"); }
-                    Bullet { text: Tr.tr(Tr.ru, "Thumbnail & icon cache"); }
-                    Bullet {
-                        text: Tr.tr(Tr.ru, "Crash dumps (sensitive)");
-                        positive: false;
-                    }
+                Text {
+                    text: Tr.tr(Tr.ru, "Approved folders only. Every size is read from file metadata.");
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+
+                Rectangle { height: 2px; }
+
+                Bullet { text: Tr.tr(Tr.ru, "User temporary files"); }
+                Bullet { text: Tr.tr(Tr.ru, "Windows temporary files"); }
+                Bullet { text: Tr.tr(Tr.ru, "Thumbnail & icon cache"); }
+                Bullet {
+                    text: Tr.tr(Tr.ru, "Crash dumps (sensitive)");
+                    positive: false;
                 }
             }
         }
@@ -285,7 +287,7 @@ export component SmartScanPage inherits PageScroll {
                             text: Tr.tr(Tr.ru, row.title);
                             color: Theme.text;
                             font-size: 13px;
-                            font-weight: 650;
+                            font-weight: 600;
                             vertical-alignment: center;
                         }
                         Badge {
@@ -303,7 +305,7 @@ export component SmartScanPage inherits PageScroll {
                             text: Tr.tr(Tr.ru, row.size);
                             color: row.present ? Theme.text : Theme.text-muted;
                             font-size: 16px;
-                            font-weight: 650;
+                            font-weight: 600;
                             vertical-alignment: center;
                         }
                     }

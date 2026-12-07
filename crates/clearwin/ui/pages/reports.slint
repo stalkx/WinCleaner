@@ -30,8 +30,8 @@ component ReportMetric inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: root.tone;
-            font-size: 20px;
-            font-weight: 650;
+            font-size: 24px;
+            font-weight: 600;
             vertical-alignment: center;
         }
         Text {
@@ -123,7 +123,7 @@ export component ReportsPage inherits PageScroll {
                         text: Tr.tr(Tr.ru, root.status);
                         color: root.generating ? Theme.warning : Theme.accent;
                         font-size: 10px;
-                        font-weight: 700;
+                        font-weight: 600;
                         letter-spacing: 1.4px;
                     }
                     Badge {
@@ -137,7 +137,8 @@ export component ReportsPage inherits PageScroll {
                     text: Tr.tr(Tr.ru, root.headline);
                     color: Theme.text;
                     font-size: 22px;
-                    font-weight: 650;
+                    font-weight: 600;
+                    wrap: word-wrap;
                 }
 
                 Text {
@@ -187,15 +188,19 @@ export component ReportsPage inherits PageScroll {
             }
 
             Rectangle {
+                width: 1px;
+                vertical-stretch: 1;
+                background: Theme.border;
+            }
+
+            Rectangle {
                 width: 250px;
-                border-radius: 14px;
-                background: Theme.accent-soft;
-                border-width: 1px;
-                border-color: Theme.border;
+                background: transparent;
 
                 VerticalLayout {
-                    padding: 15px;
+                    padding: 0px;
                     spacing: 8px;
+                    alignment: start;
 
                     HorizontalLayout {
                         spacing: 8px;
@@ -218,7 +223,7 @@ export component ReportsPage inherits PageScroll {
                             text: Tr.tr(Tr.ru, "Straight from the journal");
                             color: Theme.text;
                             font-size: 13px;
-                            font-weight: 650;
+                            font-weight: 600;
                         }
                     }
                     Text {

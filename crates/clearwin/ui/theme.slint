@@ -1,41 +1,48 @@
 // ClearWin design tokens.
-// One source of truth for color, spacing and radii across every screen.
+// A calm, editorial palette shared by every screen. The interface is built from
+// a small number of warm neutrals plus one restrained accent, so hierarchy comes
+// from type, spacing, and contrast rather than decoration.
 
 export global Theme {
     in-out property <bool> dark: true;
 
     // Surfaces
-    out property <color> bg: dark ? #0a0c10 : #f3f5f8;
-    out property <color> sidebar: dark ? #0c0f14 : #ffffff;
-    out property <color> surface: dark ? #11151c : #ffffff;
-    out property <color> surface-raised: dark ? #161b23 : #f8fafc;
-    out property <color> hover: dark ? #1c222c : #eef2f6;
-    out property <color> track: dark ? rgba(255, 255, 255, 0.07) : rgba(15, 23, 42, 0.06);
+    out property <color> bg: dark ? #0f1110 : #f4f1ea;
+    out property <color> sidebar: dark ? #131614 : #ebe7df;
+    out property <color> surface: dark ? #171a18 : #fbfaf7;
+    out property <color> surface-raised: dark ? #1d211e : #f1eee7;
+    out property <color> hover: dark ? #242925 : #e8e4dc;
+    out property <color> track: dark ? rgba(255, 255, 255, 0.07) : rgba(29, 29, 31, 0.07);
 
     // Lines
-    out property <color> border: dark ? rgba(255, 255, 255, 0.075) : rgba(15, 23, 42, 0.09);
-    out property <color> border-strong: dark ? rgba(255, 255, 255, 0.14) : rgba(15, 23, 42, 0.16);
+    out property <color> border: dark ? rgba(255, 255, 255, 0.075) : rgba(29, 29, 31, 0.09);
+    out property <color> border-strong: dark ? rgba(255, 255, 255, 0.14) : rgba(29, 29, 31, 0.16);
 
     // Type
-    out property <color> text: dark ? #edf1f7 : #0f172a;
-    out property <color> text-secondary: dark ? #aab5c4 : #475467;
-    out property <color> text-muted: dark ? #76818f : #667085;
+    out property <color> text: dark ? #f3f2ed : #1d1d1f;
+    out property <color> text-secondary: dark ? #c4c3bb : #50504b;
+    out property <color> text-muted: dark ? #8b8c84 : #77776f;
 
-    // Accent
-    out property <color> accent: dark ? #4ade9b : #0f9f6e;
-    out property <color> accent-strong: dark ? #6ee7b7 : #0b7f57;
-    out property <color> accent-text: dark ? #052e1c : #ffffff;
-    out property <color> accent-soft: dark ? rgba(74, 222, 155, 0.11) : rgba(15, 159, 110, 0.10);
+    // Accent: a muted evergreen, not a neon highlight.
+    out property <color> accent: dark ? #7cc7ad : #2c6e5b;
+    out property <color> accent-strong: dark ? #9edcc5 : #225b4a;
+    out property <color> accent-text: dark ? #0b211a : #ffffff;
+    out property <color> accent-soft: dark ? rgba(124, 199, 173, 0.12) : rgba(44, 110, 91, 0.09);
 
     // Semantic
-    out property <color> danger: dark ? #f87171 : #d92d20;
-    out property <color> danger-soft: dark ? rgba(248, 113, 113, 0.12) : rgba(217, 45, 32, 0.08);
-    out property <color> warning: dark ? #fbbf24 : #b54708;
-    out property <color> warning-soft: dark ? rgba(251, 191, 36, 0.12) : rgba(181, 71, 8, 0.08);
-    out property <color> info: dark ? #60a5fa : #175cd3;
-    out property <color> info-soft: dark ? rgba(96, 165, 250, 0.12) : rgba(23, 92, 211, 0.08);
+    out property <color> danger: dark ? #e88b86 : #b4443f;
+    out property <color> danger-strong: dark ? #f2a7a1 : #9a3733;
+    out property <color> danger-text: dark ? #1d0d0c : #ffffff;
+    out property <color> danger-soft: dark ? rgba(232, 139, 134, 0.13) : rgba(180, 68, 63, 0.08);
+    out property <color> warning: dark ? #dfb56f : #94651d;
+    out property <color> warning-soft: dark ? rgba(223, 181, 111, 0.13) : rgba(148, 101, 29, 0.08);
+    out property <color> info: dark ? #8ab4e8 : #31629e;
+    out property <color> info-soft: dark ? rgba(138, 180, 232, 0.13) : rgba(49, 98, 158, 0.08);
 
-    out property <length> radius: 14px;
-    out property <length> radius-sm: 9px;
-    out property <length> page-padding: 32px;
+    // Geometry
+    out property <length> radius: 16px;
+    out property <length> radius-sm: 10px;
+    out property <length> radius-xs: 7px;
+    out property <length> page-padding: 34px;
+    out property <length> sidebar-width: 236px;
 }

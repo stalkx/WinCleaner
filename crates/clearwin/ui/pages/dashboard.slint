@@ -22,23 +22,23 @@ component Metric inherits Rectangle {
     in property <string> label;
 
     background: transparent;
-    min-width: 88px;
-    height: 48px;
+    min-width: 92px;
+    height: 52px;
 
     VerticalLayout {
-        spacing: 1px;
+        spacing: 2px;
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: Theme.text;
-            font-size: 20px;
-            font-weight: 650;
+            font-size: 24px;
+            font-weight: 600;
             vertical-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text-muted;
             font-size: 10px;
-            font-weight: 500;
+            font-weight: 450;
         }
     }
 }
@@ -83,7 +83,8 @@ export component DashboardPage inherits PageScroll {
         }
     }
 
-    // Hero: scan status + safety guarantees
+    // Hero: primary action + safety guarantees, separated by a quiet rule
+    // rather than a card nested inside another card.
     Rectangle {
         border-radius: 18px;
         background: Theme.surface;
@@ -92,25 +93,36 @@ export component DashboardPage inherits PageScroll {
         clip: true;
 
         HorizontalLayout {
-            padding: 24px;
-            spacing: 24px;
+            padding: 26px;
+            spacing: 28px;
 
             VerticalLayout {
                 horizontal-stretch: 1;
                 spacing: 7px;
 
-                Text {
-                    text: Tr.tr(Tr.ru, "SMART SCAN");
-                    color: Theme.accent;
-                    font-size: 10px;
-                    font-weight: 700;
-                    letter-spacing: 1.4px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    cross-axis-alignment: center;
+                    Rectangle {
+                        width: 6px;
+                        height: 6px;
+                        border-radius: 3px;
+                        background: Theme.accent;
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, "SMART SCAN");
+                        color: Theme.accent;
+                        font-size: 9px;
+                        font-weight: 600;
+                        letter-spacing: 1.7px;
+                    }
                 }
                 Text {
                     text: Tr.tr(Tr.ru, "See what can be safely reclaimed");
                     color: Theme.text;
-                    font-size: 23px;
-                    font-weight: 650;
+                    font-size: 26px;
+                    font-weight: 600;
+                    wrap: word-wrap;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, "Scan approved temporary locations and caches, measure recoverable space, then review every item before anything is removed.");
@@ -120,10 +132,10 @@ export component DashboardPage inherits PageScroll {
                     max-width: 560px;
                 }
 
-                Rectangle { height: 4px; }
+                Rectangle { height: 8px; }
 
                 HorizontalLayout {
-                    spacing: 30px;
+                    spacing: 40px;
                     Metric {
                         value: root.reclaimable-text;
                         label: "Recoverable";
@@ -138,7 +150,7 @@ export component DashboardPage inherits PageScroll {
                     }
                 }
 
-                Rectangle { height: 4px; }
+                Rectangle { height: 8px; }
 
                 HorizontalLayout {
                     alignment: start;
@@ -155,53 +167,56 @@ export component DashboardPage inherits PageScroll {
             }
 
             Rectangle {
-                width: 252px;
-                border-radius: 14px;
-                background: Theme.accent-soft;
-                border-width: 1px;
-                border-color: Theme.border;
+                width: 1px;
+                vertical-stretch: 1;
+                background: Theme.border;
+            }
 
-                VerticalLayout {
-                    padding: 16px;
+            VerticalLayout {
+                width: 248px;
+                spacing: 10px;
+                alignment: start;
+
+                HorizontalLayout {
+                    vertical-stretch: 0;
                     spacing: 9px;
-
-                    HorizontalLayout {
-                        spacing: 8px;
-                        cross-axis-alignment: center;
-                        Rectangle {
-                            width: 26px;
-                            height: 26px;
-                            border-radius: 8px;
-                            background: Theme.accent;
-                            AppIcon {
-                                x: 5px;
-                                y: 5px;
-                                size: 16px;
-                                source: Icons.shield;
-                                color: Theme.accent-text;
-                                thickness: 2px;
-                            }
-                        }
-                        Text {
-                            text: Tr.tr(Tr.ru, "Safety first");
-                            color: Theme.text;
-                            font-size: 13px;
-                            font-weight: 650;
+                    cross-axis-alignment: center;
+                    Rectangle {
+                        width: 30px;
+                        height: 30px;
+                        border-radius: 9px;
+                        background: Theme.accent-soft;
+                        AppIcon {
+                            x: 7px;
+                            y: 7px;
+                            size: 16px;
+                            source: Icons.shield;
+                            color: Theme.accent;
+                            thickness: 1.9px;
                         }
                     }
-
                     Text {
-                        text: Tr.tr(Tr.ru, "Policies enforced by the core engine — not just the interface.");
-                        color: Theme.text-muted;
-                        font-size: 10px;
-                        wrap: word-wrap;
+                        text: Tr.tr(Tr.ru, "Safety first");
+                        color: Theme.text;
+                        font-size: 12.5px;
+                        font-weight: 600;
                     }
-
-                    Bullet { text: Tr.tr(Tr.ru, "Only approved cleanup locations"); }
-                    Bullet { text: Tr.tr(Tr.ru, "No registry cleaning, ever"); }
-                    Bullet { text: Tr.tr(Tr.ru, "Preview and confirm before delete"); }
-                    Bullet { text: Tr.tr(Tr.ru, "Personal folders are protected"); }
                 }
+
+                Text {
+                    text: Tr.tr(Tr.ru, "Policies enforced by the core engine — not just the interface.");
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                    vertical-stretch: 0;
+                }
+
+                Rectangle { height: 2px; }
+
+                Bullet { vertical-stretch: 0; text: Tr.tr(Tr.ru, "Only approved cleanup locations"); }
+                Bullet { vertical-stretch: 0; text: Tr.tr(Tr.ru, "No registry cleaning, ever"); }
+                Bullet { vertical-stretch: 0; text: Tr.tr(Tr.ru, "Preview and confirm before delete"); }
+                Bullet { vertical-stretch: 0; text: Tr.tr(Tr.ru, "Personal folders are protected"); }
             }
         }
     }

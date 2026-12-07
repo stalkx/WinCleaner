@@ -28,8 +28,8 @@ component StartupMetric inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: root.tone;
-            font-size: 20px;
-            font-weight: 650;
+            font-size: 24px;
+            font-weight: 600;
             vertical-alignment: center;
         }
         Text {
@@ -128,7 +128,7 @@ export component StartupPage inherits PageScroll {
                         text: Tr.tr(Tr.ru, root.status);
                         color: root.loading || root.busy ? Theme.accent : (root.confirming ? Theme.warning : Theme.text-muted);
                         font-size: 10px;
-                        font-weight: 700;
+                        font-weight: 600;
                         letter-spacing: 1.4px;
                     }
                     if root.loading : Badge {
@@ -142,7 +142,8 @@ export component StartupPage inherits PageScroll {
                     text: Tr.tr(Tr.ru, root.headline);
                     color: Theme.text;
                     font-size: 22px;
-                    font-weight: 650;
+                    font-weight: 600;
+                    wrap: word-wrap;
                 }
 
                 Text {
@@ -189,15 +190,19 @@ export component StartupPage inherits PageScroll {
             }
 
             Rectangle {
+                width: 1px;
+                vertical-stretch: 1;
+                background: Theme.border;
+            }
+
+            Rectangle {
                 width: 250px;
-                border-radius: 14px;
-                background: Theme.accent-soft;
-                border-width: 1px;
-                border-color: Theme.border;
+                background: transparent;
 
                 VerticalLayout {
-                    padding: 15px;
+                    padding: 0px;
                     spacing: 8px;
+                    alignment: start;
 
                     HorizontalLayout {
                         spacing: 8px;
@@ -220,7 +225,7 @@ export component StartupPage inherits PageScroll {
                             text: Tr.tr(Tr.ru, "Never removed");
                             color: Theme.text;
                             font-size: 13px;
-                            font-weight: 650;
+                            font-weight: 600;
                         }
                     }
                     Text {
@@ -262,7 +267,7 @@ export component StartupPage inherits PageScroll {
                     text: Tr.tr(Tr.ru, root.pending-title);
                     color: Theme.text;
                     font-size: 13px;
-                    font-weight: 650;
+                    font-weight: 600;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, root.pending-detail);
@@ -337,7 +342,7 @@ export component StartupPage inherits PageScroll {
                             text: Tr.tr(Tr.ru, entry.name);
                             color: entry.enabled ? Theme.text : Theme.text-secondary;
                             font-size: 13px;
-                            font-weight: 650;
+                            font-weight: 600;
                             overflow: elide;
                         }
                         Text {

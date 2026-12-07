@@ -287,10 +287,12 @@ they cannot restore removed files.
 ## Accessibility and keyboard
 
 - Shared controls (`PrimaryButton`, `DangerButton`, `SecondaryButton`,
-  `IconButton`, `NavItem`, `ToggleSwitch`, `ChoiceChip`) expose Slint accessible
-  roles, labels, enabled/checked state, and a default action.
+  `IconButton`, `NavItem`, `ToggleSwitch`, `ChoiceChip`, `LanguageSwitch`)
+  expose Slint accessible roles, labels, enabled/checked state, and a default
+  action.
 - Each custom control owns a zero-width `FocusScope`, accepts Space/Return, and
-  paints a visible accent focus ring while focused. Decorative text and icons are
+  paints a visible accent focus ring while focused. The top-bar language switch
+  is a radio group and also accepts Left/Right. Decorative text and icons are
   marked `accessible-role: none` so screen readers announce the control once.
 - `AppWindow` wraps the interface in a global `FocusScope` that maps
   `Ctrl+1`–`Ctrl+9` to pages 0–8 and `F5` to a live system refresh. Keys bubble
@@ -321,12 +323,18 @@ maps them to Russian as `English ||| Russian` entries.
   and numeric fragments such as `2 profiles` reuse the catalog's count
   templates. Values that contain path separators are returned unchanged, so a
   folder named `Rock and Roll` is never rewritten.
+- Russian count nouns are adjusted after translation: one, two-to-four, and five
+  and above take different endings, and prepositional phrases such as
+  `в 2 браузерах` use the locative form. Punctuation normalization also treats a
+  single ellipsis glyph and three periods as the same string.
 - Shared components translate their own internal text, and every page wraps its
   `text:` and `accessible-label:` bindings in `Tr.tr(Tr.ru, …)`, so changing the
   language updates the whole window immediately.
-- The language is persisted as `[appearance] language = "en" | "ru"` in
-  `clearwin.toml`. The journal and generated reports are audit records and keep
-  the language they were written in.
+- The compact EN/RU switch in the top bar and the language card in Settings call
+  the same callback. The language is persisted as
+  `[appearance] language = "en" | "ru"` in `clearwin.toml`. The journal and
+  generated reports are audit records and keep the language they were written
+  in.
 
 ## Safety pipeline
 

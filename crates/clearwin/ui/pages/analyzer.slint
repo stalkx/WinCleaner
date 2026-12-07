@@ -34,8 +34,8 @@ component AnalyzerMetric inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: Theme.text;
-            font-size: 20px;
-            font-weight: 650;
+            font-size: 24px;
+            font-weight: 600;
             vertical-alignment: center;
         }
         Text {
@@ -69,7 +69,7 @@ export component AnalyzerPage inherits PageScroll {
     in property <[AnalyzerShortcutRow]> shortcuts;
     in property <[DiskRow]> volumes;
 
-    callback start(string);
+    callback analyze(string);
     callback open(string);
     callback up();
     callback refresh();
@@ -140,7 +140,7 @@ export component AnalyzerPage inherits PageScroll {
                         text: Tr.tr(Tr.ru, root.status);
                         color: root.cancelled ? Theme.warning : (root.running || root.has-report ? Theme.accent : Theme.text-muted);
                         font-size: 10px;
-                        font-weight: 700;
+                        font-weight: 600;
                         letter-spacing: 1.4px;
                     }
                     if root.running : Badge {
@@ -154,7 +154,8 @@ export component AnalyzerPage inherits PageScroll {
                     text: Tr.tr(Tr.ru, root.headline);
                     color: Theme.text;
                     font-size: 22px;
-                    font-weight: 650;
+                    font-weight: 600;
+                    wrap: word-wrap;
                 }
 
                 Text {
@@ -210,15 +211,19 @@ export component AnalyzerPage inherits PageScroll {
             }
 
             Rectangle {
+                width: 1px;
+                vertical-stretch: 1;
+                background: Theme.border;
+            }
+
+            Rectangle {
                 width: 250px;
-                border-radius: 14px;
-                background: Theme.accent-soft;
-                border-width: 1px;
-                border-color: Theme.border;
+                background: transparent;
 
                 VerticalLayout {
-                    padding: 15px;
+                    padding: 0px;
                     spacing: 8px;
+                    alignment: start;
 
                     HorizontalLayout {
                         spacing: 8px;
@@ -241,7 +246,7 @@ export component AnalyzerPage inherits PageScroll {
                             text: Tr.tr(Tr.ru, "Read-only by design");
                             color: Theme.text;
                             font-size: 13px;
-                            font-weight: 650;
+                            font-weight: 600;
                         }
                     }
                     Text {
@@ -327,7 +332,7 @@ export component AnalyzerPage inherits PageScroll {
             shortcut-touch := TouchArea {
                 enabled: shortcut.available && !root.running;
                 mouse-cursor: pointer;
-                clicked => { root.start(shortcut.key); }
+                clicked => { root.analyze(shortcut.key); }
             }
         }
     }
@@ -374,7 +379,7 @@ export component AnalyzerPage inherits PageScroll {
                         text: Tr.tr(Tr.ru, volume.mount);
                         color: Theme.text;
                         font-size: 12px;
-                        font-weight: 650;
+                        font-weight: 600;
                     }
                     Text {
                         text: Tr.tr(Tr.ru, volume.kind) + " · " + volume.file-system;
@@ -412,7 +417,7 @@ export component AnalyzerPage inherits PageScroll {
             volume-touch := TouchArea {
                 enabled: !root.running;
                 mouse-cursor: pointer;
-                clicked => { root.start("volume:" + volume.mount); }
+                clicked => { root.analyze("volume:" + volume.mount); }
             }
         }
     }
@@ -522,7 +527,7 @@ export component AnalyzerPage inherits PageScroll {
                         text: Tr.tr(Tr.ru, folder.size);
                         color: Theme.text;
                         font-size: 13px;
-                        font-weight: 650;
+                        font-weight: 600;
                         horizontal-alignment: right;
                     }
                     Text {
@@ -617,7 +622,7 @@ export component AnalyzerPage inherits PageScroll {
                     text: Tr.tr(Tr.ru, file.size);
                     color: Theme.text;
                     font-size: 13px;
-                    font-weight: 650;
+                    font-weight: 600;
                     horizontal-alignment: right;
                     width: 90px;
                 }

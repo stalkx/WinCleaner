@@ -4,6 +4,7 @@ import { Tr } from "tr.slint";
 export { Tr }
 import { DiskRow, ActivityRow, ScanCategoryRow, CleanupCategoryRow, CleanupSummaryRow, BrowserRow, BrowserProfileRow, AppRow, AnalyzerShortcutRow, AnalyzerFolderRow, AnalyzerFileRow, StartupRow, ReportRow } from "models.slint";
 import { Sidebar } from "sidebar.slint";
+import { TopBar } from "topbar.slint";
 import { DashboardPage } from "pages/dashboard.slint";
 import { SmartScanPage } from "pages/scan.slint";
 import { CleanerPage } from "pages/cleaner.slint";
@@ -16,8 +17,12 @@ import { SettingsPage } from "pages/settings.slint";
 
 export component AppWindow inherits Window {
     title: "ClearWin";
-    width: 1200px;
-    height: 800px;
+    preferred-width: 1200px;
+    preferred-height: 720px;
+    // The two-column pages need this width to keep their safety panels and
+    // tables readable. Smaller windows are clamped instead of clipping text.
+    min-width: 1180px;
+    min-height: 640px;
     background: Theme.bg;
     default-font-family: "Segoe UI";
     default-font-size: 13px;
@@ -342,341 +347,362 @@ export component AppWindow inherits Window {
         Rectangle {
             background: Theme.bg;
 
-            if root.current-page == 0 : DashboardPage {
-                host-name: root.host-name;
-                os-name: root.os-name;
-                os-version: root.os-version;
-                cpu-name: root.cpu-name;
-                cores-text: root.cores-text;
-                memory-text: root.memory-text;
-                memory-percent: root.memory-percent;
-                uptime-text: root.uptime-text;
-                disks: root.disks;
-                activity: root.activity;
-                refreshing: root.refreshing;
-                reclaimable-text: root.reclaimable-text;
-                detected-files-text: root.detected-files-text;
-                last-scan-text: root.last-scan-text;
-                fixed-storage-text: root.fixed-storage-text;
-                fixed-storage-percent: root.fixed-storage-percent;
-                navigate(page) => {
-                    root.current-page = page;
+            VerticalLayout {
+                TopBar {
+                    current-page: root.current-page;
+                    language: root.language;
+                    dark-theme: root.dark-theme;
+                    language-changed(value) => {
+                        root.language = value;
+                        root.language-changed(value);
+                    }
+                    theme-toggled() => {
+                        root.dark-theme = !root.dark-theme;
+                        root.theme-changed(root.dark-theme);
+                    }
                 }
-                refresh() => {
-                    root.refresh-requested();
-                }
-            }
 
-            if root.current-page == 1 : SmartScanPage {
-                scanning: root.scanning;
-                scan-has-result: root.scan-has-result;
-                scan-last-cancelled: root.scan-last-cancelled;
-                scan-progress: root.scan-progress;
-                scan-status: root.scan-status;
-                scan-headline: root.scan-headline;
-                scan-detail: root.scan-detail;
-                scan-current-category: root.scan-current-category;
-                scan-current-path: root.scan-current-path;
-                scan-category-progress: root.scan-category-progress;
-                scan-total: root.scan-total;
-                scan-files: root.scan-files;
-                scan-duration: root.scan-duration;
-                scan-last-completed: root.scan-last-completed;
-                categories: root.scan-categories;
-                start-scan() => {
-                    root.start-scan();
-                }
-                cancel-scan() => {
-                    root.cancel-scan();
-                }
-            }
+                Rectangle {
+                    vertical-stretch: 1;
+                    background: Theme.bg;
 
-            if root.current-page == 2 : CleanerPage {
-                cleanup-planning: root.cleanup-planning;
-                cleanup-has-plan: root.cleanup-has-plan;
-                cleanup-confirming: root.cleanup-confirming;
-                cleanup-running: root.cleanup-running;
-                cleanup-has-report: root.cleanup-has-report;
-                cleanup-last-cancelled: root.cleanup-last-cancelled;
-                cleanup-dry-run: root.cleanup-dry-run;
-                cleanup-can-remove: root.cleanup-can-remove;
-                cleanup-progress: root.cleanup-progress;
-                cleanup-status: root.cleanup-status;
-                cleanup-headline: root.cleanup-headline;
-                cleanup-detail: root.cleanup-detail;
-                cleanup-current-path: root.cleanup-current-path;
-                cleanup-category-progress: root.cleanup-category-progress;
-                cleanup-total: root.cleanup-total;
-                cleanup-files: root.cleanup-files;
-                cleanup-total-label: root.cleanup-total-label;
-                cleanup-files-label: root.cleanup-files-label;
-                cleanup-duration: root.cleanup-duration;
-                cleanup-selection: root.cleanup-selection;
-                cleanup-sensitive-note: root.cleanup-sensitive-note;
-                cleanup-skipped-text: root.cleanup-skipped-text;
-                cleanup-sample-caption: root.cleanup-sample-caption;
-                categories: root.cleanup-categories;
-                summary: root.cleanup-summary;
-                samples: root.cleanup-samples;
-                confirm-before-delete: root.confirm-before-delete;
-                dry-run-default: root.dry-run-default;
-                scanning: root.scanning;
-                toggle(id) => {
-                    root.cleanup-toggle(id);
-                }
-                preview-requested() => {
-                    root.cleanup-preview();
-                }
-                cancel-preview() => {
-                    root.cleanup-cancel-preview();
-                }
-                confirm-requested() => {
-                    root.cleanup-request-confirm();
-                }
-                confirm() => {
-                    root.cleanup-confirm();
-                }
-                cancel-confirm() => {
-                    root.cleanup-cancel-confirm();
-                }
-                cancel-cleanup() => {
-                    root.cleanup-cancel();
-                }
-                navigate(page) => {
-                    root.current-page = page;
-                }
-            }
+                    if root.current-page == 0 : DashboardPage {
+                        host-name: root.host-name;
+                        os-name: root.os-name;
+                        os-version: root.os-version;
+                        cpu-name: root.cpu-name;
+                        cores-text: root.cores-text;
+                        memory-text: root.memory-text;
+                        memory-percent: root.memory-percent;
+                        uptime-text: root.uptime-text;
+                        disks: root.disks;
+                        activity: root.activity;
+                        refreshing: root.refreshing;
+                        reclaimable-text: root.reclaimable-text;
+                        detected-files-text: root.detected-files-text;
+                        last-scan-text: root.last-scan-text;
+                        fixed-storage-text: root.fixed-storage-text;
+                        fixed-storage-percent: root.fixed-storage-percent;
+                        navigate(page) => {
+                            root.current-page = page;
+                        }
+                        refresh() => {
+                            root.refresh-requested();
+                        }
+                    }
 
-            if root.current-page == 3 : BrowserPage {
-                detecting: root.browser-detecting;
-                detected: root.browser-detected;
-                measuring: root.browser-measuring;
-                measured: root.browser-measured;
-                measuring-cancelled: root.browser-measuring-cancelled;
-                planning: root.browser-planning;
-                executing: root.browser-executing;
-                has-plan: root.browser-has-plan;
-                confirming: root.browser-confirming;
-                has-report: root.browser-has-report;
-                last-cancelled: root.browser-last-cancelled;
-                dry-run: root.browser-dry-run;
-                can-remove: root.browser-can-remove;
-                progress: root.browser-progress;
-                status: root.browser-status;
-                headline: root.browser-headline;
-                detail: root.browser-detail;
-                current-path: root.browser-current-path;
-                category-progress: root.browser-category-progress;
-                total: root.browser-total;
-                files: root.browser-files;
-                total-label: root.browser-total-label;
-                files-label: root.browser-files-label;
-                duration: root.browser-duration;
-                selection: root.browser-selection;
-                selected-count: root.browser-selected-count;
-                running-note: root.browser-running-note;
-                skipped-text: root.browser-skipped-text;
-                sample-caption: root.browser-sample-caption;
-                browsers: root.browser-rows;
-                profiles: root.browser-profiles;
-                summary: root.browser-summary;
-                samples: root.browser-samples;
-                confirm-before-delete: root.confirm-before-delete;
-                dry-run-default: root.dry-run-default;
-                refresh() => { root.browser-refresh(); }
-                measure() => { root.browser-measure(); }
-                cancel-measure() => { root.browser-cancel-measure(); }
-                toggle(id) => { root.browser-toggle(id); }
-                preview() => { root.browser-preview(); }
-                cancel-preview() => { root.browser-cancel-preview(); }
-                confirm-requested() => { root.browser-request-confirm(); }
-                confirm() => { root.browser-confirm(); }
-                cancel-confirm() => { root.browser-cancel-confirm(); }
-                cancel-cleanup() => { root.browser-cancel(); }
-                navigate(page) => {
-                    root.current-page = page;
-                }
-            }
+                    if root.current-page == 1 : SmartScanPage {
+                        scanning: root.scanning;
+                        scan-has-result: root.scan-has-result;
+                        scan-last-cancelled: root.scan-last-cancelled;
+                        scan-progress: root.scan-progress;
+                        scan-status: root.scan-status;
+                        scan-headline: root.scan-headline;
+                        scan-detail: root.scan-detail;
+                        scan-current-category: root.scan-current-category;
+                        scan-current-path: root.scan-current-path;
+                        scan-category-progress: root.scan-category-progress;
+                        scan-total: root.scan-total;
+                        scan-files: root.scan-files;
+                        scan-duration: root.scan-duration;
+                        scan-last-completed: root.scan-last-completed;
+                        categories: root.scan-categories;
+                        start-scan() => {
+                            root.start-scan();
+                        }
+                        cancel-scan() => {
+                            root.cancel-scan();
+                        }
+                    }
 
-            if root.current-page == 4 : AppsPage {
-                detecting: root.app-detecting;
-                measuring: root.app-measuring;
-                measured: root.app-measured;
-                measuring-cancelled: root.app-measuring-cancelled;
-                planning: root.app-planning;
-                executing: root.app-executing;
-                has-plan: root.app-has-plan;
-                confirming: root.app-confirming;
-                has-report: root.app-has-report;
-                last-cancelled: root.app-last-cancelled;
-                dry-run: root.app-dry-run;
-                can-remove: root.app-can-remove;
-                progress: root.app-progress;
-                status: root.app-status;
-                headline: root.app-headline;
-                detail: root.app-detail;
-                current-path: root.app-current-path;
-                category-progress: root.app-category-progress;
-                total: root.app-total;
-                files: root.app-files;
-                total-label: root.app-total-label;
-                files-label: root.app-files-label;
-                duration: root.app-duration;
-                selection: root.app-selection;
-                selected-count: root.app-selected-count;
-                cache-app-count: root.app-cache-app-count;
-                running-note: root.app-running-note;
-                skipped-text: root.app-skipped-text;
-                sample-caption: root.app-sample-caption;
-                apps: root.app-rows;
-                summary: root.app-summary;
-                samples: root.app-samples;
-                confirm-before-delete: root.confirm-before-delete;
-                dry-run-default: root.dry-run-default;
-                refresh() => { root.app-refresh(); }
-                measure() => { root.app-measure(); }
-                cancel-measure() => { root.app-cancel-measure(); }
-                toggle(id) => { root.app-toggle(id); }
-                preview() => { root.app-preview(); }
-                cancel-preview() => { root.app-cancel-preview(); }
-                confirm-requested() => { root.app-request-confirm(); }
-                confirm() => { root.app-confirm(); }
-                cancel-confirm() => { root.app-cancel-confirm(); }
-                cancel-cleanup() => { root.app-cancel(); }
-                navigate(page) => {
-                    root.current-page = page;
-                }
-            }
+                    if root.current-page == 2 : CleanerPage {
+                        cleanup-planning: root.cleanup-planning;
+                        cleanup-has-plan: root.cleanup-has-plan;
+                        cleanup-confirming: root.cleanup-confirming;
+                        cleanup-running: root.cleanup-running;
+                        cleanup-has-report: root.cleanup-has-report;
+                        cleanup-last-cancelled: root.cleanup-last-cancelled;
+                        cleanup-dry-run: root.cleanup-dry-run;
+                        cleanup-can-remove: root.cleanup-can-remove;
+                        cleanup-progress: root.cleanup-progress;
+                        cleanup-status: root.cleanup-status;
+                        cleanup-headline: root.cleanup-headline;
+                        cleanup-detail: root.cleanup-detail;
+                        cleanup-current-path: root.cleanup-current-path;
+                        cleanup-category-progress: root.cleanup-category-progress;
+                        cleanup-total: root.cleanup-total;
+                        cleanup-files: root.cleanup-files;
+                        cleanup-total-label: root.cleanup-total-label;
+                        cleanup-files-label: root.cleanup-files-label;
+                        cleanup-duration: root.cleanup-duration;
+                        cleanup-selection: root.cleanup-selection;
+                        cleanup-sensitive-note: root.cleanup-sensitive-note;
+                        cleanup-skipped-text: root.cleanup-skipped-text;
+                        cleanup-sample-caption: root.cleanup-sample-caption;
+                        categories: root.cleanup-categories;
+                        summary: root.cleanup-summary;
+                        samples: root.cleanup-samples;
+                        confirm-before-delete: root.confirm-before-delete;
+                        dry-run-default: root.dry-run-default;
+                        scanning: root.scanning;
+                        toggle(id) => {
+                            root.cleanup-toggle(id);
+                        }
+                        preview-requested() => {
+                            root.cleanup-preview();
+                        }
+                        cancel-preview() => {
+                            root.cleanup-cancel-preview();
+                        }
+                        confirm-requested() => {
+                            root.cleanup-request-confirm();
+                        }
+                        confirm() => {
+                            root.cleanup-confirm();
+                        }
+                        cancel-confirm() => {
+                            root.cleanup-cancel-confirm();
+                        }
+                        cancel-cleanup() => {
+                            root.cleanup-cancel();
+                        }
+                        navigate(page) => {
+                            root.current-page = page;
+                        }
+                    }
 
-            if root.current-page == 5 : AnalyzerPage {
-                running: root.analyzer-running;
-                has-report: root.analyzer-has-report;
-                cancelled: root.analyzer-cancelled;
-                can-up: root.analyzer-can-up;
-                status: root.analyzer-status;
-                headline: root.analyzer-headline;
-                detail: root.analyzer-detail;
-                root-path: root.analyzer-root-path;
-                current-path: root.analyzer-current-path;
-                total: root.analyzer-total;
-                file-total: root.analyzer-file-total;
-                skipped: root.analyzer-skipped;
-                duration: root.analyzer-duration;
-                loose-text: root.analyzer-loose-text;
-                folder-note: root.analyzer-folder-note;
-                skipped-text: root.analyzer-skipped-text;
-                shortcuts: root.analyzer-shortcuts;
-                folders: root.analyzer-folders;
-                files: root.analyzer-files;
-                volumes: root.disks;
-                start(key) => { root.analyzer-start(key); }
-                open(path) => { root.analyzer-open(path); }
-                up() => { root.analyzer-up(); }
-                refresh() => { root.analyzer-refresh(); }
-                cancel() => { root.analyzer-cancel(); }
-                show-file(path) => { root.analyzer-reveal(path); }
-                navigate(page) => {
-                    root.current-page = page;
-                }
-            }
+                    if root.current-page == 3 : BrowserPage {
+                        detecting: root.browser-detecting;
+                        detected: root.browser-detected;
+                        measuring: root.browser-measuring;
+                        measured: root.browser-measured;
+                        measuring-cancelled: root.browser-measuring-cancelled;
+                        planning: root.browser-planning;
+                        executing: root.browser-executing;
+                        has-plan: root.browser-has-plan;
+                        confirming: root.browser-confirming;
+                        has-report: root.browser-has-report;
+                        last-cancelled: root.browser-last-cancelled;
+                        dry-run: root.browser-dry-run;
+                        can-remove: root.browser-can-remove;
+                        progress: root.browser-progress;
+                        status: root.browser-status;
+                        headline: root.browser-headline;
+                        detail: root.browser-detail;
+                        current-path: root.browser-current-path;
+                        category-progress: root.browser-category-progress;
+                        total: root.browser-total;
+                        files: root.browser-files;
+                        total-label: root.browser-total-label;
+                        files-label: root.browser-files-label;
+                        duration: root.browser-duration;
+                        selection: root.browser-selection;
+                        selected-count: root.browser-selected-count;
+                        running-note: root.browser-running-note;
+                        skipped-text: root.browser-skipped-text;
+                        sample-caption: root.browser-sample-caption;
+                        browsers: root.browser-rows;
+                        profiles: root.browser-profiles;
+                        summary: root.browser-summary;
+                        samples: root.browser-samples;
+                        confirm-before-delete: root.confirm-before-delete;
+                        dry-run-default: root.dry-run-default;
+                        refresh() => { root.browser-refresh(); }
+                        measure() => { root.browser-measure(); }
+                        cancel-measure() => { root.browser-cancel-measure(); }
+                        toggle(id) => { root.browser-toggle(id); }
+                        preview() => { root.browser-preview(); }
+                        cancel-preview() => { root.browser-cancel-preview(); }
+                        confirm-requested() => { root.browser-request-confirm(); }
+                        confirm() => { root.browser-confirm(); }
+                        cancel-confirm() => { root.browser-cancel-confirm(); }
+                        cancel-cleanup() => { root.browser-cancel(); }
+                        navigate(page) => {
+                            root.current-page = page;
+                        }
+                    }
 
-            if root.current-page == 6 : StartupPage {
-                loading: root.startup-loading;
-                loaded: root.startup-loaded;
-                busy: root.startup-busy;
-                confirming: root.startup-confirming;
-                status: root.startup-status;
-                detail: root.startup-detail;
-                headline: root.startup-headline;
-                entry-count: root.startup-entry-count;
-                enabled-count: root.startup-enabled-count;
-                disabled-count: root.startup-disabled-count;
-                entry-total: root.startup-entry-total;
-                enabled-total: root.startup-enabled-total;
-                disabled-total: root.startup-disabled-total;
-                summary: root.startup-summary;
-                warning: root.startup-warning;
-                pending-title: root.startup-pending-title;
-                pending-detail: root.startup-pending-detail;
-                pending-action: root.startup-pending-action;
-                entries: root.startup-rows;
-                refresh() => { root.startup-refresh(); }
-                request-toggle(id) => { root.startup-toggle(id); }
-                confirm() => { root.startup-confirm(); }
-                cancel-confirm() => { root.startup-cancel-confirm(); }
-                navigate(page) => {
-                    root.current-page = page;
-                }
-            }
+                    if root.current-page == 4 : AppsPage {
+                        detecting: root.app-detecting;
+                        measuring: root.app-measuring;
+                        measured: root.app-measured;
+                        measuring-cancelled: root.app-measuring-cancelled;
+                        planning: root.app-planning;
+                        executing: root.app-executing;
+                        has-plan: root.app-has-plan;
+                        confirming: root.app-confirming;
+                        has-report: root.app-has-report;
+                        last-cancelled: root.app-last-cancelled;
+                        dry-run: root.app-dry-run;
+                        can-remove: root.app-can-remove;
+                        progress: root.app-progress;
+                        status: root.app-status;
+                        headline: root.app-headline;
+                        detail: root.app-detail;
+                        current-path: root.app-current-path;
+                        category-progress: root.app-category-progress;
+                        total: root.app-total;
+                        files: root.app-files;
+                        total-label: root.app-total-label;
+                        files-label: root.app-files-label;
+                        duration: root.app-duration;
+                        selection: root.app-selection;
+                        selected-count: root.app-selected-count;
+                        cache-app-count: root.app-cache-app-count;
+                        running-note: root.app-running-note;
+                        skipped-text: root.app-skipped-text;
+                        sample-caption: root.app-sample-caption;
+                        apps: root.app-rows;
+                        summary: root.app-summary;
+                        samples: root.app-samples;
+                        confirm-before-delete: root.confirm-before-delete;
+                        dry-run-default: root.dry-run-default;
+                        refresh() => { root.app-refresh(); }
+                        measure() => { root.app-measure(); }
+                        cancel-measure() => { root.app-cancel-measure(); }
+                        toggle(id) => { root.app-toggle(id); }
+                        preview() => { root.app-preview(); }
+                        cancel-preview() => { root.app-cancel-preview(); }
+                        confirm-requested() => { root.app-request-confirm(); }
+                        confirm() => { root.app-confirm(); }
+                        cancel-confirm() => { root.app-cancel-confirm(); }
+                        cancel-cleanup() => { root.app-cancel(); }
+                        navigate(page) => {
+                            root.current-page = page;
+                        }
+                    }
 
-            if root.current-page == 7 : ReportsPage {
-                generating: root.report-generating;
-                status: root.report-status;
-                headline: root.report-headline;
-                detail: root.report-detail;
-                records-text: root.report-records-text;
-                scans-text: root.report-scans-text;
-                removed-text: root.report-removed-text;
-                removed-known: root.report-removed-known;
-                last-cleanup-text: root.report-last-cleanup-text;
-                saved-text: root.report-saved-text;
-                coverage-text: root.report-coverage-text;
-                format: root.report-format;
-                reports-dir: root.report-reports-dir;
-                last-generated: root.report-last-generated;
-                has-reports: root.report-has-reports;
-                reports: root.report-rows;
-                generate() => { root.report-generate(); }
-                refresh() => { root.report-refresh(); }
-                open-folder() => { root.report-open-folder(); }
-                open-report(path) => { root.report-open(path); }
-                format-changed(value) => { root.report-format-changed(value); }
-                navigate(page) => {
-                    root.current-page = page;
-                }
-            }
+                    if root.current-page == 5 : AnalyzerPage {
+                        running: root.analyzer-running;
+                        has-report: root.analyzer-has-report;
+                        cancelled: root.analyzer-cancelled;
+                        can-up: root.analyzer-can-up;
+                        status: root.analyzer-status;
+                        headline: root.analyzer-headline;
+                        detail: root.analyzer-detail;
+                        root-path: root.analyzer-root-path;
+                        current-path: root.analyzer-current-path;
+                        total: root.analyzer-total;
+                        file-total: root.analyzer-file-total;
+                        skipped: root.analyzer-skipped;
+                        duration: root.analyzer-duration;
+                        loose-text: root.analyzer-loose-text;
+                        folder-note: root.analyzer-folder-note;
+                        skipped-text: root.analyzer-skipped-text;
+                        shortcuts: root.analyzer-shortcuts;
+                        folders: root.analyzer-folders;
+                        files: root.analyzer-files;
+                        volumes: root.disks;
+                        analyze(key) => { root.analyzer-start(key); }
+                        open(path) => { root.analyzer-open(path); }
+                        up() => { root.analyzer-up(); }
+                        refresh() => { root.analyzer-refresh(); }
+                        cancel() => { root.analyzer-cancel(); }
+                        show-file(path) => { root.analyzer-reveal(path); }
+                        navigate(page) => {
+                            root.current-page = page;
+                        }
+                    }
 
-            if root.current-page == 8 : SettingsPage {
-                dark-theme: root.dark-theme;
-                confirm-before-delete: root.confirm-before-delete;
-                dry-run-default: root.dry-run-default;
-                log-level: root.log-level;
-                language: root.language;
-                config-file: root.config-file;
-                data-dir: root.data-dir;
-                log-dir: root.log-dir;
-                portable: root.portable;
-                app-version: root.app-version;
-                build-profile: root.build-profile;
-                status-message: root.status-message;
-                status-is-error: root.status-is-error;
-                theme-changed(dark) => {
-                    root.theme-changed(dark);
-                }
-                language-changed(value) => {
-                    root.language = value;
-                    root.language-changed(value);
-                }
-                confirm-changed(value) => {
-                    root.confirm-changed(value);
-                }
-                dry-run-changed(value) => {
-                    root.dry-run-changed(value);
-                }
-                log-level-changed(level) => {
-                    root.log-level-changed(level);
-                }
-                open-config-folder() => {
-                    root.open-config-folder();
-                }
-                open-data-folder() => {
-                    root.open-data-folder();
-                }
-                open-log-folder() => {
-                    root.open-log-folder();
-                }
-                reset-settings() => {
-                    root.reset-settings();
+                    if root.current-page == 6 : StartupPage {
+                        loading: root.startup-loading;
+                        loaded: root.startup-loaded;
+                        busy: root.startup-busy;
+                        confirming: root.startup-confirming;
+                        status: root.startup-status;
+                        detail: root.startup-detail;
+                        headline: root.startup-headline;
+                        entry-count: root.startup-entry-count;
+                        enabled-count: root.startup-enabled-count;
+                        disabled-count: root.startup-disabled-count;
+                        entry-total: root.startup-entry-total;
+                        enabled-total: root.startup-enabled-total;
+                        disabled-total: root.startup-disabled-total;
+                        summary: root.startup-summary;
+                        warning: root.startup-warning;
+                        pending-title: root.startup-pending-title;
+                        pending-detail: root.startup-pending-detail;
+                        pending-action: root.startup-pending-action;
+                        entries: root.startup-rows;
+                        refresh() => { root.startup-refresh(); }
+                        request-toggle(id) => { root.startup-toggle(id); }
+                        confirm() => { root.startup-confirm(); }
+                        cancel-confirm() => { root.startup-cancel-confirm(); }
+                        navigate(page) => {
+                            root.current-page = page;
+                        }
+                    }
+
+                    if root.current-page == 7 : ReportsPage {
+                        generating: root.report-generating;
+                        status: root.report-status;
+                        headline: root.report-headline;
+                        detail: root.report-detail;
+                        records-text: root.report-records-text;
+                        scans-text: root.report-scans-text;
+                        removed-text: root.report-removed-text;
+                        removed-known: root.report-removed-known;
+                        last-cleanup-text: root.report-last-cleanup-text;
+                        saved-text: root.report-saved-text;
+                        coverage-text: root.report-coverage-text;
+                        format: root.report-format;
+                        reports-dir: root.report-reports-dir;
+                        last-generated: root.report-last-generated;
+                        has-reports: root.report-has-reports;
+                        reports: root.report-rows;
+                        generate() => { root.report-generate(); }
+                        refresh() => { root.report-refresh(); }
+                        open-folder() => { root.report-open-folder(); }
+                        open-report(path) => { root.report-open(path); }
+                        format-changed(value) => { root.report-format-changed(value); }
+                        navigate(page) => {
+                            root.current-page = page;
+                        }
+                    }
+
+                    if root.current-page == 8 : SettingsPage {
+                        dark-theme: root.dark-theme;
+                        confirm-before-delete: root.confirm-before-delete;
+                        dry-run-default: root.dry-run-default;
+                        log-level: root.log-level;
+                        language: root.language;
+                        config-file: root.config-file;
+                        data-dir: root.data-dir;
+                        log-dir: root.log-dir;
+                        portable: root.portable;
+                        app-version: root.app-version;
+                        build-profile: root.build-profile;
+                        status-message: root.status-message;
+                        status-is-error: root.status-is-error;
+                        theme-changed(dark) => {
+                            root.theme-changed(dark);
+                        }
+                        language-changed(value) => {
+                            root.language = value;
+                            root.language-changed(value);
+                        }
+                        confirm-changed(value) => {
+                            root.confirm-changed(value);
+                        }
+                        dry-run-changed(value) => {
+                            root.dry-run-changed(value);
+                        }
+                        log-level-changed(level) => {
+                            root.log-level-changed(level);
+                        }
+                        open-config-folder() => {
+                            root.open-config-folder();
+                        }
+                        open-data-folder() => {
+                            root.open-data-folder();
+                        }
+                        open-log-folder() => {
+                            root.open-log-folder();
+                        }
+                        reset-settings() => {
+                            root.reset-settings();
+                        }
+                    }
                 }
             }
         }
