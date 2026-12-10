@@ -14,13 +14,12 @@ export component TopBar inherits Rectangle {
     callback theme-toggled();
 
     out property <string> page-title: root.current-page == 0 ? "Dashboard"
-        : root.current-page == 1 ? "Smart Scan"
-        : root.current-page == 2 ? "Cleaner"
-        : root.current-page == 3 ? "Browsers"
-        : root.current-page == 4 ? "Applications"
-        : root.current-page == 5 ? "Disk Analyzer"
-        : root.current-page == 6 ? "Startup"
-        : root.current-page == 7 ? "Reports"
+        : root.current-page == 1 ? "Cleanup"
+        : root.current-page == 2 ? "Browsers"
+        : root.current-page == 3 ? "Applications"
+        : root.current-page == 4 ? "Disk Analyzer"
+        : root.current-page == 5 ? "Startup"
+        : root.current-page == 6 ? "Reports"
         : "Settings";
 
     height: 50px;

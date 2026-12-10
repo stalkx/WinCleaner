@@ -110,7 +110,7 @@ export component DashboardPage inherits PageScroll {
                         background: Theme.accent;
                     }
                     Text {
-                        text: Tr.tr(Tr.ru, "SMART SCAN");
+                        text: Tr.tr(Tr.ru, "CLEANUP");
                         color: Theme.accent;
                         font-size: 9px;
                         font-weight: 600;
@@ -156,12 +156,8 @@ export component DashboardPage inherits PageScroll {
                     alignment: start;
                     spacing: 10px;
                     PrimaryButton {
-                        label: "Open Smart Scan";
+                        label: "Open cleanup";
                         clicked => { root.navigate(1); }
-                    }
-                    SecondaryButton {
-                        label: "Review cleaner";
-                        clicked => { root.navigate(2); }
                     }
                 }
             }

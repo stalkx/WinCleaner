@@ -1,0 +1,838 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { CleanupCategoryRow, CleanupSummaryRow } from "../models.slint";
+import {
+    AppIcon,
+    Badge,
+    DangerButton,
+    Divider,
+    PageHeader,
+    PageScroll,
+    PrimaryButton,
+    SecondaryButton,
+    UsageBar,
+} from "../components.slint";
+import { Tr } from "../tr.slint";
+
+component Metric inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+
+    background: transparent;
+    min-width: 104px;
+    height: 46px;
+
+    VerticalLayout {
+        spacing: 1px;
+        Text {
+            text: Tr.tr(Tr.ru, root.value);
+            color: Theme.text;
+            font-size: 22px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.label);
+            color: Theme.text-muted;
+            font-size: 10px;
+            font-weight: 450;
+        }
+    }
+}
+
+// One compact, selectable category row. The list reads as a table: no nested
+// cards, no extra containers, and the selection state is the only strong color.
+component CategoryRow inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    in property <string> note: "";
+    in property <string> skipped: "";
+    in property <string> safety;
+    in property <string> size;
+    in property <string> files;
+    in property <bool> selected: false;
+    in property <bool> present: false;
+    in property <bool> measured: false;
+    in property <bool> sensitive: false;
+    in property <bool> selectable: false;
+    callback toggled();
+
+    min-height: 60px;
+    border-radius: Theme.radius-sm;
+    background: root.selected ? Theme.accent-soft : (touch.has-hover && root.selectable ? Theme.hover : transparent);
+    border-width: 1px;
+    border-color: root.selected ? Theme.accent : transparent;
+    animate background { duration: 120ms; }
+
+    forward-focus: row-focus;
+    accessible-role: checkbox;
+    accessible-enabled: root.selectable;
+    accessible-label: Tr.tr(Tr.ru, root.title);
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => {
+        if (root.selectable) {
+            root.toggled();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        spacing: 12px;
+        cross-axis-alignment: center;
+
+        if root.selectable : Rectangle {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            background: root.selected ? Theme.accent : transparent;
+            border-width: 1px;
+            border-color: root.selected ? Theme.accent : Theme.border-strong;
+            if root.selected : AppIcon {
+                x: 2px;
+                y: 2px;
+                size: 14px;
+                source: Icons.check;
+                color: Theme.accent-text;
+                thickness: 2.4px;
+                accessible-role: none;
+            }
+        }
+
+        if !root.selectable : Rectangle {
+            width: 18px;
+            height: 18px;
+            background: transparent;
+            AppIcon {
+                x: 2px;
+                y: 2px;
+                size: 14px;
+                source: root.sensitive ? Icons.info : Icons.check;
+                color: root.present ? (root.sensitive ? Theme.warning : Theme.accent) : Theme.border-strong;
+                thickness: 2px;
+                accessible-role: none;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 3px;
+
+            HorizontalLayout {
+                spacing: 8px;
+                cross-axis-alignment: center;
+
+                Text {
+                    text: Tr.tr(Tr.ru, root.title);
+                    color: Theme.text;
+                    font-size: 12.5px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                Badge {
+                    label: root.safety;
+                    tone: root.sensitive ? Theme.warning : Theme.text-secondary;
+                    fill: root.sensitive ? Theme.warning-soft : Theme.surface-raised;
+                }
+                if !root.present : Badge {
+                    label: root.measured ? "NOT FOUND" : "NOT MEASURED";
+                    tone: Theme.text-muted;
+                    fill: Theme.surface-raised;
+                }
+            }
+
+            Text {
+                text: Tr.tr(Tr.ru, root.description);
+                color: Theme.text-muted;
+                font-size: 10.5px;
+                wrap: word-wrap;
+            }
+
+            if root.note != "" : Text {
+                text: Tr.tr(Tr.ru, root.note);
+                color: Theme.text-muted;
+                font-size: 9.5px;
+                wrap: word-wrap;
+            }
+
+            if root.skipped != "" : Text {
+                text: Tr.tr(Tr.ru, root.skipped);
+                color: Theme.warning;
+                font-size: 9.5px;
+                wrap: word-wrap;
+            }
+        }
+
+        VerticalLayout {
+            width: 118px;
+            spacing: 1px;
+            Text {
+                text: Tr.tr(Tr.ru, root.size);
+                color: root.present ? Theme.text : Theme.text-muted;
+                font-size: 15px;
+                font-weight: 600;
+                horizontal-alignment: right;
+            }
+            Text {
+                text: Tr.tr(Tr.ru, root.files);
+                color: Theme.text-muted;
+                font-size: 10px;
+                horizontal-alignment: right;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.selectable;
+        mouse-cursor: pointer;
+        clicked => { root.toggled(); }
+    }
+
+    row-focus := FocusScope {
+        x: 0;
+        width: 0;
+        enabled: root.selectable;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.toggled();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if row-focus.has-focus && root.selectable : Rectangle {
+        border-radius: Theme.radius-sm;
+        border-width: 2px;
+        border-color: Theme.accent;
+    }
+}
+
+component SummaryRow inherits Rectangle {
+    in property <string> title;
+    in property <string> files;
+    in property <string> size;
+    in property <string> note: "";
+    in property <bool> sensitive: false;
+    in property <bool> present: true;
+
+    background: transparent;
+
+    HorizontalLayout {
+        padding-top: 9px;
+        padding-bottom: 9px;
+        spacing: 10px;
+        cross-axis-alignment: center;
+
+        AppIcon {
+            source: root.sensitive ? Icons.info : Icons.check;
+            size: 14px;
+            color: root.sensitive ? Theme.warning : (root.present ? Theme.accent : Theme.text-muted);
+            thickness: 2px;
+            accessible-role: none;
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 1px;
+
+            HorizontalLayout {
+                spacing: 8px;
+                cross-axis-alignment: center;
+                Text {
+                    text: Tr.tr(Tr.ru, root.title);
+                    color: Theme.text;
+                    font-size: 12px;
+                    font-weight: 600;
+                    horizontal-stretch: 1;
+                }
+                if root.sensitive : Badge {
+                    label: "SENSITIVE";
+                    tone: Theme.warning;
+                    fill: Theme.warning-soft;
+                }
+            }
+
+            if root.note != "" : Text {
+                text: Tr.tr(Tr.ru, root.note);
+                color: root.note == "Not on this PC" ? Theme.text-muted : Theme.warning;
+                font-size: 10px;
+            }
+        }
+
+        Text {
+            text: Tr.tr(Tr.ru, root.files);
+            color: Theme.text-muted;
+            font-size: 10px;
+            horizontal-alignment: right;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, root.size);
+            color: root.present ? Theme.text : Theme.text-muted;
+            font-size: 13px;
+            font-weight: 600;
+            horizontal-alignment: right;
+            width: 88px;
+        }
+    }
+}
+
+// The complete cleanup workflow: scan, review, select, clean, summarize.
+// Every phase is rendered in the same page and the same visual workspace.
+export component CleanupPage inherits PageScroll {
+    // Scan state (real measurements from the core scanner)
+    in property <bool> scanning: false;
+    in property <bool> scan-has-result: false;
+    in property <bool> scan-last-cancelled: false;
+    in property <float> scan-progress: 0.0;
+    in property <string> scan-status: "READY";
+    in property <string> scan-headline: "Ready to scan";
+    in property <string> scan-detail: "ClearWin inspects approved temporary folders and caches only.";
+    in property <string> scan-current-category: "";
+    in property <string> scan-current-path: "";
+    in property <string> scan-category-progress: "";
+    in property <string> scan-total: "—";
+    in property <string> scan-files: "—";
+    in property <string> scan-duration: "—";
+    in property <string> scan-last-completed: "Never";
+
+    // Cleanup state (real preview, removal, and result)
+    in property <bool> cleanup-planning: false;
+    in property <bool> cleanup-has-plan: false;
+    in property <bool> cleanup-confirming: false;
+    in property <bool> cleanup-running: false;
+    in property <bool> cleanup-has-report: false;
+    in property <bool> cleanup-last-cancelled: false;
+    in property <bool> cleanup-dry-run: false;
+    in property <bool> cleanup-can-remove: false;
+    in property <float> cleanup-progress: 0.0;
+    in property <string> cleanup-status: "READY";
+    in property <string> cleanup-headline: "Nothing has been removed";
+    in property <string> cleanup-detail: "Select categories, then review and clean. Nothing is removed without your approval.";
+    in property <string> cleanup-current-path: "";
+    in property <string> cleanup-category-progress: "";
+    in property <string> cleanup-total: "—";
+    in property <string> cleanup-files: "—";
+    in property <string> cleanup-total-label: "Selected";
+    in property <string> cleanup-files-label: "Files";
+    in property <string> cleanup-duration: "—";
+    in property <string> cleanup-selection: "";
+    in property <string> cleanup-sensitive-note: "";
+    in property <string> cleanup-skipped-text: "";
+    in property <string> cleanup-sample-caption: "";
+    in property <int> cleanup-selected-count: 0;
+    in property <string> cleanup-selected-total: "—";
+    in property <string> cleanup-selected-files: "—";
+    in property <[CleanupCategoryRow]> categories;
+    in property <[CleanupSummaryRow]> summary;
+    in property <[string]> samples;
+    in property <bool> confirm-before-delete: true;
+    in property <bool> dry-run-default: false;
+
+    callback start-scan();
+    callback cancel-scan();
+    callback toggle(string);
+    callback preview-requested();
+    callback cancel-preview();
+    callback confirm-requested();
+    callback confirm();
+    callback cancel-confirm();
+    callback cancel-cleanup();
+
+    out property <bool> cleanup-mode: root.cleanup-planning || root.cleanup-running || root.cleanup-has-plan || root.cleanup-has-report || root.cleanup-confirming;
+    out property <bool> idle: !root.scanning && !root.scan-has-result && !root.cleanup-mode;
+    out property <bool> results: !root.scanning && root.scan-has-result && !root.cleanup-mode;
+    out property <bool> selector-visible: root.idle || root.results;
+    out property <bool> selector-enabled: root.results && !root.cleanup-planning && !root.cleanup-running && !root.cleanup-has-plan && !root.cleanup-has-report && !root.cleanup-confirming;
+    out property <bool> progress-visible: root.scanning || root.cleanup-planning || root.cleanup-running;
+    out property <bool> summary-visible: root.cleanup-has-plan || root.cleanup-has-report;
+
+    out property <string> status-text: root.cleanup-mode ? root.cleanup-status : root.scan-status;
+    out property <string> headline-text: root.cleanup-mode ? root.cleanup-headline : root.scan-headline;
+    out property <string> detail-text: root.cleanup-mode ? root.cleanup-detail : root.scan-detail;
+    out property <string> metric-total: root.cleanup-mode ? root.cleanup-total : root.scan-total;
+    out property <string> metric-files: root.cleanup-mode ? root.cleanup-files : root.scan-files;
+    out property <string> metric-duration: root.cleanup-mode ? root.cleanup-duration : root.scan-duration;
+    out property <string> metric-total-label: root.cleanup-mode ? root.cleanup-total-label : (root.scanning ? "Measured so far" : "Recoverable");
+    out property <string> metric-files-label: root.cleanup-mode ? root.cleanup-files-label : "Files found";
+    out property <float> progress-value: root.scanning ? root.scan-progress : root.cleanup-progress;
+    out property <string> progress-count: root.scanning ? root.scan-category-progress : root.cleanup-category-progress;
+    out property <string> progress-path: root.scanning
+        ? (root.scan-current-category != ""
+            ? (root.scan-current-path != "" ? root.scan-current-category + " · " + root.scan-current-path : root.scan-current-category)
+            : root.scan-current-path)
+        : root.cleanup-current-path;
+
+    out property <color> status-tone: root.cleanup-mode
+        ? (root.cleanup-confirming ? Theme.danger : (root.cleanup-last-cancelled ? Theme.warning : Theme.accent))
+        : (root.scanning ? Theme.accent : (root.scan-last-cancelled ? Theme.warning : (root.scan-has-result ? Theme.accent : Theme.text-muted)));
+
+    // Header
+    HorizontalLayout {
+        spacing: 12px;
+        cross-axis-alignment: center;
+        PageHeader {
+            eyebrow: "CLEANUP";
+            title: "Cleanup";
+            subtitle: "Scan, review, and clean in one place. Nothing is removed without your approval.";
+        }
+        Rectangle { horizontal-stretch: 1; }
+
+        if root.scanning : SecondaryButton {
+            min-width: 138px;
+            label: "Cancel scan";
+            icon: Icons.info;
+            clicked => { root.cancel-scan(); }
+        }
+        if root.cleanup-planning : SecondaryButton {
+            min-width: 148px;
+            label: "Cancel preview";
+            icon: Icons.info;
+            clicked => { root.cancel-preview(); }
+        }
+        if root.cleanup-running : SecondaryButton {
+            min-width: 148px;
+            label: "Cancel cleanup";
+            icon: Icons.info;
+            clicked => { root.cancel-cleanup(); }
+        }
+        if root.cleanup-has-plan && !root.cleanup-confirming : SecondaryButton {
+            min-width: 144px;
+            label: "Discard preview";
+            clicked => { root.cancel-preview(); }
+        }
+        if root.results : SecondaryButton {
+            min-width: 126px;
+            label: "Scan again";
+            icon: Icons.refresh;
+            clicked => { root.start-scan(); }
+        }
+        if root.idle : PrimaryButton {
+            min-width: 132px;
+            label: "Start scan";
+            clicked => { root.start-scan(); }
+        }
+    }
+
+    // The whole workflow lives on one quiet surface. Sections are separated by
+    // rules instead of nested cards.
+    Rectangle {
+        border-radius: 14px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 18px;
+
+            // Phase, current counters, and the permanent/dry-run marker.
+            HorizontalLayout {
+                spacing: 8px;
+                cross-axis-alignment: center;
+
+                Rectangle {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: root.status-tone;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, root.status-text);
+                    color: root.status-tone;
+                    font-size: 9px;
+                    font-weight: 600;
+                    letter-spacing: 1.5px;
+                }
+                if root.progress-count != "" : Text {
+                    text: Tr.tr(Tr.ru, root.progress-count);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                }
+
+                Rectangle { horizontal-stretch: 1; }
+
+                if root.cleanup-has-plan || root.cleanup-running || root.cleanup-has-report : Badge {
+                    label: root.cleanup-dry-run || (root.cleanup-has-plan && root.dry-run-default) ? "DRY RUN" : "PERMANENT";
+                    tone: root.cleanup-dry-run || (root.cleanup-has-plan && root.dry-run-default) ? Theme.info : Theme.warning;
+                    fill: root.cleanup-dry-run || (root.cleanup-has-plan && root.dry-run-default) ? Theme.info-soft : Theme.warning-soft;
+                }
+            }
+
+            Text {
+                text: Tr.tr(Tr.ru, root.headline-text);
+                color: Theme.text;
+                font-size: 23px;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: Tr.tr(Tr.ru, root.detail-text);
+                color: Theme.text-muted;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+
+            // Measured totals. When a scan is ready, the selected total and the
+            // primary action sit at the end of this same row.
+            HorizontalLayout {
+                spacing: 38px;
+                cross-axis-alignment: center;
+
+                Metric { value: root.metric-total; label: root.metric-total-label; }
+                Metric { value: root.metric-files; label: root.metric-files-label; }
+                Metric { value: root.metric-duration; label: "Duration"; }
+
+                Rectangle { horizontal-stretch: 1; }
+
+                if root.results : HorizontalLayout {
+                    spacing: 16px;
+                    cross-axis-alignment: center;
+
+                    VerticalLayout {
+                        width: 132px;
+                        spacing: 0px;
+                        Text {
+                            text: Tr.tr(Tr.ru, "Selected");
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                            horizontal-alignment: right;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, root.cleanup-selected-total);
+                            color: Theme.text;
+                            font-size: 20px;
+                            font-weight: 600;
+                            horizontal-alignment: right;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, root.cleanup-selected-files);
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                            horizontal-alignment: right;
+                        }
+                    }
+
+                    PrimaryButton {
+                        min-width: 142px;
+                        label: "Clean selected";
+                        enabled: root.cleanup-selected-count > 0;
+                        clicked => { root.preview-requested(); }
+                    }
+                }
+            }
+
+            if root.progress-visible : VerticalLayout {
+                spacing: 8px;
+                UsageBar { value: root.progress-value; }
+                if root.progress-path != "" : HorizontalLayout {
+                    spacing: 8px;
+                    cross-axis-alignment: center;
+                    AppIcon {
+                        source: Icons.folder;
+                        size: 12px;
+                        color: Theme.text-muted;
+                        accessible-role: none;
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, root.progress-path);
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+                }
+                if root.cleanup-running && root.cleanup-skipped-text != "" : Text {
+                    text: Tr.tr(Tr.ru, root.cleanup-skipped-text);
+                    color: Theme.warning;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+            }
+
+            if root.results || root.cleanup-planning || root.cleanup-has-plan || root.cleanup-running : Text {
+                text: Tr.tr(Tr.ru, root.cleanup-selection);
+                color: Theme.text-muted;
+                font-size: 10px;
+                wrap: word-wrap;
+            }
+
+            if root.cleanup-sensitive-note != "" : Text {
+                text: Tr.tr(Tr.ru, root.cleanup-sensitive-note);
+                color: Theme.warning;
+                font-size: 10px;
+                wrap: word-wrap;
+            }
+
+            // Category selection, present both before and after a scan.
+            if root.selector-visible : VerticalLayout {
+                spacing: 2px;
+
+                Divider { }
+
+                HorizontalLayout {
+                    padding-top: 12px;
+                    padding-bottom: 6px;
+                    spacing: 12px;
+                    cross-axis-alignment: end;
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        Text {
+                            text: Tr.tr(Tr.ru, root.results ? "Scan results" : "Categories");
+                            color: Theme.text;
+                            font-size: 14px;
+                            font-weight: 600;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, root.results ? "Select the categories to clean. Safe categories start selected; sensitive categories start off." : "ClearWin measures these approved locations only.");
+                            color: Theme.text-muted;
+                            font-size: 11px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+
+                for row in root.categories : CategoryRow {
+                    title: row.title;
+                    description: row.description;
+                    note: row.note;
+                    skipped: row.skipped;
+                    safety: row.safety;
+                    size: row.size;
+                    files: row.files;
+                    selected: row.selected;
+                    present: row.present;
+                    measured: row.measured;
+                    sensitive: row.sensitive;
+                    selectable: root.selector-enabled && row.present;
+                    toggled => { root.toggle(row.id); }
+                }
+
+                if root.results : Text {
+                    text: Tr.tr(Tr.ru, "Sensitive categories can contain private data and are never selected automatically.");
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+
+                if root.idle : Text {
+                    text: Tr.tr(Tr.ru, "Only approved temporary locations are measured. Every file is checked again before removal.");
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+            }
+
+            // Preview breakdown and final cleanup result.
+            if root.summary-visible : VerticalLayout {
+                spacing: 2px;
+
+                Divider { }
+
+                VerticalLayout {
+                    padding-top: 12px;
+                    padding-bottom: 4px;
+                    spacing: 2px;
+                    Text {
+                        text: Tr.tr(Tr.ru, root.cleanup-has-report ? (root.cleanup-dry-run ? "Preview result" : "Cleanup result") : "Preview breakdown");
+                        color: Theme.text;
+                        font-size: 14px;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, root.cleanup-has-report ? "Persisted locally in data\\last_cleanup.json. No file list is uploaded or retained in the report." : "These files passed the safety checks. Nothing has been removed yet.");
+                        color: Theme.text-muted;
+                        font-size: 11px;
+                        wrap: word-wrap;
+                    }
+                }
+
+                for row in root.summary : VerticalLayout {
+                    spacing: 0px;
+                    Divider { }
+                    SummaryRow {
+                        title: row.title;
+                        files: row.files;
+                        size: row.size;
+                        note: row.note;
+                        sensitive: row.sensitive;
+                        present: row.present;
+                    }
+                }
+
+                if root.cleanup-sample-caption != "" && root.samples.length > 0 : VerticalLayout {
+                    padding-top: 8px;
+                    spacing: 6px;
+                    Text {
+                        text: Tr.tr(Tr.ru, root.cleanup-sample-caption);
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        font-weight: 600;
+                    }
+                    Rectangle {
+                        border-radius: Theme.radius-sm;
+                        background: Theme.bg;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalLayout {
+                            padding: 11px;
+                            spacing: 4px;
+                            for sample in root.samples : Text {
+                                text: Tr.tr(Tr.ru, sample);
+                                color: Theme.text-secondary;
+                                font-size: 10px;
+                                font-family: "Cascadia Mono";
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+
+                if root.cleanup-skipped-text != "" : Text {
+                    text: Tr.tr(Tr.ru, root.cleanup-skipped-text);
+                    color: Theme.warning;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+
+                // Preview ready: one clear decision, with the permanent action
+                // kept separate from the secondary path.
+                if root.cleanup-has-plan && !root.cleanup-confirming : HorizontalLayout {
+                    padding-top: 10px;
+                    spacing: 12px;
+                    cross-axis-alignment: center;
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        Text {
+                            text: Tr.tr(Tr.ru, root.dry-run-default ? "Preview mode is on" : "Permanent deletion");
+                            color: Theme.text;
+                            font-size: 12px;
+                            font-weight: 600;
+                        }
+                        Text {
+                            text: Tr.tr(Tr.ru, root.dry-run-default ? "The next step validates every file and deletes nothing. Turn off preview mode in Settings to clean for real." : (root.confirm-before-delete ? "You will see one final confirmation before any file is removed." : "The next step starts permanent deletion. The preview itself is always required."));
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    SecondaryButton {
+                        min-width: 96px;
+                        label: "Discard";
+                        clicked => { root.cancel-preview(); }
+                    }
+                    if root.dry-run-default : PrimaryButton {
+                        min-width: 132px;
+                        label: "Run dry run";
+                        enabled: root.cleanup-can-remove;
+                        clicked => { root.confirm-requested(); }
+                    }
+                    if !root.dry-run-default : DangerButton {
+                        min-width: 166px;
+                        label: "Remove permanently";
+                        enabled: root.cleanup-can-remove;
+                        clicked => { root.confirm-requested(); }
+                    }
+                }
+
+                // The final confirmation names the consequence, not just the
+                // action. It replaces the preview action row rather than adding
+                // another layer of cards.
+                if root.cleanup-confirming : Rectangle {
+                    border-radius: Theme.radius-sm;
+                    background: Theme.danger-soft;
+                    border-width: 1px;
+                    border-color: Theme.danger;
+
+                    HorizontalLayout {
+                        padding: 14px;
+                        spacing: 12px;
+                        cross-axis-alignment: center;
+
+                        AppIcon {
+                            source: Icons.info;
+                            size: 20px;
+                            color: Theme.danger;
+                            thickness: 2px;
+                            accessible-role: none;
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text {
+                                text: Tr.tr(Tr.ru, "This action cannot be undone");
+                                color: Theme.text;
+                                font-size: 12.5px;
+                                font-weight: 600;
+                            }
+                            Text {
+                                text: Tr.tr(Tr.ru, "Files are removed permanently and are not moved to the Recycle Bin.");
+                                color: Theme.text-secondary;
+                                font-size: 10.5px;
+                                wrap: word-wrap;
+                            }
+                        }
+                        SecondaryButton {
+                            min-width: 92px;
+                            label: "Cancel";
+                            clicked => { root.cancel-confirm(); }
+                        }
+                        DangerButton {
+                            min-width: 158px;
+                            label: "Delete permanently";
+                            clicked => { root.confirm(); }
+                        }
+                    }
+                }
+
+                // Completed summary: scan again from the same page.
+                if root.cleanup-has-report : HorizontalLayout {
+                    padding-top: 10px;
+                    spacing: 12px;
+                    cross-axis-alignment: center;
+
+                    Text {
+                        text: Tr.tr(Tr.ru, "Run a new scan to measure what remains.");
+                        color: Theme.text-muted;
+                        font-size: 10.5px;
+                        horizontal-stretch: 1;
+                        wrap: word-wrap;
+                    }
+                    PrimaryButton {
+                        min-width: 132px;
+                        label: "Scan again";
+                        clicked => { root.start-scan(); }
+                    }
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        AppIcon {
+            source: Icons.shield;
+            size: 14px;
+            color: Theme.text-muted;
+            accessible-role: none;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, "Cleanup is deny-by-default: approved roots only, no reparse traversal, and no removal without an explicit preview and approval.");
+            color: Theme.text-muted;
+            font-size: 10px;
+            wrap: word-wrap;
+            horizontal-stretch: 1;
+        }
+    }
+}

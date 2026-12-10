@@ -503,6 +503,9 @@ fn wire_callbacks(ui: &AppWindow, state: Arc<Mutex<AppState>>) {
                 }
                 state.scan_running = true;
                 state.cancel.store(false, Ordering::SeqCst);
+                // A new scan invalidates any preview or completed cleanup
+                // summary that belonged to the previous measurements.
+                state.cleanup_plan = None;
                 (
                     state.categories.clone(),
                     state.policy.clone(),
@@ -531,6 +534,7 @@ fn wire_callbacks(ui: &AppWindow, state: Arc<Mutex<AppState>>) {
             ui.set_scan_files("0".into());
             ui.set_scan_duration("—".into());
             ui.set_scan_categories(ModelRc::new(VecModel::from(Vec::new())));
+            reset_cleanup_to_idle(&ui);
 
             spawn_scan(ui.as_weak(), Arc::clone(&state), categories, policy, cancel);
         });
@@ -613,7 +617,7 @@ fn wire_callbacks(ui: &AppWindow, state: Arc<Mutex<AppState>>) {
                 }
                 if state.scan_running {
                     drop(state);
-                    report_error(&ui, "Wait for the Smart Scan to finish before building a preview.");
+                    report_error(&ui, "Wait for the scan to finish before building a preview.");
                     return;
                 }
                 let selected: Vec<CleanupCategory> = state
@@ -1980,7 +1984,7 @@ fn spawn_scan(
         };
         let mut record = OperationRecord::new(
             OperationKind::Scan,
-            "Smart Scan",
+            "Cleanup scan",
             detail,
             report.total_files(),
             report.total_bytes(),
@@ -2459,7 +2463,14 @@ fn apply_cleanup_progress(ui: &AppWindow, progress: &CleanupProgress) {
     ui.set_cleanup_progress(progress.progress);
     ui.set_cleanup_total(format::bytes(progress.bytes).into());
     ui.set_cleanup_files(format::count(progress.files).into());
-    ui.set_cleanup_current_path(progress.current_path.clone().into());
+    let location = if progress.category_title.is_empty() {
+        progress.current_path.clone()
+    } else if progress.current_path.is_empty() {
+        progress.category_title.clone()
+    } else {
+        format!("{} · {}", progress.category_title, progress.current_path)
+    };
+    ui.set_cleanup_current_path(location.into());
     ui.set_cleanup_category_progress(
         format!(
             "{} of {} candidates processed",
@@ -5319,13 +5330,27 @@ fn apply_cleanup_categories(
                     "Preview measures live".to_string(),
                 ),
             };
+            let skipped = result
+                .filter(|item| item.skipped > 0)
+                .map(|item| {
+                    format!(
+                        "{} items could not be read and are excluded from the total.",
+                        format::count(item.skipped)
+                    )
+                })
+                .unwrap_or_default();
             CleanupCategoryRow {
                 id: category.id.clone().into(),
                 title: category.title.clone().into(),
                 description: category.description.clone().into(),
+                note: result
+                    .map(|item| item.note.clone())
+                    .unwrap_or_default()
+                    .into(),
                 safety: category.safety.label().into(),
                 size: size.into(),
                 files: files.into(),
+                skipped: skipped.into(),
                 measured: result.is_some(),
                 selected: selected.contains(&category.id),
                 present,
@@ -5364,6 +5389,30 @@ fn apply_cleanup_categories(
         text
     };
     ui.set_cleanup_selection(selection_text.into());
+
+    let mut selected_present = 0i32;
+    let mut selected_files = 0u64;
+    let mut selected_bytes = 0u64;
+    if let Some(report) = scan {
+        for item in &report.categories {
+            let present = item.roots_scanned > 0 || item.files > 0 || item.bytes > 0;
+            if selected.contains(&item.id) && present {
+                selected_present += 1;
+                selected_files += item.files;
+                selected_bytes += item.bytes;
+            }
+        }
+    }
+    ui.set_cleanup_selected_count(selected_present);
+    ui.set_cleanup_selected_total(
+        if scan.is_some() {
+            format::bytes(selected_bytes)
+        } else {
+            "—".to_string()
+        }
+        .into(),
+    );
+    ui.set_cleanup_selected_files(files_text(selected_files).into());
 
     let sensitive: Vec<&str> = categories
         .iter()
@@ -5406,7 +5455,7 @@ fn reset_scan_after_cleanup(ui: &AppWindow) {
     ui.set_last_scan_text("Rescan needed".into());
 }
 
-/// Apply a complete report to both the Smart Scan page and the dashboard.
+/// Apply a complete report to both the cleanup workspace and the dashboard.
 /// `just_finished` distinguishes a fresh result from one restored at startup.
 fn apply_scan_report(ui: &AppWindow, report: &ScanReport, just_finished: bool) {
     let rows = build_scan_rows(&report.categories);
@@ -5482,7 +5531,7 @@ fn apply_scan_report(ui: &AppWindow, report: &ScanReport, just_finished: bool) {
     }
 
     // Dashboard metrics are only ever real, complete scan results. A cancelled
-    // scan keeps its partial measurements on the Smart Scan page, but the
+    // scan keeps its partial measurements in the cleanup workspace, but the
     // dashboard does not present them as the current recoverable total.
     ui.set_reclaimable_text(
         if report.cancelled {

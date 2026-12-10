@@ -1,48 +1,48 @@
 // ClearWin design tokens.
-// A calm, editorial palette shared by every screen. The interface is built from
-// a small number of warm neutrals plus one restrained accent, so hierarchy comes
-// from type, spacing, and contrast rather than decoration.
+// A quiet graphite palette with a desaturated slate-blue accent. Hierarchy comes
+// from type, spacing, and contrast; surfaces stay close in tone so the window
+// reads as one product rather than a collection of cards.
 
 export global Theme {
     in-out property <bool> dark: true;
 
     // Surfaces
-    out property <color> bg: dark ? #0f1110 : #f4f1ea;
-    out property <color> sidebar: dark ? #131614 : #ebe7df;
-    out property <color> surface: dark ? #171a18 : #fbfaf7;
-    out property <color> surface-raised: dark ? #1d211e : #f1eee7;
-    out property <color> hover: dark ? #242925 : #e8e4dc;
-    out property <color> track: dark ? rgba(255, 255, 255, 0.07) : rgba(29, 29, 31, 0.07);
+    out property <color> bg: dark ? #0e1013 : #f3f4f6;
+    out property <color> sidebar: dark ? #12151a : #eceef1;
+    out property <color> surface: dark ? #161a1f : #ffffff;
+    out property <color> surface-raised: dark ? #1c2128 : #f6f7f9;
+    out property <color> hover: dark ? #232a33 : #e8ebef;
+    out property <color> track: dark ? rgba(255, 255, 255, 0.07) : rgba(20, 25, 34, 0.07);
 
     // Lines
-    out property <color> border: dark ? rgba(255, 255, 255, 0.075) : rgba(29, 29, 31, 0.09);
-    out property <color> border-strong: dark ? rgba(255, 255, 255, 0.14) : rgba(29, 29, 31, 0.16);
+    out property <color> border: dark ? rgba(255, 255, 255, 0.08) : rgba(20, 25, 34, 0.10);
+    out property <color> border-strong: dark ? rgba(255, 255, 255, 0.15) : rgba(20, 25, 34, 0.17);
 
     // Type
-    out property <color> text: dark ? #f3f2ed : #1d1d1f;
-    out property <color> text-secondary: dark ? #c4c3bb : #50504b;
-    out property <color> text-muted: dark ? #8b8c84 : #77776f;
+    out property <color> text: dark ? #eef0f3 : #171b21;
+    out property <color> text-secondary: dark ? #c2c8d0 : #4c545f;
+    out property <color> text-muted: dark ? #858d99 : #7a828e;
 
-    // Accent: a muted evergreen, not a neon highlight.
-    out property <color> accent: dark ? #7cc7ad : #2c6e5b;
-    out property <color> accent-strong: dark ? #9edcc5 : #225b4a;
-    out property <color> accent-text: dark ? #0b211a : #ffffff;
-    out property <color> accent-soft: dark ? rgba(124, 199, 173, 0.12) : rgba(44, 110, 91, 0.09);
+    // Accent: a muted slate blue, used for primary actions and focus only.
+    out property <color> accent: dark ? #93a9c6 : #3e5c7c;
+    out property <color> accent-strong: dark ? #aec1d8 : #2f4864;
+    out property <color> accent-text: dark ? #0d141d : #ffffff;
+    out property <color> accent-soft: dark ? rgba(147, 169, 198, 0.14) : rgba(62, 92, 124, 0.09);
 
     // Semantic
-    out property <color> danger: dark ? #e88b86 : #b4443f;
-    out property <color> danger-strong: dark ? #f2a7a1 : #9a3733;
-    out property <color> danger-text: dark ? #1d0d0c : #ffffff;
-    out property <color> danger-soft: dark ? rgba(232, 139, 134, 0.13) : rgba(180, 68, 63, 0.08);
-    out property <color> warning: dark ? #dfb56f : #94651d;
-    out property <color> warning-soft: dark ? rgba(223, 181, 111, 0.13) : rgba(148, 101, 29, 0.08);
-    out property <color> info: dark ? #8ab4e8 : #31629e;
-    out property <color> info-soft: dark ? rgba(138, 180, 232, 0.13) : rgba(49, 98, 158, 0.08);
+    out property <color> danger: dark ? #d98984 : #a84843;
+    out property <color> danger-strong: dark ? #e6a29d : #8f3a36;
+    out property <color> danger-text: dark ? #1d0f0e : #ffffff;
+    out property <color> danger-soft: dark ? rgba(217, 137, 132, 0.13) : rgba(168, 72, 67, 0.08);
+    out property <color> warning: dark ? #d3a75f : #8a611b;
+    out property <color> warning-soft: dark ? rgba(211, 167, 95, 0.13) : rgba(138, 97, 27, 0.09);
+    out property <color> info: dark ? #8fb4dd : #356089;
+    out property <color> info-soft: dark ? rgba(143, 180, 221, 0.13) : rgba(53, 96, 137, 0.08);
 
     // Geometry
-    out property <length> radius: 16px;
-    out property <length> radius-sm: 10px;
-    out property <length> radius-xs: 7px;
+    out property <length> radius: 12px;
+    out property <length> radius-sm: 8px;
+    out property <length> radius-xs: 6px;
     out property <length> page-padding: 34px;
-    out property <length> sidebar-width: 236px;
+    out property <length> sidebar-width: 234px;
 }

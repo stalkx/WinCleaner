@@ -6,8 +6,7 @@ import { DiskRow, ActivityRow, ScanCategoryRow, CleanupCategoryRow, CleanupSumma
 import { Sidebar } from "sidebar.slint";
 import { TopBar } from "topbar.slint";
 import { DashboardPage } from "pages/dashboard.slint";
-import { SmartScanPage } from "pages/scan.slint";
-import { CleanerPage } from "pages/cleaner.slint";
+import { CleanupPage } from "pages/cleanup.slint";
 import { BrowserPage } from "pages/browser.slint";
 import { AppsPage } from "pages/apps.slint";
 import { AnalyzerPage } from "pages/analyzer.slint";
@@ -65,7 +64,8 @@ export component AppWindow inherits Window {
     in property <[DiskRow]> disks;
     in property <[ActivityRow]> activity;
 
-    // Smart Scan state (filled from the core scanner; never simulated)
+    // Scan state for the unified Cleanup page (filled from the core scanner;
+    // never simulated)
     in-out property <bool> scanning: false;
     in property <bool> scan-has-result: false;
     in property <bool> scan-last-cancelled: false;
@@ -82,7 +82,7 @@ export component AppWindow inherits Window {
     in property <string> scan-last-completed: "Never";
     in property <[ScanCategoryRow]> scan-categories;
 
-    // Cleaner state (real preview and cleanup; never simulated)
+    // Cleanup state (real preview and removal; never simulated)
     in property <bool> cleanup-planning: false;
     in property <bool> cleanup-has-plan: false;
     in property <bool> cleanup-confirming: false;
@@ -106,6 +106,9 @@ export component AppWindow inherits Window {
     in property <string> cleanup-sensitive-note: "";
     in property <string> cleanup-skipped-text: "";
     in property <string> cleanup-sample-caption: "";
+    in property <int> cleanup-selected-count: 0;
+    in property <string> cleanup-selected-total: "—";
+    in property <string> cleanup-selected-files: "—";
     in property <[CleanupCategoryRow]> cleanup-categories;
     in property <[CleanupSummaryRow]> cleanup-summary;
     in property <[string]> cleanup-samples;
@@ -309,7 +312,7 @@ export component AppWindow inherits Window {
     }
 
     // Global keyboard shortcuts. The scope wraps the whole interface so keys
-    // bubble up from any focused control. Ctrl+1..9 jump to a page, F5 refreshes
+    // bubble up from any focused control. Ctrl+1..8 jump to a page, F5 refreshes
     // live system data.
     shortcuts := FocusScope {
         width: parent.width;
@@ -325,7 +328,6 @@ export component AppWindow inherits Window {
                 if (event.text == Key.Digit6) { root.current-page = 5; return accept; }
                 if (event.text == Key.Digit7) { root.current-page = 6; return accept; }
                 if (event.text == Key.Digit8) { root.current-page = 7; return accept; }
-                if (event.text == Key.Digit9) { root.current-page = 8; return accept; }
             }
             if (event.text == Key.F5) {
                 root.refresh-requested();
@@ -391,7 +393,7 @@ export component AppWindow inherits Window {
                         }
                     }
 
-                    if root.current-page == 1 : SmartScanPage {
+                    if root.current-page == 1 : CleanupPage {
                         scanning: root.scanning;
                         scan-has-result: root.scan-has-result;
                         scan-last-cancelled: root.scan-last-cancelled;
@@ -406,16 +408,6 @@ export component AppWindow inherits Window {
                         scan-files: root.scan-files;
                         scan-duration: root.scan-duration;
                         scan-last-completed: root.scan-last-completed;
-                        categories: root.scan-categories;
-                        start-scan() => {
-                            root.start-scan();
-                        }
-                        cancel-scan() => {
-                            root.cancel-scan();
-                        }
-                    }
-
-                    if root.current-page == 2 : CleanerPage {
                         cleanup-planning: root.cleanup-planning;
                         cleanup-has-plan: root.cleanup-has-plan;
                         cleanup-confirming: root.cleanup-confirming;
@@ -439,12 +431,20 @@ export component AppWindow inherits Window {
                         cleanup-sensitive-note: root.cleanup-sensitive-note;
                         cleanup-skipped-text: root.cleanup-skipped-text;
                         cleanup-sample-caption: root.cleanup-sample-caption;
+                        cleanup-selected-count: root.cleanup-selected-count;
+                        cleanup-selected-total: root.cleanup-selected-total;
+                        cleanup-selected-files: root.cleanup-selected-files;
                         categories: root.cleanup-categories;
                         summary: root.cleanup-summary;
                         samples: root.cleanup-samples;
                         confirm-before-delete: root.confirm-before-delete;
                         dry-run-default: root.dry-run-default;
-                        scanning: root.scanning;
+                        start-scan() => {
+                            root.start-scan();
+                        }
+                        cancel-scan() => {
+                            root.cancel-scan();
+                        }
                         toggle(id) => {
                             root.cleanup-toggle(id);
                         }
@@ -466,12 +466,9 @@ export component AppWindow inherits Window {
                         cancel-cleanup() => {
                             root.cleanup-cancel();
                         }
-                        navigate(page) => {
-                            root.current-page = page;
-                        }
                     }
 
-                    if root.current-page == 3 : BrowserPage {
+                    if root.current-page == 2 : BrowserPage {
                         detecting: root.browser-detecting;
                         detected: root.browser-detected;
                         measuring: root.browser-measuring;
@@ -522,7 +519,7 @@ export component AppWindow inherits Window {
                         }
                     }
 
-                    if root.current-page == 4 : AppsPage {
+                    if root.current-page == 3 : AppsPage {
                         detecting: root.app-detecting;
                         measuring: root.app-measuring;
                         measured: root.app-measured;
@@ -572,7 +569,7 @@ export component AppWindow inherits Window {
                         }
                     }
 
-                    if root.current-page == 5 : AnalyzerPage {
+                    if root.current-page == 4 : AnalyzerPage {
                         running: root.analyzer-running;
                         has-report: root.analyzer-has-report;
                         cancelled: root.analyzer-cancelled;
@@ -604,7 +601,7 @@ export component AppWindow inherits Window {
                         }
                     }
 
-                    if root.current-page == 6 : StartupPage {
+                    if root.current-page == 5 : StartupPage {
                         loading: root.startup-loading;
                         loaded: root.startup-loaded;
                         busy: root.startup-busy;
@@ -633,7 +630,7 @@ export component AppWindow inherits Window {
                         }
                     }
 
-                    if root.current-page == 7 : ReportsPage {
+                    if root.current-page == 6 : ReportsPage {
                         generating: root.report-generating;
                         status: root.report-status;
                         headline: root.report-headline;
@@ -660,7 +657,7 @@ export component AppWindow inherits Window {
                         }
                     }
 
-                    if root.current-page == 8 : SettingsPage {
+                    if root.current-page == 7 : SettingsPage {
                         dark-theme: root.dark-theme;
                         confirm-before-delete: root.confirm-before-delete;
                         dry-run-default: root.dry-run-default;

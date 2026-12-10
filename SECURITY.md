@@ -45,7 +45,7 @@ ClearWin is pre-1.0; only the latest release receives security fixes.
   parent traversal, reparse-point targets, critical Windows locations, protected
   personal/system locations, and anything outside explicitly approved cleanup
   roots.
-- **Read-only scanning and analysis.** Smart Scan canonicalizes and validates
+- **Read-only scanning and analysis.** The cleanup scan canonicalizes and validates
   every category root, never follows symbolic links, junctions, or other reparse
   points, and only reads file metadata. Unreadable entries are excluded from
   reported sizes. The disk analyzer is also read-only: it rejects reparse-point

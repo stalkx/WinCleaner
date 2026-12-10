@@ -8,8 +8,9 @@ explanation, and explicit approval.** It runs entirely on your machine — no
 telemetry, no accounts, no network access, and no background service.
 
 > **Project status: Stage 8 — Localization.**
-> The application shell, real system dashboard, persisted settings, read-only
-> Smart Scan engine, reviewed cleanup flow, cache-only browser cleaner,
+> The application shell, real system dashboard, persisted settings, unified
+> cleanup workspace (read-only scan, reviewed preview, and removal on one page),
+> cache-only browser cleaner,
 > cache-only application cleaner, read-only disk analyzer, startup manager, and
 > local reporting are functional. Scans measure approved temporary folders and
 > caches with real file metadata. Cleanup builds a validated preview, rechecks
@@ -35,15 +36,13 @@ telemetry, no accounts, no network access, and no background service.
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| Application shell & navigation | **Functional** | Nine-page layout, shared theme, keyboard shortcuts (`Ctrl+1`–`Ctrl+9` pages, `F5` refresh), and keyboard focus rings on custom controls |
+| Application shell & navigation | **Functional** | Eight-page layout, shared theme, keyboard shortcuts (`Ctrl+1`–`Ctrl+8` pages, `F5` refresh), and keyboard focus rings on custom controls |
 | Dashboard | **Functional** | Real hostname, OS version, CPU, cores, memory, uptime, and volume capacity from Windows; no invented numbers |
 | Settings | **Functional** | Theme, interface language (English/Russian), confirmation preference, preview preference, log level; saved to TOML next to the EXE |
 | Portable data model | **Functional** | Config/logs/history stay beside the EXE when writable; per-user fallback otherwise |
 | Safety policy engine | **Functional** | Deny-by-default path validation with reparse-point and protected-root rejection (tested) |
-| Smart Scan | **Functional (read-only)** | Cancellable traversal of approved temp/cache roots; per-category measured bytes, file counts, explanations, and skipped-item counts |
-| Last scan summary | **Functional** | Written to `data\last_scan.json`; restored on the dashboard and Smart Scan page after restart |
-| Cleaner preview & cleanup | **Functional** | Category selection, validated preview with real paths, dry run, permanent handle-checked removal, skip reasons |
-| Cleanup report | **Functional** | `data\last_cleanup.json` stores totals, per-category results, reason counts, and bounded skip samples |
+| Cleanup workspace | **Functional** | One page combines a cancellable read-only scan of approved temp/cache roots with category selection, validated preview, dry run, and permanent handle-checked removal; bytes, file counts, explanations, skip reasons, and the selected total stay in place |
+| Last scan & cleanup summaries | **Functional** | `data\last_scan.json` restores the last scan on the Cleanup page; `data\last_cleanup.json` stores cleanup totals, per-category results, reason counts, and bounded skip samples |
 | Browser cleaner | **Functional (cache only)** | Chrome, Edge, and Firefox profile detection, read-only cache measurement, preview, and handle-checked removal; running browsers are blocked |
 | Application cleaner | **Functional (cache only)** | Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, and Telegram Desktop cache detection, measurement, preview, and removal; running applications are blocked |
 | Disk analyzer | **Functional (read-only)** | Measured folder sizes, largest files, folder drill-down, skipped-item counts, and volume overview; never modifies files and never follows junctions or symbolic links |
@@ -181,7 +180,7 @@ parsing and StartupApproved encoding, report rendering and storage, and the
 safety policy (including junction/reparse rejection). Scanner tests use
 temporary-directory fixtures to verify real byte/file measurements, name filters,
 root validation, cancellation, partial-result retention, and last-scan
-persistence. Cleaner tests build real temporary-directory previews and verify
+persistence. Cleanup tests build real temporary-directory previews and verify
 handle-checked deletion, dry runs, filter enforcement, read-only and locked-file
 skips, replacement-after-preview rejection, cancellation, progress counters, and
 report persistence. Report tests verify Markdown/HTML escaping, dry-run and
@@ -258,7 +257,7 @@ crates/
     ui/icons.slint             Vector icon paths
     ui/sidebar.slint           Navigation
     ui/topbar.slint            Utility bar with breadcrumb, language, and theme controls
-    ui/pages/                  Dashboard, Smart Scan, Cleaner, Browsers, Applications, Disk Analyzer, Startup, Reports, Settings
+    ui/pages/                  Dashboard, Cleanup, Browsers, Applications, Disk Analyzer, Startup, Reports, Settings
     ui/app-window.slint        Window, router, and data bindings
     src/bridge.rs              Slint <-> core bridge, scan/cleanup/analysis workers
     src/i18n.rs                Runtime catalog lookup and template matching

@@ -29,6 +29,15 @@ All notable changes to ClearWin are documented here. The project follows
   change without rebuilding the UI.
 - Operating-system and application names (browsers, applications, volumes,
   paths) are shown as Windows reports them and are not translated.
+- Unified the former Smart Scan and Cleaner pages into one **Cleanup** workspace:
+  scan, review, select, clean, and summarize in place, with the selected total
+  and primary action kept in the same view.
+- Simplified navigation to eight pages — Dashboard, Cleanup, Browsers,
+  Applications, Disk Analyzer, Startup, Reports, and Settings. `Ctrl+1`–`Ctrl+8`
+  map directly to them.
+- Replaced the warm evergreen palette with neutral graphite layers and a
+  desaturated slate-blue accent. Amber marks warnings, and red is reserved for
+  destructive confirmation states.
 
 ### Known limitations
 

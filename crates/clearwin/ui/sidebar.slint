@@ -86,43 +86,22 @@ export component Sidebar inherits Rectangle {
             clicked => { root.navigate(0); }
         }
         NavItem {
-            label: "Smart Scan";
-            icon: Icons.scan;
+            label: "Cleanup";
+            icon: Icons.trash;
             selected: root.current-page == 1;
             clicked => { root.navigate(1); }
-        }
-
-        Rectangle { height: 15px; }
-        HorizontalLayout {
-            height: 22px;
-            padding-left: 10px;
-            alignment: start;
-            Text {
-                text: Tr.tr(Tr.ru, "CLEANUP");
-                color: Theme.text-muted;
-                font-size: 8px;
-                font-weight: 600;
-                letter-spacing: 1.5px;
-                vertical-alignment: bottom;
-            }
-        }
-        NavItem {
-            label: "Cleaner";
-            icon: Icons.trash;
-            selected: root.current-page == 2;
-            clicked => { root.navigate(2); }
         }
         NavItem {
             label: "Browsers";
             icon: Icons.globe;
-            selected: root.current-page == 3;
-            clicked => { root.navigate(3); }
+            selected: root.current-page == 2;
+            clicked => { root.navigate(2); }
         }
         NavItem {
             label: "Applications";
             icon: Icons.grid;
-            selected: root.current-page == 4;
-            clicked => { root.navigate(4); }
+            selected: root.current-page == 3;
+            clicked => { root.navigate(3); }
         }
 
         Rectangle { height: 15px; }
@@ -142,20 +121,20 @@ export component Sidebar inherits Rectangle {
         NavItem {
             label: "Disk Analyzer";
             icon: Icons.disk;
-            selected: root.current-page == 5;
-            clicked => { root.navigate(5); }
+            selected: root.current-page == 4;
+            clicked => { root.navigate(4); }
         }
         NavItem {
             label: "Startup";
             icon: Icons.bolt;
-            selected: root.current-page == 6;
-            clicked => { root.navigate(6); }
+            selected: root.current-page == 5;
+            clicked => { root.navigate(5); }
         }
         NavItem {
             label: "Reports";
             icon: Icons.file;
-            selected: root.current-page == 7;
-            clicked => { root.navigate(7); }
+            selected: root.current-page == 6;
+            clicked => { root.navigate(6); }
         }
 
         Rectangle { vertical-stretch: 1; }
@@ -198,8 +177,8 @@ export component Sidebar inherits Rectangle {
         NavItem {
             label: "Settings";
             icon: Icons.sliders;
-            selected: root.current-page == 8;
-            clicked => { root.navigate(8); }
+            selected: root.current-page == 7;
+            clicked => { root.navigate(7); }
         }
 
         Rectangle { height: 8px; }

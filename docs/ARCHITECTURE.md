@@ -147,7 +147,7 @@ guessed and no missing browser is invented.
 5. **Reuse.** Measurement calls `scanner::scan`, preview calls `cleaner::plan`,
    and removal calls `cleaner::execute`. The browser page therefore inherits the
    same handle revalidation, skip reasons, dry run, cancellation, and report
-   writing as the Cleaner. Browser cleanup also writes
+   writing as the Cleanup page. Browser cleanup also writes
    `data\last_cleanup.json`, with the same totals, per-category results, and
    bounded skip samples.
 6. **Invalidation.** A preview belongs to the selection that produced it; changing
@@ -187,7 +187,7 @@ guessed.
    `SafetyPolicy::with_extra_approved` for the operation only. Measurement calls
    `scanner::scan`, preview calls `cleaner::plan`, and removal calls
    `cleaner::execute`, so the page inherits the same handle revalidation, skip
-   reasons, dry run, cancellation, and report writing as the Cleaner. Application
+   reasons, dry run, cancellation, and report writing as the Cleanup page. Application
    cleanup also writes `data\last_cleanup.json`.
 4. **Invalidation.** Changing the selection discards the preview. After a real
    cleanup that removed files, cached measurements are invalidated so the page
@@ -220,7 +220,7 @@ is missing, is not a directory, or is a reparse point, then walks the tree with
    path instead of an invented progress bar.
 
 The analyzer never deletes, moves, renames, or opens a file for writing. Cleanup
-remains on the Cleaner, Browser, and Applications pages.
+remains on the Cleanup, Browser, and Applications pages.
 
 ## Startup manager
 
@@ -295,7 +295,7 @@ they cannot restore removed files.
   is a radio group and also accepts Left/Right. Decorative text and icons are
   marked `accessible-role: none` so screen readers announce the control once.
 - `AppWindow` wraps the interface in a global `FocusScope` that maps
-  `Ctrl+1`–`Ctrl+9` to pages 0–8 and `F5` to a live system refresh. Keys bubble
+  `Ctrl+1`–`Ctrl+8` to pages 0–7 and `F5` to a live system refresh. Keys bubble
   from any focused control, and unhandled keys are rejected.
 - Settings toggles carry explicit labels, so their purpose is announced without
   relying on nearby visual text.
@@ -404,7 +404,7 @@ never be cleaned.
 3. Initialize `tracing` file logging at the configured level.
 4. Build the Slint window and apply saved preferences.
 5. Restore the last `ScanReport` from `data\last_scan.json`, if present, so the
-   dashboard and Smart Scan page only show real measurements.
+   dashboard and cleanup workspace only show real measurements.
 6. Show the window immediately, then capture a `SystemSnapshot` and detect
    browsers, applications, and startup entries on worker threads, delivering
    results through `slint::invoke_from_event_loop`.
@@ -421,17 +421,17 @@ AppWindow (ui/app-window.slint)
 ├── Sidebar (ui/sidebar.slint)           navigation + portability badge
 └── page router (integer current-page)
     ├── 0 DashboardPage                  real system, volume data, last scan
-    ├── 1 SmartScanPage                  read-only measured cleanup preview
-    ├── 2 CleanerPage                    selection, validated preview, dry run,
-    │                                    confirmation, skip reasons, report
-    ├── 3 BrowserPage                    browser/profile detection, cache-only
+    ├── 1 CleanupPage                    scan, selection, validated preview,
+    │                                    confirmation, dry run, skip reasons,
+    │                                    progress, result, and report
+    ├── 2 BrowserPage                    browser/profile detection, cache-only
     │                                    measurement, preview, confirmation, report
-    ├── 4 AppsPage                       application detection, cache-only
+    ├── 3 AppsPage                       application detection, cache-only
     │                                    measurement, preview, confirmation, report
-    ├── 5 AnalyzerPage                    read-only folder and large-file analysis
-    ├── 6 StartupPage                     startup review and explicit status changes
-    ├── 7 ReportsPage                     local Markdown/HTML report generation
-    └── 8 SettingsPage                    persisted preferences
+    ├── 4 AnalyzerPage                   read-only folder and large-file analysis
+    ├── 5 StartupPage                    startup review and explicit status changes
+    ├── 6 ReportsPage                    local Markdown/HTML report generation
+    └── 7 SettingsPage                   persisted preferences
 ```
 
 - `Theme.dark` is the single switch for both palettes; changing it repaints the
@@ -487,7 +487,7 @@ atomic (`clearwin.toml.tmp` → rename).
 `HistoryStore` appends one JSON object per line with an ID, timestamp, operation
 kind, title, file count, byte count, success, cancellation, and dry-run flags,
 plus a detail message. Appends are flushed immediately and the newest entries are
-read back for the dashboard and reports. Every Smart Scan, cleanup, and startup
+read back for the dashboard and reports. Every cleanup scan, cleanup, and startup
 change appends a record. Cancelled scans and cancelled cleanups retain the files
 and bytes actually processed, and are marked `cancelled: true` so the interface
 does not present them as complete. Dry runs are marked `dry_run: true` and
@@ -522,7 +522,7 @@ candidate path list.
   StartupApproved encoding, report rendering and storage, the scanner, and the
   cleaner. Scanner fixtures verify measured bytes/files, name filters, safety
   rejection, root de-duplication, cancellation with partial retention, progress
-  snapshots, display-path cleanup, and persisted scan round-trips. Cleaner
+  snapshots, display-path cleanup, and persisted scan round-trips. Cleanup
   fixtures verify real previews, filter enforcement, policy rejection, permanent
   deletion, dry-run preservation, read-only and locked-file skips,
   replacement-after-preview rejection, cancellation, progress counters, and

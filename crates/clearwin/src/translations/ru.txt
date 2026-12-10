@@ -919,3 +919,23 @@ Unknown ||| Неизвестно
 {} cache files ({}) passed every safety check. Messages, accounts, settings, saves, and installed games are not in this preview. Nothing has been removed yet. The preview reached its file limit; narrow the selection to review the rest. ||| {} файлов кэша ({}) прошли все проверки безопасности. Сообщения, аккаунты, настройки, сохранения и установленные игры не входят в этот предпросмотр. Пока ничего не удалено. Предпросмотр достиг лимита файлов; сузьте выбор, чтобы просмотреть остальные.
 {} with cache folders across {}. Cache only: cookies, history, passwords, bookmarks, and sign-in data are never selected. {} is running, so its profiles stay unselectable. ||| {} с папками кэша в {}. Только кэш: файлы cookie, история, пароли, закладки и данные входа никогда не выбираются. {} запущен, поэтому его профили остаются недоступными для выбора.
 {} with supported cache folders. Cache only: messages, accounts, settings, saves, and installed games are never selected. {} is running, so its cache stays unselectable. ||| {} с поддерживаемыми папками кэша. Только кэш: сообщения, аккаунты, настройки, сохранения и установленные игры никогда не выбираются. {} запущен, поэтому его кэш остаётся недоступным для выбора.
+
+# --- Unified cleanup page ---
+Scan, review, and clean in one place. Nothing is removed without your approval. ||| Сканируйте, проверяйте и очищайте в одном месте. Ничего не удаляется без вашего одобрения.
+Preview result ||| Результат предпросмотра
+The next step starts permanent deletion. The preview itself is always required. ||| Следующий шаг запускает безвозвратное удаление. Сам предпросмотр обязателен всегда.
+Scan results ||| Результаты сканирования
+Select the categories to clean. Safe categories start selected; sensitive categories start off. ||| Выберите категории для очистки. Безопасные категории выбраны по умолчанию, чувствительные — нет.
+ClearWin measures these approved locations only. ||| ClearWin измеряет только эти одобренные расположения.
+Clean selected ||| Очистить выбранное
+Sensitive categories can contain private data and are never selected automatically. ||| Чувствительные категории могут содержать личные данные и никогда не выбираются автоматически.
+Only approved temporary locations are measured. Every file is checked again before removal. ||| Измеряются только одобренные временные расположения. Перед удалением каждый файл проверяется повторно.
+Files are removed permanently and are not moved to the Recycle Bin. ||| Файлы удаляются безвозвратно и не перемещаются в Корзину.
+Run a new scan to measure what remains. ||| Запустите новое сканирование, чтобы измерить оставшееся место.
+Open cleanup ||| Открыть очистку
+Wait for the scan to finish before building a preview. ||| Дождитесь завершения сканирования перед построением предпросмотра.
+Cleanup scan ||| Сканирование для очистки
+Select categories, then review and clean. Nothing is removed without your approval. ||| Выберите категории, затем проверьте и очистите. Ничего не удаляется без вашего одобрения.
+Cleanup lives on the Cleanup page; browser and application caches are handled on their own pages. Every file is revalidated by handle, and removal requires an explicit preview and approval. ||| Очистка находится на странице «Очистка»; кэши браузеров и приложений обрабатываются на отдельных страницах. Каждый файл повторно проверяется по дескриптору, а для удаления требуется явный предпросмотр и подтверждение.
+Browser cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очистка браузеров использует ту же политику запрета по умолчанию, что и страница «Очистка»: только обнаруженные папки кэша, повторная проверка по дескриптору и никакого удаления без явного предпросмотра и подтверждения.
+Application cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очистка приложений использует ту же политику запрета по умолчанию, что и страница «Очистка»: только обнаруженные папки кэша, повторная проверка по дескриптору и никакого удаления без явного предпросмотра и подтверждения.
