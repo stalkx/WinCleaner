@@ -939,3 +939,118 @@ Select categories, then review and clean. Nothing is removed without your approv
 Cleanup lives on the Cleanup page; browser and application caches are handled on their own pages. Every file is revalidated by handle, and removal requires an explicit preview and approval. ||| Очистка находится на странице «Очистка»; кэши браузеров и приложений обрабатываются на отдельных страницах. Каждый файл повторно проверяется по дескриптору, а для удаления требуется явный предпросмотр и подтверждение.
 Browser cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очистка браузеров использует ту же политику запрета по умолчанию, что и страница «Очистка»: только обнаруженные папки кэша, повторная проверка по дескриптору и никакого удаления без явного предпросмотра и подтверждения.
 Application cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очистка приложений использует ту же политику запрета по умолчанию, что и страница «Очистка»: только обнаруженные папки кэша, повторная проверка по дескриптору и никакого удаления без явного предпросмотра и подтверждения.
+
+# --- Applications catalog and management ---
+Installed applications ||| Установленные приложения
+Every installed application Windows reports, with safe cache cleanup, official uninstall, and reviewed leftovers. ||| Каждое установленное приложение, которое видит Windows: безопасная очистка кэша, официальное удаление и проверка остатков.
+Search applications ||| Поиск приложений
+Search name, publisher, version, or path ||| Поиск по имени, издателю, версии или пути
+List ||| Список
+Grid ||| Сетка
+All ||| Все
+Store ||| Магазин
+Portable ||| Портативные
+Large ||| Крупные
+Has cache ||| Есть кэш
+Sort ||| Сортировка
+Name ||| Имя
+Size ||| Размер
+Publisher ||| Издатель
+Installed ||| Установлено
+APPLICATIONS ||| ПРИЛОЖЕНИЯ
+CACHE CLEANUP ||| ОЧИСТКА КЭША
+Only documented cache folders. Never messages, profiles, saves, or projects. ||| Только документированные папки кэша. Никогда сообщения, профили, сохранения или проекты.
+Install type ||| Тип установки
+Scope ||| Область
+Architecture ||| Архитектура
+Size on disk ||| Размер на диске
+Install location ||| Папка установки
+Detected by ||| Источник
+Uninstall method ||| Способ удаления
+Cache cleanup ||| Очистка кэша
+Cache size ||| Размер кэша
+Open install folder ||| Открыть папку установки
+Close details ||| Закрыть сведения
+UNINSTALL RUNNING ||| УДАЛЕНИЕ ВЫПОЛНЯЕТСЯ
+Leftovers after uninstall ||| Остатки после удаления
+Scan leftovers ||| Искать остатки
+VERIFIED ||| ПРОВЕРЕНО
+REVIEW ||| ПРОВЕРИТЬ
+Start uninstall ||| Начать удаление
+Uninstall... ||| Удалить...
+This uses the official Windows uninstall mechanism. ClearWin does not delete the application folder itself. ||| Используется официальный механизм удаления Windows. ClearWin не удаляет саму папку приложения.
+Windows does not record a usable uninstall command for this entry. ClearWin never deletes the install folder as a substitute. ||| Windows не записывает пригодную команду удаления для этой записи. ClearWin никогда не удаляет папку установки вместо этого.
+Scans AppData (Local and Roaming), ProgramData, and the recorded install folder. Directories are proposed for review only; nothing is removed automatically. ||| Проверяет AppData (Local и Roaming), ProgramData и записанную папку установки. Папки предлагаются только для проверки; ничего не удаляется автоматически.
+No leftover folders were found. Reviewing is complete for this application. ||| Папки-остатки не найдены. Проверка для этого приложения завершена.
+Close this application before cleaning its cache. ||| Закройте приложение перед очисткой его кэша.
+Cache cleanup is available in the cache section below. ||| Очистка кэша доступна в разделе кэша ниже.
+Open leftover folder ||| Открыть папку остатков
+Not supported by ClearWin ||| Не поддерживается ClearWin
+Reading installed applications... ||| Чтение установленных приложений...
+No applications match the current search and filters. ||| Нет приложений, соответствующих поиску и фильтрам.
+Scanning... ||| Сканирование...
+IDLE ||| ОЖИДАНИЕ
+Publisher not recorded ||| Издатель не записан
+Version not recorded ||| Версия не записана
+Size not recorded ||| Размер не записан
+Install date not recorded ||| Дата установки не записана
+Install location not recorded ||| Папка установки не записана
+Not measured ||| Не измерено
+Not recorded ||| Не записано
+Windows Installer ||| Windows Installer
+Microsoft Store ||| Магазин Microsoft
+Application uninstaller ||| Установщик приложения
+Windows did not report any installed applications. ||| Windows не сообщил об установленных приложениях.
+{} application records read from the registry, Microsoft Store, and per-user program folders. No application is inferred. ||| Прочитано {} записей приложений из реестра, Магазина Microsoft и папок программ текущего пользователя. Ни одно приложение не выдумано.
+No leftover folders were found in AppData, ProgramData, or the install location. Nothing was removed. ||| В AppData, ProgramData и папке установки папки-остатки не найдены. Ничего не удалено.
+Reviewable folders: {} ({}). Nothing is selected or removed automatically; review each folder first. ||| Папки для проверки: {} ({}). Ничего не выбрано и не удаляется автоматически; проверьте каждую папку.
+Scan cancelled. Reviewable folders found so far: {}; nothing was removed. ||| Сканирование отменено. Найдено папок для проверки: {}; ничего не удалено.
+{} · {} folders ||| {} · {} папок
+Leftover scan finished. Nothing was removed. ||| Сканирование остатков завершено. Ничего не удалено.
+Running the official uninstaller for {name}... ||| Запуск официального установщика удаления для {name}...
+Started: {} ||| Запущено: {}
+{name} is no longer listed by Windows. The list was refreshed from real records. ||| {name} больше не числится в Windows. Список обновлён по реальным записям.
+{name} was uninstalled. ClearWin verified the removal. ||| {name} удалено. ClearWin подтвердил удаление.
+The uninstaller finished, but Windows still lists {name}. Review its remaining entry, then refresh. ||| Установщик завершился, но Windows всё ещё числит {name}. Проверьте оставшуюся запись и обновите список.
+{name} is still listed by Windows after the uninstaller finished. ||| {name} всё ещё числится в Windows после завершения установщика.
+Could not start {}: {error}. Nothing was removed by ClearWin. ||| Не удалось запустить {}: {error}. ClearWin ничего не удалил.
+The uninstaller exited with status {status}. Windows may still list the application. ||| Установщик завершился со статусом {status}. Windows может всё ещё числить приложение.
+The uninstaller is still running after 3 minutes. Finish it in Windows, then refresh. ||| Установщик всё ещё работает спустя 3 минуты. Завершите его в Windows и обновите список.
+Could not read the uninstaller result: {error} ||| Не удалось прочитать результат установщика: {error}
+The application is running right now. Cache stays unselectable until it is closed. ||| Приложение сейчас запущено. Кэш остаётся недоступным для выбора, пока оно не закрыто.
+Browser cache is reviewed on the Browsers page, where profiles are handled separately. ||| Кэш браузера проверяется на странице «Браузеры», где профили обрабатываются отдельно.
+Windows does not record an uninstall command for this entry. ||| Windows не записывает команду удаления для этой записи.
+Windows does not record an uninstall command for this application. ||| Windows не записывает команду удаления для этого приложения.
+The recorded uninstall command is incomplete. ||| Записанная команда удаления неполная.
+An uninstall is already running. ||| Удаление уже выполняется.
+Choose an application to uninstall first. ||| Сначала выберите приложение для удаления.
+This application does not record an install folder. ||| Для этого приложения не записана папка установки.
+A leftover scan is already running. ||| Сканирование остатков уже выполняется.
+Cancelling the leftover scan... ||| Отмена сканирования остатков...
+Scanning AppData, ProgramData, and the install location for {} leftovers... ||| Сканирование AppData, ProgramData и папки установки на остатки {}...
+Uninstall cancelled. Nothing was started. ||| Удаление отменено. Ничего не запущено.
+No documented cache folders were found. ||| Документированные папки кэша не найдены.
+Windows Installer package ||| Пакет Windows Installer
+Microsoft Store package ||| Пакет Магазина Microsoft
+application uninstaller ||| установщик приложения
+Uninstall {}? ClearWin will start the official {} mechanism. The application may close. ClearWin will verify whether Windows still lists it afterwards. ||| Удалить {}? ClearWin запустит официальный механизм «{}». Приложение может закрыться. ClearWin затем проверит, числится ли оно ещё в Windows.
+Command ||| Команда
+Win32 ||| Win32
+PATH MISSING ||| ПУТЬ НЕ НАЙДЕН
+INCOMPLETE ||| НЕПОЛНЫЕ ДАННЫЕ
+Current user ||| Текущий пользователь
+All users ||| Все пользователи
+64-bit ||| 64-разрядная
+32-bit ||| 32-разрядная
+ARM64 ||| ARM64
+Registry · current user · 64-bit ||| Реестр · текущий пользователь · 64-разрядная
+Registry · current user · 32-bit ||| Реестр · текущий пользователь · 32-разрядная
+Registry · all users · 64-bit ||| Реестр · все пользователи · 64-разрядная
+Registry · all users · 32-bit ||| Реестр · все пользователи · 32-разрядная
+Microsoft Store · current user ||| Магазин Microsoft · текущий пользователь
+Portable · AppData · Local ||| Портативная программа · AppData · локальные данные
+AppData · Roaming ||| AppData · роуминг
+AppData · Local ||| AppData · локальные данные
+ProgramData ||| ProgramData
+Windows records this install path, but the folder is not present. ||| Windows записывает этот путь установки, но папка отсутствует.
+

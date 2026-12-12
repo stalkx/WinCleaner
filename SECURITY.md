@@ -74,11 +74,27 @@ ClearWin is pre-1.0; only the latest release receives security fixes.
   profiles are unselectable and a preview or execution that would touch them is
   refused, so ClearWin does not race a live cache.
 - **Cache-only application cleanup.** The application cleaner detects Discord,
-  Slack, Visual Studio Code, Steam, Epic Games Launcher, and Telegram Desktop
-  read-only. Only their known rebuildable cache folders are eligible. Messages,
-  accounts, settings, local databases, saved downloads, installed games,
-  workshop content, cloud saves, extensions, workspace storage, and session
-  files are never included in a detected root and cannot be selected.
+  Slack, Visual Studio Code, Steam, Epic Games Launcher, Telegram Desktop,
+  Spotify, and Microsoft Teams read-only. Only their known rebuildable cache
+  folders are eligible. Messages, accounts, settings, local databases, saved
+  downloads, installed games, workshop content, cloud saves, extensions,
+  workspace storage, and session files are never included in a detected root and
+  cannot be selected.
+- **Read-only application inventory.** Application discovery reads uninstall
+  registry keys, Store package metadata, and executable version resources. It
+  does not write to those sources, does not guess a missing install path, and
+  labels incomplete or missing records instead of hiding them.
+- **Official uninstall only.** Uninstall always uses Windows' own mechanism
+  (`msiexec /x`, `Remove-AppxPackage`, or the registered uninstaller), shown in
+  full and confirmed first. ClearWin starts no shell, never synthesizes an
+  uninstall command, and never deletes the install folder as a substitute.
+  Afterwards it re-runs discovery to verify whether Windows still lists the
+  application; failures, cancellation, and timeouts are reported honestly.
+- **Review-only leftovers.** Leftover scanning is read-only and cancellable. It
+  measures `%LOCALAPPDATA%`, `%APPDATA%`, `ProgramData`, and the recorded install
+  folder, matches folder names conservatively, and labels candidates Verified
+  or Review. No leftover directory is removed automatically, and ambiguous
+  matches remain review-only so personal files are preserved.
 - **Scoped application policy.** Application cache roots are approved with
   `SafetyPolicy::with_extra_approved` for the specific operation. The global
   approved-root list is not broadened, and reparse-point, protected-root, and

@@ -1,14 +1,18 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
+use std::time::{Duration, Instant};
 
 use chrono::Utc;
 use clearwin_core::AppPaths;
-use clearwin_core::apps::{self, AppInstall};
+use clearwin_core::apps::{
+    self, AppFilter, AppInstall, AppSort, Application, LeftoverReport, RgbaIcon, load_icon,
+    uninstall_launch,
+};
 use clearwin_core::browsers::{self, BrowserInstall};
 use clearwin_core::cleaner::{
     self, CleanupCategoryResult, CleanupOptions, CleanupPlan, CleanupProgress, CleanupReport,
@@ -28,13 +32,13 @@ use clearwin_core::scanner::{
 };
 use clearwin_core::startup::{self, StartupEntry, StartupReport};
 use clearwin_core::system::SystemSnapshot;
-use slint::{ComponentHandle, ModelRc, VecModel};
+use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 use tracing::{error, info, warn};
 
 use crate::{
-    ActivityRow, AnalyzerFileRow, AnalyzerFolderRow, AnalyzerShortcutRow, AppRow, AppWindow,
-    BrowserProfileRow, BrowserRow, CleanupCategoryRow, CleanupSummaryRow, DiskRow, ReportRow,
-    ScanCategoryRow, StartupRow, Tr,
+    ActivityRow, AnalyzerFileRow, AnalyzerFolderRow, AnalyzerShortcutRow, AppLeftoverRow, AppRow,
+    AppWindow, ApplicationDetail, ApplicationRow, BrowserProfileRow, BrowserRow,
+    CleanupCategoryRow, CleanupSummaryRow, DiskRow, ReportRow, ScanCategoryRow, StartupRow, Tr,
 };
 
 struct AppState {
@@ -71,6 +75,19 @@ struct AppState {
     app_measuring: bool,
     app_measured: Option<ScanReport>,
     app_cancel: Arc<AtomicBool>,
+    app_catalog: Vec<Application>,
+    app_icon_cache: HashMap<String, Option<RgbaIcon>>,
+    app_catalog_ready: bool,
+    app_catalog_detecting: bool,
+    app_search: String,
+    app_filter: AppFilter,
+    app_sort: AppSort,
+    app_detail_id: Option<String>,
+    app_leftovers: Option<LeftoverReport>,
+    app_leftovers_busy: bool,
+    app_leftovers_cancel: Arc<AtomicBool>,
+    app_uninstall_pending: Option<String>,
+    app_uninstall_running: bool,
     analyzer_root: Option<PathBuf>,
     analyzer_report: Option<AnalyzeReport>,
     analyzer_running: bool,
@@ -177,6 +194,19 @@ pub fn build_ui(
         app_measuring: false,
         app_measured: None,
         app_cancel: Arc::new(AtomicBool::new(false)),
+        app_catalog: Vec::new(),
+        app_icon_cache: HashMap::new(),
+        app_catalog_ready: false,
+        app_catalog_detecting: false,
+        app_search: String::new(),
+        app_filter: AppFilter::All,
+        app_sort: AppSort::Name,
+        app_detail_id: None,
+        app_leftovers: None,
+        app_leftovers_busy: false,
+        app_leftovers_cancel: Arc::new(AtomicBool::new(false)),
+        app_uninstall_pending: None,
+        app_uninstall_running: false,
         analyzer_root: None,
         analyzer_report: None,
         analyzer_running: false,
@@ -219,6 +249,11 @@ pub fn build_ui(
         apply_reports_overview(&ui, &state);
     }
     wire_callbacks(&ui, Arc::clone(&state));
+    ui.set_catalog_detecting(true);
+    ui.set_catalog_status("SCANNING".into());
+    ui.set_catalog_detail(
+        "Reading installed applications from Windows and loading icons. This is read-only.".into(),
+    );
 
     // Show the window immediately; system enumeration and browser discovery
     // happen in the background.
@@ -1272,6 +1307,16 @@ fn wire_callbacks(ui: &AppWindow, state: Arc<Mutex<AppState>>) {
                     .into(),
             );
             ui.set_app_detecting(true);
+            {
+                let mut state = lock_state(&state);
+                state.app_catalog_detecting = true;
+            }
+            ui.set_catalog_detecting(true);
+            ui.set_catalog_status("SCANNING".into());
+            ui.set_catalog_detail(
+                "Refreshing installed applications from Windows and loading icons. This is read-only."
+                    .into(),
+            );
             spawn_app_detect(ui.as_weak(), Arc::clone(&state));
         });
     }
@@ -1647,6 +1692,259 @@ fn wire_callbacks(ui: &AppWindow, state: Arc<Mutex<AppState>>) {
                     "Finishing the current file. Cache files already removed stay removed.".into(),
                 );
             }
+        });
+    }
+
+    // ---------------------------------------------------------------------
+    // Application management: search, details, uninstall, leftovers
+    // ---------------------------------------------------------------------
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_catalog_search_changed(move |value| {
+            let Some(ui) = weak.upgrade() else { return };
+            lock_state(&state).app_search = value.to_string();
+            apply_catalog(&ui, &state);
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_catalog_filter_changed(move |value| {
+            let Some(ui) = weak.upgrade() else { return };
+            lock_state(&state).app_filter = AppFilter::from_id(value.as_str());
+            apply_catalog(&ui, &state);
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_catalog_sort_changed(move |value| {
+            let Some(ui) = weak.upgrade() else { return };
+            lock_state(&state).app_sort = AppSort::from_id(value.as_str());
+            apply_catalog(&ui, &state);
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_catalog_select(move |id| {
+            let Some(ui) = weak.upgrade() else { return };
+            let id = id.to_string();
+            {
+                let mut state = lock_state(&state);
+                if !state
+                    .app_catalog
+                    .iter()
+                    .any(|application| application.id == id)
+                {
+                    return;
+                }
+                state.app_detail_id = Some(id);
+                state.app_leftovers = None;
+                state.app_uninstall_pending = None;
+            }
+            apply_catalog(&ui, &state);
+            clear_leftovers_ui(&ui);
+            ui.set_catalog_uninstall_confirming(false);
+            ui.set_catalog_uninstall_running(false);
+            ui.set_catalog_uninstall_status(String::new().into());
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_catalog_close(move || {
+            let Some(ui) = weak.upgrade() else { return };
+            {
+                let mut state = lock_state(&state);
+                state.app_detail_id = None;
+                state.app_leftovers = None;
+                state.app_uninstall_pending = None;
+            }
+            apply_catalog(&ui, &state);
+            clear_leftovers_ui(&ui);
+            ui.set_catalog_uninstall_confirming(false);
+            ui.set_catalog_uninstall_running(false);
+            ui.set_catalog_uninstall_status(String::new().into());
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        ui.on_catalog_open_folder(move |path| {
+            let Some(ui) = weak.upgrade() else { return };
+            let path = PathBuf::from(path.as_str());
+            if path.as_os_str().is_empty() {
+                report_error(&ui, "This application does not record an install folder.");
+            } else {
+                open_folder(&ui, &path);
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_catalog_uninstall_request(move |id| {
+            let Some(ui) = weak.upgrade() else { return };
+            let id = id.to_string();
+            let prepared = {
+                let state = lock_state(&state);
+                let Some(application) = state
+                    .app_catalog
+                    .iter()
+                    .find(|application| application.id == id)
+                else {
+                    return;
+                };
+                let Some(uninstall) = application.uninstall.as_ref() else {
+                    drop(state);
+                    report_error(&ui, "Windows does not record an uninstall command for this application.");
+                    return;
+                };
+                if !uninstall.usable() {
+                    drop(state);
+                    report_error(&ui, "The recorded uninstall command is incomplete.");
+                    return;
+                }
+                if state.app_uninstall_running {
+                    drop(state);
+                    report_error(&ui, "An uninstall is already running.");
+                    return;
+                }
+                (
+                    application.name.clone(),
+                    uninstall.kind.clone(),
+                )
+            };
+            let (name, kind) = prepared;
+            {
+                let mut state = lock_state(&state);
+                state.app_uninstall_pending = Some(id);
+            }
+            ui.set_catalog_uninstall_confirming(true);
+            ui.set_catalog_uninstall_running(false);
+            ui.set_catalog_uninstall_status(
+                format!(
+                    "Uninstall {name}? ClearWin will start the official {} mechanism. The application may close. ClearWin will verify whether Windows still lists it afterwards.",
+                    match kind {
+                        apps::UninstallKind::Msi { .. } => "Windows Installer",
+                        apps::UninstallKind::Store { .. } => "Microsoft Store package",
+                        apps::UninstallKind::Command => "application uninstaller",
+                    }
+                )
+                .into(),
+            );
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_catalog_uninstall_cancel(move || {
+            let Some(ui) = weak.upgrade() else { return };
+            lock_state(&state).app_uninstall_pending = None;
+            ui.set_catalog_uninstall_confirming(false);
+            ui.set_catalog_uninstall_status("Uninstall cancelled. Nothing was started.".into());
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_catalog_uninstall_confirm(move || {
+            let Some(ui) = weak.upgrade() else { return };
+            let pending = lock_state(&state).app_uninstall_pending.take();
+            let Some(id) = pending else {
+                report_error(&ui, "Choose an application to uninstall first.");
+                return;
+            };
+            start_uninstall(ui.as_weak(), Arc::clone(&state), id);
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_leftovers_scan(move |id| {
+            let Some(ui) = weak.upgrade() else { return };
+            let id = id.to_string();
+            let prepared = {
+                let mut state = lock_state(&state);
+                if state.app_leftovers_busy {
+                    drop(state);
+                    report_error(&ui, "A leftover scan is already running.");
+                    return;
+                }
+                let Some(application) = state
+                    .app_catalog
+                    .iter()
+                    .find(|application| application.id == id)
+                    .cloned()
+                else {
+                    return;
+                };
+                state.app_leftovers = None;
+                state.app_leftovers_busy = true;
+                state.app_leftovers_cancel.store(false, Ordering::SeqCst);
+                (
+                    application,
+                    Arc::clone(&state.app_leftovers_cancel),
+                    state.app_detail_id.clone(),
+                )
+            };
+            let (application, cancel, detail_id) = prepared;
+            if detail_id.as_deref() != Some(application.id.as_str()) {
+                let mut state = lock_state(&state);
+                state.app_leftovers_busy = false;
+                return;
+            }
+            ui.set_leftovers_scanning(true);
+            ui.set_leftovers_ready(false);
+            ui.set_leftovers_rows(ModelRc::new(VecModel::from(Vec::new())));
+            ui.set_leftovers_summary(String::new().into());
+            ui.set_leftovers_status(
+                format!(
+                    "Scanning AppData, ProgramData, and the install location for {} leftovers…",
+                    application.name
+                )
+                .into(),
+            );
+            spawn_leftover_scan(ui.as_weak(), Arc::clone(&state), application, cancel);
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let state = Arc::clone(&state);
+        ui.on_leftovers_cancel(move || {
+            let Some(ui) = weak.upgrade() else { return };
+            let running = {
+                let state = lock_state(&state);
+                if !state.app_leftovers_busy {
+                    return;
+                }
+                state.app_leftovers_cancel.store(true, Ordering::SeqCst);
+                true
+            };
+            if running {
+                ui.set_leftovers_status("Cancelling the leftover scan…".into());
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        ui.on_leftovers_open(move |path| {
+            let Some(ui) = weak.upgrade() else { return };
+            let path = PathBuf::from(path.as_str());
+            open_folder(&ui, &path);
         });
     }
 
@@ -3954,9 +4252,11 @@ fn reset_browser_to_idle(ui: &AppWindow) {
 fn spawn_app_detect(weak: slint::Weak<AppWindow>, state: Arc<Mutex<AppState>>) {
     thread::spawn(move || {
         let installs = apps::detect_apps();
+        let discovery = apps::discover();
+        let icons = load_application_icons(&discovery.applications);
         let dispatch = slint::invoke_from_event_loop(move || {
             if let Some(ui) = weak.upgrade() {
-                finish_app_detect(&ui, &state, installs);
+                finish_app_detect(&ui, &state, installs, discovery, icons);
             }
         });
         if let Err(error) = dispatch {
@@ -3965,7 +4265,66 @@ fn spawn_app_detect(weak: slint::Weak<AppWindow>, state: Arc<Mutex<AppState>>) {
     });
 }
 
-fn finish_app_detect(ui: &AppWindow, state: &Arc<Mutex<AppState>>, installs: Vec<AppInstall>) {
+/// Extract icons on the discovery thread so the interface thread never blocks.
+/// Only real executable/icon files are opened; package images stay a placeholder
+/// when GDI cannot read them.
+fn load_application_icons(applications: &[Application]) -> HashMap<String, Option<RgbaIcon>> {
+    let mut icons = HashMap::new();
+    for application in applications {
+        let Some(source) = &application.icon_source else {
+            continue;
+        };
+        let extension = source
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !matches!(extension.as_str(), "exe" | "dll" | "ico") {
+            continue;
+        }
+        icons.insert(application.id.clone(), load_icon(source));
+    }
+    icons
+}
+
+fn finish_app_detect(
+    ui: &AppWindow,
+    state: &Arc<Mutex<AppState>>,
+    installs: Vec<AppInstall>,
+    discovery: apps::DiscoveryReport,
+    icons: HashMap<String, Option<RgbaIcon>>,
+) {
+    let catalog_count = discovery.applications.len();
+    let warnings = discovery.warnings.clone();
+    {
+        let mut state = lock_state(state);
+        state.app_catalog = discovery.applications;
+        state.app_icon_cache = icons;
+        state.app_catalog_ready = true;
+        state.app_catalog_detecting = false;
+        if state
+            .app_detail_id
+            .as_ref()
+            .is_some_and(|id| !state.app_catalog.iter().any(|app| &app.id == id))
+        {
+            state.app_detail_id = None;
+            state.app_leftovers = None;
+        }
+    }
+    apply_catalog(ui, state);
+    if !warnings.is_empty() {
+        ui.set_status_is_error(false);
+        ui.set_status_message(
+            format!(
+                "{} application records found; {} source warning{}.",
+                format::count(catalog_count as u64),
+                warnings.len(),
+                if warnings.len() == 1 { "" } else { "s" }
+            )
+            .into(),
+        );
+    }
+
     let (installs, measured, selected, detected_any, cache_app_count, running) = {
         let mut state = lock_state(state);
         state.app_detecting = false;
@@ -4154,6 +4513,7 @@ fn finish_app_measure(ui: &AppWindow, state: &Arc<Mutex<AppState>>, report: Scan
     ui.set_app_measuring(false);
     ui.set_app_measured(true);
     apply_app_overview(ui, &installs, measured.as_ref(), &selected);
+    apply_catalog(ui, state);
     ui.set_app_progress(1.0);
     ui.set_app_current_path(String::new().into());
 
@@ -4942,6 +5302,7 @@ fn finish_app_cleanup(ui: &AppWindow, state: &Arc<Mutex<AppState>>, report: Clea
     }
 
     apply_app_rows(ui, &installs, measured.as_ref(), &selected);
+    apply_catalog(ui, state);
     if !report.dry_run && report.files > 0 {
         ui.set_app_measured(false);
     }
@@ -5051,6 +5412,594 @@ fn app_row(
         measured: result.is_some(),
         size: size.into(),
         files: files.into(),
+    }
+}
+
+// -------------------------------------------------------------------------
+// Application management catalog
+// -------------------------------------------------------------------------
+
+fn apply_catalog(ui: &AppWindow, state: &Arc<Mutex<AppState>>) {
+    let (rows, grid_a, grid_b, total, shown, ready, detecting, selected, detail_note) = {
+        let state = lock_state(state);
+        let applications = &state.app_catalog;
+        let indices = apps::filter_sort(
+            applications,
+            &state.app_search,
+            state.app_filter,
+            state.app_sort,
+        );
+        let rows: Vec<ApplicationRow> = indices
+            .iter()
+            .map(|index| {
+                let application = &applications[*index];
+                let icon = state
+                    .app_icon_cache
+                    .get(&application.id)
+                    .and_then(|icon| icon.as_ref());
+                application_row(
+                    application,
+                    state.app_measured.as_ref(),
+                    icon,
+                    state.app_detail_id.as_deref() == Some(application.id.as_str()),
+                )
+            })
+            .collect();
+        // Balanced two-column grid: alternate rows so both columns stay full.
+        let mut grid_a = Vec::with_capacity(rows.len().div_ceil(2));
+        let mut grid_b = Vec::with_capacity(rows.len() / 2);
+        for (index, row) in rows.iter().enumerate() {
+            if index % 2 == 0 {
+                grid_a.push(row.clone());
+            } else {
+                grid_b.push(row.clone());
+            }
+        }
+        let selected = state
+            .app_detail_id
+            .as_ref()
+            .and_then(|id| {
+                applications
+                    .iter()
+                    .find(|application| &application.id == id)
+            })
+            .map(|application| {
+                let icon = state
+                    .app_icon_cache
+                    .get(&application.id)
+                    .and_then(|icon| icon.as_ref());
+                application_detail(application, state.app_measured.as_ref(), icon)
+            })
+            .unwrap_or_else(empty_detail);
+        let detail_note = if state.app_catalog.is_empty() {
+            "Windows did not report any installed applications.".to_string()
+        } else {
+            format!(
+                "{} application records read from the registry, Microsoft Store, and per-user program folders. No application is inferred.",
+                format::count(state.app_catalog.len() as u64)
+            )
+        };
+        (
+            rows,
+            grid_a,
+            grid_b,
+            applications.len(),
+            indices.len(),
+            state.app_catalog_ready,
+            state.app_catalog_detecting,
+            selected,
+            detail_note,
+        )
+    };
+
+    ui.set_catalog_rows(ModelRc::new(VecModel::from(rows)));
+    ui.set_catalog_grid_a(ModelRc::new(VecModel::from(grid_a)));
+    ui.set_catalog_grid_b(ModelRc::new(VecModel::from(grid_b)));
+    ui.set_catalog_count(shown as i32);
+    ui.set_catalog_count_text(
+        format!(
+            "{} of {} applications",
+            format::count(shown as u64),
+            format::count(total as u64)
+        )
+        .into(),
+    );
+    ui.set_catalog_ready(ready);
+    ui.set_catalog_detecting(detecting);
+    ui.set_catalog_status(
+        if detecting {
+            "SCANNING"
+        } else if ready {
+            "READY"
+        } else {
+            "IDLE"
+        }
+        .into(),
+    );
+    ui.set_catalog_detail(detail_note.into());
+    let has_detail = !selected.id.is_empty();
+    ui.set_catalog_selected(selected);
+    ui.set_catalog_detail_open(has_detail);
+}
+
+fn application_row(
+    application: &Application,
+    measured: Option<&ScanReport>,
+    icon: Option<&RgbaIcon>,
+    selected: bool,
+) -> ApplicationRow {
+    let cleanup_id = application
+        .supported
+        .map(|kind| format!("app:{}", kind.id()))
+        .unwrap_or_default();
+    let cleanup_size = if cleanup_id.is_empty() {
+        "—".to_string()
+    } else {
+        measured
+            .and_then(|report| {
+                report
+                    .categories
+                    .iter()
+                    .find(|category| category.id == cleanup_id)
+            })
+            .map(|category| format::bytes(category.bytes))
+            .unwrap_or_else(|| "Not measured".to_string())
+    };
+    ApplicationRow {
+        id: application.id.clone().into(),
+        name: application.name.clone().into(),
+        publisher: application
+            .publisher
+            .clone()
+            .unwrap_or_else(|| "Publisher not recorded".to_string())
+            .into(),
+        version: application
+            .version
+            .clone()
+            .unwrap_or_else(|| "Version not recorded".to_string())
+            .into(),
+        kind: application.kind.label().into(),
+        size: application
+            .size_bytes()
+            .map(format::bytes)
+            .unwrap_or_else(|| "Size not recorded".to_string())
+            .into(),
+        install_date: application
+            .install_date
+            .clone()
+            .unwrap_or_else(|| "Install date not recorded".to_string())
+            .into(),
+        location: application
+            .install_location
+            .as_ref()
+            .map(|path| path.display().to_string())
+            .unwrap_or_else(|| "Install location not recorded".to_string())
+            .into(),
+        status: application.status.label().into(),
+        status_note: application.status_explanation().unwrap_or_default().into(),
+        source: application.source.clone().into(),
+        architecture: application.architecture.clone().unwrap_or_default().into(),
+        running: application.running,
+        cleanup: !cleanup_id.is_empty() && !application.cache_roots.is_empty(),
+        cleanup_id: cleanup_id.into(),
+        cleanup_size: cleanup_size.into(),
+        supported: application.supported.is_some(),
+        selected,
+        icon: icon_image(icon),
+        has_icon: icon.is_some(),
+    }
+}
+
+fn application_detail(
+    application: &Application,
+    measured: Option<&ScanReport>,
+    icon: Option<&RgbaIcon>,
+) -> ApplicationDetail {
+    let uninstall = application.uninstall.as_ref();
+    let mut status_note = application.status_explanation().unwrap_or_default();
+    if application.running {
+        if !status_note.is_empty() {
+            status_note.push(' ');
+        }
+        status_note.push_str(
+            "The application is running right now. Cache stays unselectable until it is closed.",
+        );
+    }
+    if is_browser_managed(&application.name) {
+        if !status_note.is_empty() {
+            status_note.push(' ');
+        }
+        status_note.push_str("Browser cache is reviewed on the Browsers page, where profiles are handled separately.");
+    }
+    ApplicationDetail {
+        id: application.id.clone().into(),
+        name: application.name.clone().into(),
+        publisher: application
+            .publisher
+            .clone()
+            .unwrap_or_else(|| "Publisher not recorded".to_string())
+            .into(),
+        version: application
+            .version
+            .clone()
+            .unwrap_or_else(|| "Version not recorded".to_string())
+            .into(),
+        kind: application.kind.label().into(),
+        scope: application.scope.label().into(),
+        architecture: application.architecture.clone().unwrap_or_default().into(),
+        install_location: application
+            .install_location
+            .as_ref()
+            .map(|path| path.display().to_string())
+            .unwrap_or_else(|| "Install location not recorded".to_string())
+            .into(),
+        install_date: application
+            .install_date
+            .clone()
+            .unwrap_or_else(|| "Install date not recorded".to_string())
+            .into(),
+        size: application
+            .size_bytes()
+            .map(format::bytes)
+            .unwrap_or_else(|| "Size not recorded".to_string())
+            .into(),
+        source: application.source.clone().into(),
+        status: application.status.label().into(),
+        status_note: status_note.into(),
+        uninstall_kind: match uninstall.map(|info| &info.kind) {
+            Some(apps::UninstallKind::Msi { .. }) => "Windows Installer",
+            Some(apps::UninstallKind::Store { .. }) => "Microsoft Store",
+            Some(apps::UninstallKind::Command) => "Application uninstaller",
+            None => "Not recorded",
+        }
+        .into(),
+        uninstall_command: uninstall
+            .map(|info| info.display.clone())
+            .unwrap_or_else(|| {
+                "Windows does not record an uninstall command for this entry.".to_string()
+            })
+            .into(),
+        uninstall_enabled: uninstall.is_some_and(|info| info.usable()),
+        cleanup_supported: !application.cache_roots.is_empty() && application.supported.is_some(),
+        cleanup_folders: if application.cache_roots.is_empty() {
+            "No documented cache folders were found.".to_string()
+        } else {
+            application
+                .cache_roots
+                .iter()
+                .filter_map(|path| path.file_name())
+                .map(|name| name.to_string_lossy().into_owned())
+                .collect::<Vec<_>>()
+                .join(" · ")
+        }
+        .into(),
+        cleanup_size: if application.cache_roots.is_empty() {
+            String::new()
+        } else {
+            measured
+                .and_then(|report| {
+                    let id = format!("app:{}", application.supported?.id());
+                    report.categories.iter().find(|category| category.id == id)
+                })
+                .map(|category| format::bytes(category.bytes))
+                .unwrap_or_else(|| "Not measured".to_string())
+        }
+        .into(),
+        running: application.running,
+        address: application
+            .install_location
+            .as_ref()
+            .map(|path| path.display().to_string())
+            .unwrap_or_default()
+            .into(),
+        has_address: application
+            .install_location
+            .as_ref()
+            .is_some_and(|path| path.is_dir()),
+        icon: icon_image(icon),
+        has_icon: icon.is_some(),
+    }
+}
+
+fn empty_detail() -> ApplicationDetail {
+    ApplicationDetail {
+        id: "".into(),
+        name: "".into(),
+        publisher: "".into(),
+        version: "".into(),
+        kind: "".into(),
+        scope: "".into(),
+        architecture: "".into(),
+        install_location: "".into(),
+        install_date: "".into(),
+        size: "".into(),
+        source: "".into(),
+        status: "".into(),
+        status_note: "".into(),
+        uninstall_kind: "".into(),
+        uninstall_command: "".into(),
+        uninstall_enabled: false,
+        cleanup_supported: false,
+        cleanup_folders: "".into(),
+        cleanup_size: "".into(),
+        running: false,
+        address: "".into(),
+        has_address: false,
+        icon: Image::default(),
+        has_icon: false,
+    }
+}
+
+fn icon_image(icon: Option<&RgbaIcon>) -> Image {
+    let Some(icon) = icon else {
+        return Image::default();
+    };
+    if icon.width == 0 || icon.height == 0 || icon.pixels.len() < 4 {
+        return Image::default();
+    }
+    let mut buffer = SharedPixelBuffer::<Rgba8Pixel>::new(icon.width, icon.height);
+    let bytes = buffer.make_mut_bytes();
+    let length = bytes.len().min(icon.pixels.len());
+    bytes[..length].copy_from_slice(&icon.pixels[..length]);
+    Image::from_rgba8(buffer)
+}
+
+fn is_browser_managed(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    name.contains("google chrome")
+        || name == "chrome"
+        || name.contains("microsoft edge")
+        || name.contains("mozilla firefox")
+}
+
+fn leftover_rows(report: &LeftoverReport) -> Vec<AppLeftoverRow> {
+    report
+        .candidates
+        .iter()
+        .map(|candidate| AppLeftoverRow {
+            id: candidate.id.clone().into(),
+            name: candidate.name.clone().into(),
+            path: candidate.path.display().to_string().into(),
+            origin: candidate.origin.clone().into(),
+            size: format::bytes(candidate.bytes).into(),
+            files: files_text(candidate.files).into(),
+            confidence: candidate.confidence.label().into(),
+            note: candidate.note.clone().into(),
+        })
+        .collect()
+}
+
+fn leftovers_status(report: &LeftoverReport) -> String {
+    if report.cancelled {
+        return format!(
+            "Scan cancelled. Reviewable folders found so far: {}; nothing was removed.",
+            format::count(report.candidates.len() as u64)
+        );
+    }
+    if report.candidates.is_empty() {
+        return "No leftover folders were found in AppData, ProgramData, or the install location. Nothing was removed.".to_string();
+    }
+    format!(
+        "Reviewable folders: {} ({}). Nothing is selected or removed automatically; review each folder first.",
+        format::count(report.candidates.len() as u64),
+        format::bytes(report.total_bytes())
+    )
+}
+
+fn clear_leftovers_ui(ui: &AppWindow) {
+    ui.set_leftovers_scanning(false);
+    ui.set_leftovers_ready(false);
+    ui.set_leftovers_rows(ModelRc::new(VecModel::from(Vec::new())));
+    ui.set_leftovers_summary(String::new().into());
+    ui.set_leftovers_status(String::new().into());
+}
+
+fn start_uninstall(weak: slint::Weak<AppWindow>, state: Arc<Mutex<AppState>>, id: String) {
+    let (name, info) = {
+        let state = lock_state(&state);
+        let Some(application) = state
+            .app_catalog
+            .iter()
+            .find(|application| application.id == id)
+        else {
+            return;
+        };
+        let Some(info) = application.uninstall.clone() else {
+            return;
+        };
+        (application.name.clone(), info)
+    };
+    let Some(launch) = uninstall_launch(&info) else {
+        return;
+    };
+    {
+        let mut state = lock_state(&state);
+        state.app_uninstall_running = true;
+        state.app_uninstall_pending = None;
+    }
+
+    if let Some(ui) = weak.upgrade() {
+        ui.set_catalog_uninstall_confirming(false);
+        ui.set_catalog_uninstall_running(true);
+        ui.set_catalog_uninstall_status(format!("Started: {}", launch.display()).into());
+        ui.set_status_is_error(false);
+        ui.set_status_message(format!("Running the official uninstaller for {name}…").into());
+    }
+
+    thread::spawn(move || {
+        let mut command = std::process::Command::new(&launch.program);
+        command.args(&launch.args);
+        let outcome = match command.spawn() {
+            Err(error) => Err(format!(
+                "Could not start {}: {error}. Nothing was removed by ClearWin.",
+                launch.program
+            )),
+            Ok(mut child) => {
+                let started = Instant::now();
+                loop {
+                    match child.try_wait() {
+                        Ok(Some(status)) => {
+                            if status.success() {
+                                break Ok(());
+                            }
+                            break Err(format!(
+                                "The uninstaller exited with status {status}. Windows may still list the application."
+                            ));
+                        }
+                        Ok(None) => {
+                            if started.elapsed() > Duration::from_secs(180) {
+                                break Err("The uninstaller is still running after 3 minutes. Finish it in Windows, then refresh.".to_string());
+                            }
+                            thread::sleep(Duration::from_millis(400));
+                        }
+                        Err(error) => {
+                            break Err(format!("Could not read the uninstaller result: {error}"));
+                        }
+                    }
+                }
+            }
+        };
+
+        let discovery = apps::discover();
+        let icons = load_application_icons(&discovery.applications);
+        let still_listed = discovery.applications.iter().any(|application| {
+            application.id == id || application.name.eq_ignore_ascii_case(&name)
+        });
+        let weak = weak.clone();
+        let dispatch = slint::invoke_from_event_loop(move || {
+            if let Some(ui) = weak.upgrade() {
+                finish_uninstall(
+                    &ui,
+                    &state,
+                    &id,
+                    &name,
+                    outcome,
+                    still_listed,
+                    discovery,
+                    icons,
+                );
+            }
+        });
+        if let Err(error) = dispatch {
+            error!(%error, "could not deliver the finished application uninstall");
+        }
+    });
+}
+
+#[allow(clippy::too_many_arguments)]
+fn finish_uninstall(
+    ui: &AppWindow,
+    state: &Arc<Mutex<AppState>>,
+    id: &str,
+    name: &str,
+    outcome: Result<(), String>,
+    still_listed: bool,
+    discovery: apps::DiscoveryReport,
+    icons: HashMap<String, Option<RgbaIcon>>,
+) {
+    {
+        let mut state = lock_state(state);
+        state.app_uninstall_running = false;
+        state.app_uninstall_pending = None;
+        state.app_catalog = discovery.applications;
+        state.app_icon_cache = icons;
+        state.app_catalog_ready = true;
+        state.app_catalog_detecting = false;
+        if !still_listed && state.app_detail_id.as_deref() == Some(id) {
+            state.app_detail_id = None;
+            state.app_leftovers = None;
+        }
+    }
+    apply_catalog(ui, state);
+    ui.set_catalog_uninstall_running(false);
+    ui.set_catalog_uninstall_confirming(false);
+
+    match outcome {
+        Ok(()) if !still_listed => {
+            clear_leftovers_ui(ui);
+            ui.set_catalog_uninstall_status(
+                format!("{name} is no longer listed by Windows. The list was refreshed from real records.")
+                    .into(),
+            );
+            ui.set_status_is_error(false);
+            ui.set_status_message(
+                format!("{name} was uninstalled. ClearWin verified the removal.").into(),
+            );
+        }
+        Ok(()) => {
+            ui.set_catalog_uninstall_status(
+                format!("The uninstaller finished, but Windows still lists {name}. Review its remaining entry, then refresh.")
+                    .into(),
+            );
+            ui.set_status_is_error(true);
+            ui.set_status_message(
+                format!("{name} is still listed by Windows after the uninstaller finished.").into(),
+            );
+        }
+        Err(error) => {
+            ui.set_catalog_uninstall_status(error.clone().into());
+            ui.set_status_is_error(true);
+            ui.set_status_message(error.into());
+        }
+    }
+}
+
+fn spawn_leftover_scan(
+    weak: slint::Weak<AppWindow>,
+    state: Arc<Mutex<AppState>>,
+    application: Application,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let roots = apps::AppRoots::from_env();
+        let report = apps::find_leftovers(&application, &roots, &cancel);
+        let weak = weak.clone();
+        let dispatch = slint::invoke_from_event_loop(move || {
+            if let Some(ui) = weak.upgrade() {
+                finish_leftover_scan(&ui, &state, report);
+            }
+        });
+        if let Err(error) = dispatch {
+            error!(%error, "could not deliver the finished leftover scan");
+        }
+    });
+}
+
+fn finish_leftover_scan(ui: &AppWindow, state: &Arc<Mutex<AppState>>, report: LeftoverReport) {
+    let current = {
+        let mut state = lock_state(state);
+        state.app_leftovers_busy = false;
+        state.app_leftovers_cancel.store(false, Ordering::SeqCst);
+        if state.app_detail_id.as_deref() != Some(report.app_id.as_str()) {
+            // The user selected another application while the scan was running.
+            return;
+        }
+        state.app_leftovers = Some(report.clone());
+        true
+    };
+    if !current {
+        return;
+    }
+    ui.set_leftovers_scanning(false);
+    ui.set_leftovers_ready(true);
+    ui.set_leftovers_status(leftovers_status(&report).into());
+    let summary = if report.candidates.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "{} · {} folders",
+            format::bytes(report.total_bytes()),
+            format::count(report.candidates.len() as u64)
+        )
+    };
+    ui.set_leftovers_summary(summary.into());
+    ui.set_leftovers_rows(ModelRc::new(VecModel::from(leftover_rows(&report))));
+    if !report.warnings.is_empty() {
+        ui.set_status_is_error(false);
+        ui.set_status_message(report.warnings.join(" · ").into());
+    } else {
+        ui.set_status_is_error(false);
+        ui.set_status_message("Leftover scan finished. Nothing was removed.".into());
     }
 }
 

@@ -3,6 +3,42 @@
 All notable changes to ClearWin are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] — Applications module
+
+### Added
+
+- Real application discovery from per-user and machine uninstall keys in both
+  registry views, Microsoft Store/MSIX packages and manifests, and untracked
+  programs in `%LOCALAPPDATA%\Programs`. Records are deduplicated by package
+  identity or normalized install path, with portable entries upgraded when
+  Windows also registers the same folder.
+- A full Applications workspace: search across name, publisher, version, and
+  path; Win32/Store/portable/large/cache filters; name/size/publisher/install
+  date sorting; list and grid views; extracted executable icons; and a details
+  panel with identity, install scope, architecture, detection sources, status,
+  install location, uninstall mechanism, cache support, and management actions.
+- Official uninstall through `msiexec /x`, `Remove-AppxPackage`, or the
+  registered uninstall command, with the exact command shown before
+  confirmation, shell-free launch, bounded wait, post-uninstall discovery
+  verification, and explicit failure/timeout reporting.
+- Review-only leftover scanning of AppData (Local and Roaming), ProgramData, and
+  the recorded install folder, with Verified/Review confidence labels,
+  measured sizes, cancellation, and no automatic removal.
+- Spotify and Microsoft Teams cache profiles alongside the existing supported
+  applications.
+- Real GDI icon extraction (`apps::icon`) and discovery/catalog tests for
+  deduplication, portable upgrade, filtering, sorting, search, status, size,
+  uninstall parsing, leftovers, and cancellation.
+
+### Changed
+
+- The Applications page now combines the real application inventory and the
+  cache-only cleaner in one workspace while keeping cache cleanup limited to
+  documented rebuildable folders.
+- Uninstall confirmation prose and leftover origin labels are translated
+  independently of the command or path they accompany, so Russian text is not
+  skipped when a value contains a filesystem path.
+
 ## [Unreleased] — Stage 8
 
 ### Added

@@ -7,18 +7,24 @@ ClearWin is built around one rule: **nothing is deleted without measurement,
 explanation, and explicit approval.** It runs entirely on your machine — no
 telemetry, no accounts, no network access, and no background service.
 
-> **Project status: Stage 8 — Localization.**
+> **Project status: Stage 8 — Localization; Applications module complete.**
 > The application shell, real system dashboard, persisted settings, unified
 > cleanup workspace (read-only scan, reviewed preview, and removal on one page),
-> cache-only browser cleaner,
-> cache-only application cleaner, read-only disk analyzer, startup manager, and
+> cache-only browser cleaner, application inventory with official uninstall and
+> review-only leftover scanning, cache-only application cleaner, read-only disk
+> analyzer, startup manager, and
 > local reporting are functional. Scans measure approved temporary folders and
 > caches with real file metadata. Cleanup builds a validated preview, rechecks
 > every file through an open handle, and removes only approved files after
 > explicit approval. The browser cleaner detects Chrome, Edge, and Firefox
 > profiles, and the application cleaner detects Discord, Slack, Visual Studio
-> Code, Steam, Epic Games Launcher, and Telegram Desktop. Both measure and remove
-> only known rebuildable cache folders and never touch personal data. The disk
+> Code, Steam, Epic Games Launcher, Telegram Desktop, Spotify, and Microsoft
+> Teams. Both measure and remove only known rebuildable cache folders and never
+> touch personal data. The Applications page lists what Windows actually
+> reports — per-user and machine uninstall entries in both registry views,
+> Microsoft Store packages, and untracked portable programs in the standard
+> per-user programs folder — with search, filters, sorting, real icons, details,
+> official uninstall, and review-only leftover scans. The disk
 > analyzer reports measured folder sizes and large files without changing
 > anything, and the startup manager enables or disables existing entries through
 > Windows' own StartupApproved status. The Reports page writes Markdown or HTML
@@ -44,7 +50,8 @@ telemetry, no accounts, no network access, and no background service.
 | Cleanup workspace | **Functional** | One page combines a cancellable read-only scan of approved temp/cache roots with category selection, validated preview, dry run, and permanent handle-checked removal; bytes, file counts, explanations, skip reasons, and the selected total stay in place |
 | Last scan & cleanup summaries | **Functional** | `data\last_scan.json` restores the last scan on the Cleanup page; `data\last_cleanup.json` stores cleanup totals, per-category results, reason counts, and bounded skip samples |
 | Browser cleaner | **Functional (cache only)** | Chrome, Edge, and Firefox profile detection, read-only cache measurement, preview, and handle-checked removal; running browsers are blocked |
-| Application cleaner | **Functional (cache only)** | Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, and Telegram Desktop cache detection, measurement, preview, and removal; running applications are blocked |
+| Application manager | **Functional** | Real discovery from per-user and machine uninstall keys (64- and 32-bit), Microsoft Store packages, and untracked portable folders; search, filters, sorting, list/grid views, real icons, details, official uninstall with confirmation, and review-only leftover scans; never deletes an install folder as a substitute for uninstalling |
+| Application cleaner | **Functional (cache only)** | Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, Telegram Desktop, Spotify, and Microsoft Teams cache detection, measurement, preview, and removal; running applications are blocked |
 | Disk analyzer | **Functional (read-only)** | Measured folder sizes, largest files, folder drill-down, skipped-item counts, and volume overview; never modifies files and never follows junctions or symbolic links |
 | Startup manager | **Functional (explicit changes)** | Per-user and machine Run keys plus both Startup folders; name, publisher, executable, scope, and status; reversible enable/disable through StartupApproved only |
 | Operation journal | **Functional** | Every completed or cancelled scan, cleanup, startup change, and report-relevant dry run is appended locally with real file/byte counts |
@@ -55,6 +62,42 @@ telemetry, no accounts, no network access, and no background service.
 The dashboard shows `—` and `Never` where no measurement exists. It will never
 display a made-up "GB cleaned" figure or a simulated progress bar. Scan progress
 advances only in response to files the scanner actually read.
+
+## Applications
+
+**Applications** inventories what Windows reports rather than a hand-written
+list. Discovery reads the per-user and machine uninstall keys in both registry
+views (64-bit and 32-bit), the installed Microsoft Store package repository and
+each package manifest, and folders inside `%LOCALAPPDATA%\Programs` that have an
+executable but no Windows registration. Records are merged by package identity
+or normalized install path; a portable record is upgraded when Windows also
+registers the same folder.
+
+Each application keeps its real identity: name, publisher, version, install
+location, install date and estimated size when Windows records them,
+architecture, install scope, detection sources, status (ready, missing path, or
+incomplete uninstall data), supported cache roots, and an icon extracted from
+the executable when one exists. Missing values are shown as `Not recorded`; they
+are never replaced with zero or a guess.
+
+Search matches name, publisher, version, and install path. Filters select
+Windows-installed, Microsoft Store, portable, large, and cache-supported
+applications; sorting covers name, size, publisher, and install date. List and
+grid views are backed by the same real catalog, and the details panel shows the
+uninstall mechanism, cache support, and management actions.
+
+Uninstall always uses the official Windows mechanism: `msiexec /x` for MSI
+products, `Remove-AppxPackage` for Store packages, or the application's
+registered uninstall command. The exact command is shown before confirmation,
+ClearWin never deletes the install folder as a substitute, and the list is
+refreshed afterwards to verify whether Windows still lists the application.
+Failure, cancellation, and timeout results are reported plainly.
+
+Leftover scanning is read-only. It measures `%LOCALAPPDATA%`, `%APPDATA%`,
+`ProgramData`, and the recorded install folder, labels each candidate
+Verified or Review, and never removes a directory automatically.
+Ambiguous folders stay review-only, and user files are preserved unless the user
+explicitly acts on a reviewed candidate elsewhere in the interface.
 
 ## Reports
 
@@ -172,12 +215,14 @@ resulting EXE is self-contained; copy it anywhere and run it.
 cargo test -p clearwin-core --all-targets
 ```
 
-The core crate currently has 96 unit tests covering path resolution, settings
+The core crate currently has 116 unit tests covering path resolution, settings
 round-trips and corruption recovery, formatting, history ordering, logging
 initialization, real system capture, browser and application detection and
-cache-root construction, disk-analyzer measurements and limits, startup entry
-parsing and StartupApproved encoding, report rendering and storage, and the
-safety policy (including junction/reparse rejection). Scanner tests use
+cache-root construction, application discovery, de-duplication, filtering,
+sorting, search, portable detection, uninstall command parsing, and
+review-only leftover scanning, disk-analyzer measurements and limits, startup
+entry parsing and StartupApproved encoding, report rendering and storage, and
+the safety policy (including junction/reparse rejection). Scanner tests use
 temporary-directory fixtures to verify real byte/file measurements, name filters,
 root validation, cancellation, partial-result retention, and last-scan
 persistence. Cleanup tests build real temporary-directory previews and verify
@@ -185,15 +230,16 @@ handle-checked deletion, dry runs, filter enforcement, read-only and locked-file
 skips, replacement-after-preview rejection, cancellation, progress counters, and
 report persistence. Report tests verify Markdown/HTML escaping, dry-run and
 failure counts, last-cleanup sections, coverage notices, exclusive file creation,
-and newest-first listing. Thirty-seven additional bridge tests check scan-duration
+and newest-first listing. Forty-two additional bridge tests check scan-duration
 formatting, the presentation of interrupted or missing categories, cleanup
 summaries, skip reasons, sample captions, browser rows, running-browser notes,
 browser selection text, application rows, running-application notes, application
-selection text, disk analyzer rows and shortcuts, startup rows and headlines,
-report rows and format identifiers, cleanup journal dry-run flags, the dry-run
-removal metric, and the runtime translation layer (exact strings, templates,
-specific-template precedence, captured counts, captured reasons, and path
-preservation).
+selection text, application catalog filtering and search, details presentation,
+leftover confidence labels, uninstall confirmation translation, disk analyzer
+rows and shortcuts, startup rows and headlines, report rows and format
+identifiers, cleanup journal dry-run flags, the dry-run removal metric, and the
+runtime translation layer (exact strings, templates, specific-template
+precedence, captured counts, captured reasons, and path preservation).
 
 ## Portable vs installed behaviour
 
@@ -241,7 +287,9 @@ crates/
     src/safety.rs              Deny-by-default cleanup policy
     src/scanner.rs             Read-only, cancellable category scanner
     src/browsers.rs            Chrome/Edge/Firefox detection and cache roots
-    src/apps.rs                Supported desktop application cache detection
+    src/apps.rs                Supported application cache detection and roots
+    src/apps/discovery.rs      Registry/Store/portable discovery, uninstall, leftovers
+    src/apps/icon.rs           Windows executable icon extraction
     src/disk.rs                Read-only folder-size analysis and large files
     src/startup.rs             Startup entry detection and StartupApproved changes
     src/cleaner.rs             Two-phase preview and handle-checked cleanup
@@ -278,10 +326,12 @@ docs/ARCHITECTURE.md           Deeper design notes
 4. **Stage 4 — Browsers (done):** Chrome, Edge, and Firefox profile detection,
    read-only cache measurement, cache-only preview and removal, running-browser
    blocking, and explicit exclusion of personal browser data.
-5. **Stage 5 — Applications (done):** Discord, Slack, Visual Studio Code, Steam,
-   Epic Games Launcher, and Telegram Desktop cache detection, read-only
-   measurement, cache-only preview and removal, running-application blocking, and
-   explicit exclusion of personal application data.
+5. **Stage 5 — Applications (done):** full inventory of registry, Microsoft
+   Store, and untracked portable programs; search, filters, sorting, list/grid,
+   real icons, details, official uninstall with verification, review-only
+   leftover scans, and cache-only cleanup for Discord, Slack, Visual Studio Code,
+   Steam, Epic Games Launcher, Telegram Desktop, Spotify, and Microsoft Teams
+   with running-application blocking and explicit exclusion of personal data.
 6. **Stage 6 — Disk analyzer and startup (done):** read-only folder and
    large-file analysis with drill-down, volume overview, honest skipped counts,
    and a startup manager that inspects Run keys and Startup folders and performs

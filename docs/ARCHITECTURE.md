@@ -25,7 +25,7 @@ which keeps every safety rule testable with plain `cargo test`.
 | `config` | Typed settings, TOML load/save, corruption recovery | Writes one config file |
 | `scanner` | Approved-root traversal, live progress, cancellation, scan persistence | Read-only |
 | `browsers` | Chrome/Edge/Firefox profile detection, cache-only category construction, running-process detection | Read-only |
-| `apps` | Supported desktop application detection, cache-only category construction, running-process detection | Read-only |
+| `apps` | Application catalog (registry, Store, portable), cache-only category construction, official uninstall launch, review-only leftover scan, running-process detection | Read-only; launches the user-approved uninstaller; no directory deletion |
 | `disk` | Read-only folder-size analysis, large-file discovery, cancellation | Read-only |
 | `startup` | Run key and Startup folder inspection, StartupApproved enable/disable | Writes one documented status value |
 | `cleaner` | Two-phase preview, handle-checked removal, dry run, skip reasons, report store | Deletes verified candidates only |
@@ -159,13 +159,73 @@ The browser page never offers a "clear everything" action and never claims that
 clearing cache signs the user out or resets their profile. The exclusions are
 listed on the page itself.
 
+## Applications
+
+The Applications page has two cooperating layers: a discovery/management
+catalog (`apps::discovery`) and the original cache-only cleaner (the rest of
+`apps`). Discovery runs on a worker thread after the window is shown and never
+blocks the UI.
+
+### Discovery and catalog
+
+`apps::discovery::discover` reads only sources Windows actually exposes:
+
+1. Per-user (`HKCU`) and machine (`HKLM`) uninstall keys in both the 64-bit and
+   32-bit registry views. System components, update/hotfix entries, and child
+   entries with a `ParentKeyName` are excluded.
+2. Installed Microsoft Store/MSIX packages from the per-user package repository,
+   including `AppxManifest.xml` reads for display name, publisher, version,
+   architecture, executable, and icon. Framework, system-app, and runtime helper
+   packages are filtered out.
+3. Untracked programs inside `%LOCALAPPDATA%\Programs`: each immediate folder is
+   probed for its largest plausible executable (depth two, no reparse points),
+   and name/publisher/version come from that file's version resource. No
+   metadata is fabricated when the resource is absent.
+
+`RawRecord` values are converted to `Application` records, deduplicated by
+normalized install path, then by normalized name and publisher, with field-level
+merging. A portable record is upgraded to a Windows record when the same folder
+also has a registry entry. Each record carries an `AppStatus`: `Ready`,
+`MissingPath` when the recorded folder no longer exists, or `Incomplete` when a
+Win32 entry has no usable uninstall command. Missing values stay `Option::None`
+and are rendered as "Not recorded"; they are never treated as zero.
+
+Icons are extracted on the discovery thread with `ExtractIconExW`/GDI and
+converted on the UI thread; failures leave a placeholder instead of failing
+discovery. The full catalog is filtered and sorted in the core (`filter_sort`),
+not in Slint, so hundreds of rows stay responsive.
+
+### Uninstall
+
+`uninstall_launch` maps the recorded mechanism to a shell-free launch:
+
+- `UninstallKind::Msi` → `msiexec /x {product}`,
+- Store package → `powershell.exe -NoProfile -Command Remove-AppxPackage ...`,
+- otherwise the registered command split into program and arguments.
+
+The bridge shows the exact command, requires confirmation, starts the process
+without a shell, waits with a bounded timeout, and re-runs discovery afterwards
+to verify whether Windows still lists the application. ClearWin never deletes
+the install directory as a substitute and reports failures, cancellation, and
+timeouts instead of claiming success.
+
+### Leftovers
+
+`find_leftovers` is read-only and cancellable. It measures `%LOCALAPPDATA%`,
+`%APPDATA%`, `ProgramData`, and the recorded install folder, matching folder
+names against normalized application/publisher tokens. Candidates are labelled
+`Verified` only for the recorded install folder and `Review` for name matches
+inside AppData/ProgramData. Every candidate is review-only: no directory is
+removed automatically, ambiguous matches stay listed with a note, and user
+files are preserved.
+
 ## Application cleaner
 
 `apps::detect_apps` is read-only and runs on a worker thread after the window is
 shown. It checks the standard per-user and program-files locations for Discord
 (stable, PTB, and Canary), Slack, Visual Studio Code, Steam, Epic Games Launcher,
-and Telegram Desktop. Missing applications are reported as not found; nothing is
-guessed.
+Telegram Desktop, Spotify, and Microsoft Teams. Missing applications are reported
+as not found; nothing is guessed.
 
 1. **Cache-only roots.** Each application contributes only known rebuildable
    folders:
@@ -176,6 +236,8 @@ guessed.
    - Epic Games Launcher: `Saved\webcache`, `Saved\webcache_4147`,
      `Saved\webcache_4430`
    - Telegram Desktop: `tdata\user_data\cache`
+   - Spotify: `Storage`, `Browser\Cache`
+   - Microsoft Teams: `Cache`, `Code Cache`, `GPUCache`
 
    Messages, accounts, settings, local databases, saved downloads, installed
    games, workshop content, cloud saves, extensions, workspace storage, and
@@ -513,11 +575,13 @@ candidate path list.
 
 ## Testing strategy
 
-- Core: 93 unit tests covering every safety rule (critical roots, traversal,
+- Core: 116 unit tests covering every safety rule (critical roots, traversal,
   reparse points, approved roots, extra-approved browser and application roots),
   path resolution (including a forced read-only EXE folder), config round-trips
   and corruption handling, history ordering, formatting, real system capture,
-  browser and application detection and cache-root construction, disk-analyzer
+  browser and application detection and cache-root construction, application
+  discovery, de-duplication, filtering, sorting, search, portable detection,
+  uninstall command parsing, and review-only leftover scanning, disk-analyzer
   measurement, limits, cancellation, and progress, startup entry parsing and
   StartupApproved encoding, report rendering and storage, the scanner, and the
   cleaner. Scanner fixtures verify measured bytes/files, name filters, safety
@@ -529,14 +593,15 @@ candidate path list.
   report persistence. Report tests verify Markdown/HTML escaping, summary counts
   including dry runs and failures, last-cleanup sections, coverage notices,
   exclusive creation, and newest-first listing.
-- Application: 25 bridge tests cover duration formatting, interrupted/missing
+- Application: 42 bridge tests cover duration formatting, interrupted/missing
   scan categories, plan and report summaries, skip reasons, sample captions,
   browser categories, browser rows, running-browser notes, browser selection
   text, application categories, application rows, measured application totals,
-  running-application notes, application selection text, disk-analyzer folder and
-  file rows, analyzer shortcut keys, startup rows and headlines, report rows,
-  report format identifiers, cleanup journal dry-run flags, and the dry-run
-  removal metric.
+  running-application notes, application selection text, application catalog
+  filtering and search, details presentation, leftover confidence labels,
+  uninstall confirmation translation, disk-analyzer folder and file rows,
+  analyzer shortcut keys, startup rows and headlines, report rows, report format
+  identifiers, cleanup journal dry-run flags, and the dry-run removal metric.
 - UI: manual verification with real data: scan completion, persisted summary
   after restart, scan cancellation, cleanup preview, preview cancellation,
   dry run, permanent removal in an isolated fixture sandbox, locked/read-only
@@ -545,8 +610,8 @@ candidate path list.
   Space/Return activation. Browser verification used a fixture profile containing
   cache and personal files: only cache files were measured and removed, personal
   files were preserved, and a running browser blocked its profile until it was
-  closed. Application verification used a fixture for all six supported
-  applications: 16 cache files were measured and removed, every personal fixture
+  closed. Application verification used fixtures for the supported application
+  profiles: 16 cache files were measured and removed, every personal fixture
   file was preserved, and a running `discord.exe` made Discord unselectable until
   it was closed. Disk-analyzer and startup verification use isolated fixture
   folders and disposable test values; no real startup entry is removed.

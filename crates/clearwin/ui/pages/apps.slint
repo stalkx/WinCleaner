@@ -1,13 +1,22 @@
 ﻿import { Theme } from "../theme.slint";
 import { Icons } from "../icons.slint";
-import { AppRow, CleanupSummaryRow } from "../models.slint";
+import {
+    ApplicationDetail,
+    ApplicationRow,
+    AppLeftoverRow,
+    AppRow,
+    CleanupSummaryRow,
+} from "../models.slint";
 import {
     AppIcon,
     Badge,
     Bullet,
     Card,
+    ChoiceChip,
     DangerButton,
     Divider,
+    IconButton,
+    InfoRow,
     PageHeader,
     PageScroll,
     PrimaryButton,
@@ -42,7 +51,549 @@ component AppMetric inherits Rectangle {
     }
 }
 
+component AppSearchField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: "Search applications";
+    callback edited(string);
+
+    height: 34px;
+    border-radius: 9px;
+    background: Theme.surface-raised;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    HorizontalLayout {
+        padding-left: 11px;
+        padding-right: 11px;
+        spacing: 8px;
+        alignment: center;
+        cross-axis-alignment: center;
+        AppIcon {
+            source: Icons.search;
+            size: 14px;
+            color: Theme.text-muted;
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            TextInput {
+                width: parent.width;
+                height: parent.height;
+                text <=> root.text;
+                edited => { root.edited(root.text); }
+                color: Theme.text;
+                font-size: 12px;
+                single-line: true;
+                vertical-alignment: center;
+                accessible-label: Tr.tr(Tr.ru, root.placeholder);
+            }
+            if root.text == "" : Text {
+                x: 0;
+                y: (parent.height - self.height) / 2;
+                text: Tr.tr(Tr.ru, root.placeholder);
+                color: Theme.text-muted;
+                font-size: 12px;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+        }
+    }
+}
+
+component AppGlyph inherits Rectangle {
+    in property <image> source;
+    in property <bool> has-icon: false;
+    in property <length> size: 34px;
+
+    width: size;
+    height: size;
+    border-radius: 9px;
+    background: Theme.surface-raised;
+    border-width: 1px;
+    border-color: Theme.border;
+    clip: true;
+
+    if root.has-icon : Image {
+        width: parent.width;
+        height: parent.height;
+        source: root.source;
+        image-fit: contain;
+    }
+    if !root.has-icon : AppIcon {
+        x: (parent.width - 16px) / 2;
+        y: (parent.height - 16px) / 2;
+        size: 16px;
+        source: Icons.grid;
+        color: Theme.text-muted;
+    }
+}
+
+component AppListCard inherits Rectangle {
+    in property <ApplicationRow> entry;
+    in property <bool> busy: false;
+    callback selected();
+
+    height: 60px;
+    border-radius: 12px;
+    background: entry.selected ? Theme.accent-soft : (touch.has-hover ? Theme.hover : Theme.surface-raised);
+    border-width: 1px;
+    border-color: entry.selected ? Theme.accent : Theme.border;
+    animate background { duration: 110ms; }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 11px;
+        alignment: center;
+        cross-axis-alignment: center;
+
+        AppGlyph {
+            source: entry.icon;
+            has-icon: entry.has-icon;
+            size: 32px;
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Text {
+                text: Tr.tr(Tr.ru, entry.name);
+                color: Theme.text;
+                font-size: 12.5px;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: Tr.tr(Tr.ru, entry.publisher + " · " + entry.version);
+                color: Theme.text-muted;
+                font-size: 10px;
+                overflow: elide;
+            }
+        }
+
+        if entry.running : Badge {
+            label: "RUNNING";
+            tone: Theme.warning;
+            fill: Theme.warning-soft;
+        }
+        if entry.cleanup : Badge {
+            label: entry.cleanup-size;
+            tone: Theme.accent;
+            fill: Theme.accent-soft;
+        }
+        Badge {
+            label: entry.kind;
+            tone: Theme.text-muted;
+            fill: Theme.surface;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, entry.size);
+            color: Theme.text-secondary;
+            font-size: 11px;
+            font-weight: 550;
+            width: 88px;
+            horizontal-alignment: right;
+            overflow: elide;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, entry.install-date);
+            color: Theme.text-muted;
+            font-size: 10px;
+            width: 86px;
+            horizontal-alignment: right;
+            overflow: elide;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: !root.busy;
+        mouse-cursor: pointer;
+        clicked => { root.selected(); }
+    }
+}
+
+component AppGridCard inherits Rectangle {
+    in property <ApplicationRow> entry;
+    in property <bool> busy: false;
+    callback selected();
+
+    min-height: 132px;
+    border-radius: 12px;
+    background: entry.selected ? Theme.accent-soft : (touch.has-hover ? Theme.hover : Theme.surface-raised);
+    border-width: 1px;
+    border-color: entry.selected ? Theme.accent : Theme.border;
+    animate background { duration: 110ms; }
+
+    VerticalLayout {
+        padding: 13px;
+        spacing: 8px;
+
+        HorizontalLayout {
+            spacing: 10px;
+            cross-axis-alignment: center;
+            AppGlyph {
+                source: entry.icon;
+                has-icon: entry.has-icon;
+                size: 38px;
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 2px;
+                Text {
+                    text: Tr.tr(Tr.ru, entry.name);
+                    color: Theme.text;
+                    font-size: 13px;
+                    font-weight: 600;
+                    overflow: elide;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, entry.publisher);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                    overflow: elide;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 6px;
+            cross-axis-alignment: center;
+            Badge {
+                label: entry.kind;
+                tone: Theme.text-muted;
+                fill: Theme.surface;
+            }
+            if entry.cleanup : Badge {
+                label: entry.cleanup-size;
+                tone: Theme.accent;
+                fill: Theme.accent-soft;
+            }
+            if entry.running : Badge {
+                label: "RUNNING";
+                tone: Theme.warning;
+                fill: Theme.warning-soft;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Text {
+                text: Tr.tr(Tr.ru, entry.size);
+                color: Theme.text-secondary;
+                font-size: 11px;
+                font-weight: 550;
+            }
+        }
+
+        Text {
+            text: Tr.tr(Tr.ru, entry.version + " · " + entry.install-date);
+            color: Theme.text-muted;
+            font-size: 10px;
+            overflow: elide;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: !root.busy;
+        mouse-cursor: pointer;
+        clicked => { root.selected(); }
+    }
+}
+
+component AppLeftoverCard inherits Rectangle {
+    in property <AppLeftoverRow> entry;
+    callback open(string);
+
+    border-radius: 10px;
+    background: Theme.bg;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    HorizontalLayout {
+        padding: 10px;
+        spacing: 10px;
+        cross-axis-alignment: center;
+
+        AppIcon {
+            source: Icons.folder;
+            size: 15px;
+            color: Theme.text-muted;
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Text {
+                text: Tr.tr(Tr.ru, entry.name);
+                color: Theme.text;
+                font-size: 11.5px;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: Tr.tr(Tr.ru, entry.origin) + " · " + entry.path;
+                color: Theme.text-muted;
+                font-size: 9.5px;
+                overflow: elide;
+            }
+        }
+        Badge {
+            label: entry.confidence;
+            tone: entry.confidence == "VERIFIED" ? Theme.warning : Theme.text-muted;
+            fill: entry.confidence == "VERIFIED" ? Theme.warning-soft : Theme.surface;
+        }
+        Text {
+            text: Tr.tr(Tr.ru, entry.size);
+            color: Theme.text-secondary;
+            font-size: 11px;
+            font-weight: 550;
+            horizontal-alignment: right;
+            width: 72px;
+        }
+        IconButton {
+            icon: Icons.folder;
+            label: "Open leftover folder";
+            enabled: entry.path != "";
+            clicked => { root.open(entry.path); }
+        }
+    }
+}
+
+component AppDetailPanel inherits Rectangle {
+    in property <ApplicationDetail> detail;
+    in property <bool> uninstall-confirming: false;
+    in property <bool> uninstall-running: false;
+    in property <string> uninstall-status: "";
+    in property <bool> leftovers-scanning: false;
+    in property <bool> leftovers-ready: false;
+    in property <string> leftovers-status: "";
+    in property <string> leftovers-summary: "";
+    in property <[AppLeftoverRow]> leftovers;
+
+    callback close();
+    callback open-folder(string);
+    callback request-uninstall(string);
+    callback confirm-uninstall();
+    callback cancel-uninstall();
+    callback scan-leftovers(string);
+    callback cancel-leftovers();
+    callback open-leftover(string);
+
+    background: Theme.surface;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    VerticalLayout {
+        padding: 18px;
+        spacing: 14px;
+
+        HorizontalLayout {
+            spacing: 13px;
+            cross-axis-alignment: center;
+            AppGlyph {
+                source: detail.icon;
+                has-icon: detail.has-icon;
+                size: 46px;
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 3px;
+                Text {
+                    text: Tr.tr(Tr.ru, detail.name);
+                    color: Theme.text;
+                    font-size: 18px;
+                    font-weight: 600;
+                    overflow: elide;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, detail.publisher + " · " + detail.version);
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    overflow: elide;
+                }
+            }
+            Badge {
+                label: detail.status;
+                tone: detail.status == "READY" ? Theme.accent : Theme.warning;
+                fill: detail.status == "READY" ? Theme.accent-soft : Theme.warning-soft;
+            }
+            IconButton {
+                icon: Icons.arrow-right;
+                label: "Close details";
+                clicked => { root.close(); }
+            }
+        }
+
+        if detail.status-note != "" : Text {
+            text: Tr.tr(Tr.ru, detail.status-note);
+            color: Theme.warning;
+            font-size: 10.5px;
+            wrap: word-wrap;
+        }
+
+        HorizontalLayout {
+            spacing: 24px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 1px;
+                InfoRow { label: "Install type"; value: detail.kind; }
+                InfoRow { label: "Scope"; value: detail.scope; }
+                InfoRow { label: "Architecture"; value: detail.architecture == "" ? "Not recorded" : detail.architecture; }
+                InfoRow { label: "Installed"; value: detail.install-date; }
+                InfoRow { label: "Size on disk"; value: detail.size; }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 1px;
+                InfoRow { label: "Install location"; value: detail.install-location; }
+                InfoRow { label: "Detected by"; value: detail.source; }
+                InfoRow { label: "Uninstall method"; value: detail.uninstall-kind; }
+                InfoRow { label: "Cache cleanup"; value: detail.cleanup-supported ? detail.cleanup-folders : "Not supported by ClearWin"; }
+                if detail.cleanup-supported : InfoRow { label: "Cache size"; value: detail.cleanup-size; }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 9px;
+            cross-axis-alignment: center;
+            SecondaryButton {
+                min-width: 148px;
+                label: "Open install folder";
+                icon: Icons.folder;
+                enabled: detail.has-address;
+                clicked => { root.open-folder(detail.address); }
+            }
+            if !detail.running && !uninstall-running : DangerButton {
+                min-width: 132px;
+                label: "Uninstall…";
+                enabled: detail.uninstall-enabled;
+                clicked => { root.request-uninstall(detail.id); }
+            }
+            if uninstall-running : Badge {
+                label: "UNINSTALL RUNNING";
+                tone: Theme.warning;
+                fill: Theme.warning-soft;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            if detail.cleanup-supported : Text {
+                text: Tr.tr(Tr.ru, detail.running ? "Close this application before cleaning its cache." : "Cache cleanup is available in the cache section below.");
+                color: detail.running ? Theme.warning : Theme.text-muted;
+                font-size: 10px;
+                wrap: word-wrap;
+                max-width: 280px;
+            }
+        }
+
+        if !detail.uninstall-enabled : Text {
+            text: Tr.tr(Tr.ru, "Windows does not record a usable uninstall command for this entry. ClearWin never deletes the install folder as a substitute.");
+            color: Theme.text-muted;
+            font-size: 10px;
+            wrap: word-wrap;
+        }
+
+        if uninstall-status != "" : Text {
+            text: Tr.tr(Tr.ru, uninstall-status);
+            color: Theme.text-secondary;
+            font-size: 10.5px;
+            wrap: word-wrap;
+        }
+
+        if uninstall-confirming : Rectangle {
+            border-radius: 12px;
+            background: Theme.danger-soft;
+            border-width: 1px;
+            border-color: Theme.danger;
+
+            VerticalLayout {
+                padding: 13px;
+                spacing: 9px;
+                Text {
+                    text: Tr.tr(Tr.ru, "This uses the official Windows uninstall mechanism. ClearWin does not delete the application folder itself.");
+                    color: Theme.text-secondary;
+                    font-size: 10.5px;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, detail.uninstall-command);
+                    color: Theme.text-muted;
+                    font-size: 9.5px;
+                    wrap: word-wrap;
+                    font-family: "Cascadia Mono";
+                }
+                HorizontalLayout {
+                    spacing: 9px;
+                    Rectangle { horizontal-stretch: 1; }
+                    SecondaryButton {
+                        min-width: 96px;
+                        label: "Cancel";
+                        clicked => { root.cancel-uninstall(); }
+                    }
+                    DangerButton {
+                        min-width: 150px;
+                        label: "Start uninstall";
+                        enabled: detail.uninstall-enabled && !uninstall-running;
+                        clicked => { root.confirm-uninstall(); }
+                    }
+                }
+            }
+        }
+
+        Divider { }
+
+        VerticalLayout {
+            spacing: 9px;
+            HorizontalLayout {
+                spacing: 9px;
+                cross-axis-alignment: center;
+                Text {
+                    text: Tr.tr(Tr.ru, "Leftovers after uninstall");
+                    color: Theme.text;
+                    font-size: 12.5px;
+                    font-weight: 600;
+                    horizontal-stretch: 1;
+                }
+                if leftovers-summary != "" : Text {
+                    text: Tr.tr(Tr.ru, leftovers-summary);
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                }
+                if leftovers-scanning : SecondaryButton {
+                    min-width: 96px;
+                    label: "Cancel";
+                    clicked => { root.cancel-leftovers(); }
+                }
+                if !leftovers-scanning : SecondaryButton {
+                    min-width: 138px;
+                    label: leftovers-ready ? "Scan again" : "Scan leftovers";
+                    icon: Icons.search;
+                    clicked => { root.scan-leftovers(detail.id); }
+                }
+            }
+            if leftovers-status != "" : Text {
+                text: Tr.tr(Tr.ru, leftovers-status);
+                color: Theme.text-muted;
+                font-size: 10px;
+                wrap: word-wrap;
+            }
+            if !leftovers-ready && !leftovers-scanning : Text {
+                text: Tr.tr(Tr.ru, "Scans AppData (Local and Roaming), ProgramData, and the recorded install folder. Directories are proposed for review only; nothing is removed automatically.");
+                color: Theme.text-muted;
+                font-size: 10px;
+                wrap: word-wrap;
+            }
+            for leftover in leftovers : AppLeftoverCard {
+                entry: leftover;
+                open(path) => { root.open-leftover(path); }
+            }
+            if leftovers-ready && leftovers.length == 0 : Text {
+                text: Tr.tr(Tr.ru, "No leftover folders were found. Reviewing is complete for this application.");
+                color: Theme.text-muted;
+                font-size: 10px;
+                wrap: word-wrap;
+            }
+        }
+    }
+}
+
 export component AppsPage inherits PageScroll {
+    // Cache cleanup flow
     in property <bool> detecting: false;
     in property <bool> measuring: false;
     in property <bool> measured: false;
@@ -78,6 +629,31 @@ export component AppsPage inherits PageScroll {
     in property <bool> confirm-before-delete: true;
     in property <bool> dry-run-default: false;
 
+    // Application management
+    in property <bool> catalog-ready: false;
+    in property <bool> catalog-detecting: false;
+    in property <string> catalog-status: "IDLE";
+    in property <string> catalog-detail: "";
+    in property <int> catalog-count: 0;
+    in property <string> catalog-count-text: "";
+    in-out property <string> catalog-search: "";
+    in-out property <string> catalog-filter: "all";
+    in-out property <string> catalog-sort: "name";
+    in-out property <string> catalog-view: "list";
+    in property <[ApplicationRow]> catalog-rows;
+    in property <[ApplicationRow]> catalog-grid-a;
+    in property <[ApplicationRow]> catalog-grid-b;
+    in property <ApplicationDetail> catalog-selected;
+    in property <bool> catalog-detail-open: false;
+    in property <bool> catalog-uninstall-confirming: false;
+    in property <bool> catalog-uninstall-running: false;
+    in property <string> catalog-uninstall-status: "";
+    in property <bool> leftovers-scanning: false;
+    in property <bool> leftovers-ready: false;
+    in property <string> leftovers-status: "";
+    in property <string> leftovers-summary: "";
+    in property <[AppLeftoverRow]> leftovers-rows;
+
     callback refresh();
     callback measure();
     callback cancel-measure();
@@ -89,6 +665,19 @@ export component AppsPage inherits PageScroll {
     callback cancel-confirm();
     callback cancel-cleanup();
     callback navigate(int);
+
+    callback catalog-search-changed(string);
+    callback catalog-filter-changed(string);
+    callback catalog-sort-changed(string);
+    callback catalog-select(string);
+    callback catalog-close();
+    callback catalog-open-folder(string);
+    callback catalog-uninstall-request(string);
+    callback catalog-uninstall-confirm();
+    callback catalog-uninstall-cancel();
+    callback leftovers-scan(string);
+    callback leftovers-cancel();
+    callback leftovers-open(string);
 
     changed confirming => {
         if (root.confirming) {
@@ -102,8 +691,8 @@ export component AppsPage inherits PageScroll {
         cross-axis-alignment: center;
         PageHeader {
             eyebrow: "APPLICATIONS";
-            title: "Application Cleaner";
-            subtitle: "Rebuildable caches for common desktop apps. Never personal data.";
+            title: "Applications";
+            subtitle: "Every installed application Windows reports, with safe cache cleanup, official uninstall, and reviewed leftovers.";
         }
         Rectangle { horizontal-stretch: 1; }
         if root.executing : SecondaryButton {
@@ -128,11 +717,11 @@ export component AppsPage inherits PageScroll {
             clicked => { root.cancel-measure(); }
         }
         if !root.executing && !root.planning && !root.measuring : SecondaryButton {
-            min-width: 92px;
+            min-width: 110px;
             compact: true;
-            label: "Refresh";
+            label: root.catalog-detecting ? "Scanning…" : "Refresh";
             icon: Icons.refresh;
-            enabled: !root.detecting;
+            enabled: !root.detecting && !root.catalog-detecting;
             clicked => { root.refresh(); }
         }
         if !root.executing && !root.planning && !root.measuring : SecondaryButton {
@@ -161,6 +750,211 @@ export component AppsPage inherits PageScroll {
             label: root.has-report ? "Preview again" : "Build preview";
             enabled: !root.detecting && root.selected-count > 0;
             clicked => { root.preview(); }
+        }
+    }
+
+    // Application management
+    Rectangle {
+        border-radius: 18px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+
+        VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+
+            HorizontalLayout {
+                spacing: 10px;
+                cross-axis-alignment: center;
+                VerticalLayout {
+                    spacing: 2px;
+                    Text {
+                        text: Tr.tr(Tr.ru, "Installed applications");
+                        color: Theme.text;
+                        font-size: 15px;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: Tr.tr(Tr.ru, root.catalog-detail);
+                        color: Theme.text-muted;
+                        font-size: 10.5px;
+                        wrap: word-wrap;
+                        max-width: 620px;
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                if root.catalog-detecting : Text {
+                    text: Tr.tr(Tr.ru, root.catalog-status);
+                    color: Theme.accent;
+                    font-size: 10px;
+                    font-weight: 600;
+                    letter-spacing: 1.2px;
+                }
+                Text {
+                    text: Tr.tr(Tr.ru, root.catalog-count-text);
+                    color: Theme.text-muted;
+                    font-size: 10.5px;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                cross-axis-alignment: center;
+                AppSearchField {
+                    horizontal-stretch: 1;
+                    text <=> root.catalog-search;
+                    placeholder: "Search name, publisher, version, or path";
+                    edited(value) => { root.catalog-search-changed(value); }
+                }
+                ChoiceChip {
+                    label: "List";
+                    selected: root.catalog-view == "list";
+                    clicked => { root.catalog-view = "list"; }
+                }
+                ChoiceChip {
+                    label: "Grid";
+                    selected: root.catalog-view == "grid";
+                    clicked => { root.catalog-view = "grid"; }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 6px;
+                cross-axis-alignment: center;
+                ChoiceChip {
+                    label: "All";
+                    selected: root.catalog-filter == "all";
+                    clicked => { root.catalog-filter = "all"; root.catalog-filter-changed("all"); }
+                }
+                ChoiceChip {
+                    label: "Win32";
+                    selected: root.catalog-filter == "win32";
+                    clicked => { root.catalog-filter = "win32"; root.catalog-filter-changed("win32"); }
+                }
+                ChoiceChip {
+                    label: "Store";
+                    selected: root.catalog-filter == "store";
+                    clicked => { root.catalog-filter = "store"; root.catalog-filter-changed("store"); }
+                }
+                ChoiceChip {
+                    label: "Portable";
+                    selected: root.catalog-filter == "portable";
+                    clicked => { root.catalog-filter = "portable"; root.catalog-filter-changed("portable"); }
+                }
+                ChoiceChip {
+                    label: "Large";
+                    selected: root.catalog-filter == "large";
+                    clicked => { root.catalog-filter = "large"; root.catalog-filter-changed("large"); }
+                }
+                ChoiceChip {
+                    label: "Has cache";
+                    selected: root.catalog-filter == "cleanup";
+                    clicked => { root.catalog-filter = "cleanup"; root.catalog-filter-changed("cleanup"); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Text {
+                    text: Tr.tr(Tr.ru, "Sort");
+                    color: Theme.text-muted;
+                    font-size: 10px;
+                }
+                ChoiceChip {
+                    label: "Name";
+                    selected: root.catalog-sort == "name";
+                    clicked => { root.catalog-sort = "name"; root.catalog-sort-changed("name"); }
+                }
+                ChoiceChip {
+                    label: "Size";
+                    selected: root.catalog-sort == "size";
+                    clicked => { root.catalog-sort = "size"; root.catalog-sort-changed("size"); }
+                }
+                ChoiceChip {
+                    label: "Publisher";
+                    selected: root.catalog-sort == "publisher";
+                    clicked => { root.catalog-sort = "publisher"; root.catalog-sort-changed("publisher"); }
+                }
+                ChoiceChip {
+                    label: "Installed";
+                    selected: root.catalog-sort == "installed";
+                    clicked => { root.catalog-sort = "installed"; root.catalog-sort-changed("installed"); }
+                }
+            }
+
+            if root.catalog-detail-open : AppDetailPanel {
+                detail: root.catalog-selected;
+                uninstall-confirming: root.catalog-uninstall-confirming;
+                uninstall-running: root.catalog-uninstall-running;
+                uninstall-status: root.catalog-uninstall-status;
+                leftovers-scanning: root.leftovers-scanning;
+                leftovers-ready: root.leftovers-ready;
+                leftovers-status: root.leftovers-status;
+                leftovers-summary: root.leftovers-summary;
+                leftovers: root.leftovers-rows;
+                close() => { root.catalog-close(); }
+                open-folder(path) => { root.catalog-open-folder(path); }
+                request-uninstall(id) => { root.catalog-uninstall-request(id); }
+                confirm-uninstall() => { root.catalog-uninstall-confirm(); }
+                cancel-uninstall() => { root.catalog-uninstall-cancel(); }
+                scan-leftovers(id) => { root.leftovers-scan(id); }
+                cancel-leftovers() => { root.leftovers-cancel(); }
+                open-leftover(path) => { root.leftovers-open(path); }
+            }
+
+            if root.catalog-view == "list" : VerticalLayout {
+                spacing: 6px;
+                if root.catalog-rows.length == 0 : Text {
+                    text: Tr.tr(Tr.ru, root.catalog-detecting ? "Reading installed applications…" : "No applications match the current search and filters.");
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    wrap: word-wrap;
+                }
+                for item in root.catalog-rows : AppListCard {
+                    entry: item;
+                    busy: root.catalog-detecting;
+                    selected() => { root.catalog-select(item.id); }
+                }
+            }
+
+            if root.catalog-view == "grid" : HorizontalLayout {
+                spacing: 8px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 8px;
+                    for item in root.catalog-grid-a : AppGridCard {
+                        entry: item;
+                        busy: root.catalog-detecting;
+                        selected() => { root.catalog-select(item.id); }
+                    }
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 8px;
+                    for item in root.catalog-grid-b : AppGridCard {
+                        entry: item;
+                        busy: root.catalog-detecting;
+                        selected() => { root.catalog-select(item.id); }
+                    }
+                }
+            }
+        }
+    }
+
+    // Cache cleanup section
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        Text {
+            text: Tr.tr(Tr.ru, "CACHE CLEANUP");
+            color: Theme.accent;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 1.7px;
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Text {
+            text: Tr.tr(Tr.ru, "Only documented cache folders. Never messages, profiles, saves, or projects.");
+            color: Theme.text-muted;
+            font-size: 10px;
         }
     }
 
@@ -380,9 +1174,9 @@ export component AppsPage inherits PageScroll {
         }
     }
 
-    // Detected applications
+    // Detected applications with cache folders
     Card {
-        title: "Detected applications";
+        title: "Cache-capable applications";
         subtitle: "Only standard per-user and program-files locations are checked. Running applications are never modified or cleaned.";
 
         if root.apps.length == 0 : Text {
@@ -391,11 +1185,11 @@ export component AppsPage inherits PageScroll {
             font-size: 12px;
         }
 
-        for row in root.apps : Rectangle {
+        for entry in root.apps : Rectangle {
             border-radius: 12px;
-            background: row.selected ? Theme.accent-soft : (row.running ? Theme.surface : (touch.has-hover ? Theme.hover : Theme.surface-raised));
+            background: entry.selected ? Theme.accent-soft : (entry.running ? Theme.surface : (touch.has-hover ? Theme.hover : Theme.surface-raised));
             border-width: 1px;
-            border-color: row.selected ? Theme.accent : (row.running ? Theme.warning : Theme.border);
+            border-color: entry.selected ? Theme.accent : (entry.running ? Theme.warning : Theme.border);
             animate background { duration: 120ms; }
 
             VerticalLayout {
@@ -410,10 +1204,10 @@ export component AppsPage inherits PageScroll {
                         width: 20px;
                         height: 20px;
                         border-radius: 6px;
-                        background: row.status == "READY" ? (row.selected ? Theme.accent : Theme.surface) : transparent;
-                        border-width: row.status == "READY" ? 1px : 0px;
-                        border-color: row.selected ? Theme.accent : (row.running ? Theme.warning : Theme.border-strong);
-                        if row.selected : AppIcon {
+                        background: entry.status == "READY" ? (entry.selected ? Theme.accent : Theme.surface) : transparent;
+                        border-width: entry.status == "READY" ? 1px : 0px;
+                        border-color: entry.selected ? Theme.accent : (entry.running ? Theme.warning : Theme.border-strong);
+                        if entry.selected : AppIcon {
                             x: 3px;
                             y: 3px;
                             size: 14px;
@@ -427,24 +1221,24 @@ export component AppsPage inherits PageScroll {
                         width: 30px;
                         height: 30px;
                         border-radius: 9px;
-                        background: row.installed ? (row.running ? Theme.warning-soft : Theme.accent-soft) : Theme.surface;
+                        background: entry.installed ? (entry.running ? Theme.warning-soft : Theme.accent-soft) : Theme.surface;
                         AppIcon {
                             x: 7px;
                             y: 7px;
                             size: 16px;
                             source: Icons.grid;
-                            color: row.installed ? (row.running ? Theme.warning : Theme.accent) : Theme.text-muted;
+                            color: entry.installed ? (entry.running ? Theme.warning : Theme.accent) : Theme.text-muted;
                         }
                     }
 
                     Text {
-                        text: Tr.tr(Tr.ru, row.name);
-                        color: row.installed ? Theme.text : Theme.text-muted;
+                        text: Tr.tr(Tr.ru, entry.name);
+                        color: entry.installed ? Theme.text : Theme.text-muted;
                         font-size: 13px;
                         font-weight: 600;
                         vertical-alignment: center;
                     }
-                    if row.running : Badge {
+                    if entry.running : Badge {
                         label: "CLOSE APP";
                         tone: Theme.warning;
                         fill: Theme.warning-soft;
@@ -455,14 +1249,14 @@ export component AppsPage inherits PageScroll {
                         width: 170px;
                         spacing: 1px;
                         Text {
-                            text: Tr.tr(Tr.ru, row.size);
-                            color: row.measured ? Theme.text : Theme.text-muted;
+                            text: Tr.tr(Tr.ru, entry.size);
+                            color: entry.measured ? Theme.text : Theme.text-muted;
                             font-size: 14px;
                             font-weight: 600;
                             horizontal-alignment: right;
                         }
                         Text {
-                            text: Tr.tr(Tr.ru, row.files);
+                            text: Tr.tr(Tr.ru, entry.files);
                             color: Theme.text-muted;
                             font-size: 10px;
                             horizontal-alignment: right;
@@ -470,14 +1264,14 @@ export component AppsPage inherits PageScroll {
                     }
 
                     Badge {
-                        label: row.status;
-                        tone: row.running ? Theme.warning : (row.installed ? Theme.accent : Theme.text-muted);
-                        fill: row.running ? Theme.warning-soft : (row.installed ? Theme.accent-soft : Theme.surface);
+                        label: entry.status;
+                        tone: entry.running ? Theme.warning : (entry.installed ? Theme.accent : Theme.text-muted);
+                        fill: entry.running ? Theme.warning-soft : (entry.installed ? Theme.accent-soft : Theme.surface);
                     }
                 }
 
                 Text {
-                    text: Tr.tr(Tr.ru, row.detail);
+                    text: Tr.tr(Tr.ru, entry.detail);
                     color: Theme.text-muted;
                     font-size: 10px;
                     wrap: word-wrap;
@@ -485,9 +1279,9 @@ export component AppsPage inherits PageScroll {
             }
 
             touch := TouchArea {
-                enabled: row.installed && !row.running && !root.detecting && !root.measuring && !root.planning && !root.executing;
+                enabled: entry.installed && !entry.running && !root.detecting && !root.measuring && !root.planning && !root.executing;
                 mouse-cursor: pointer;
-                clicked => { root.toggle(row.id); }
+                clicked => { root.toggle(entry.id); }
             }
         }
 
@@ -504,7 +1298,7 @@ export component AppsPage inherits PageScroll {
         title: root.has-report ? "Application cleanup result" : "Cache preview";
         subtitle: root.has-report ? "Recorded locally in the activity journal. No file list is uploaded." : "These cache files passed the safety checks. Nothing has been removed yet.";
 
-        for row in root.summary : Rectangle {
+        for entry in root.summary : Rectangle {
             border-radius: 10px;
             background: Theme.surface-raised;
             border-width: 1px;
@@ -518,25 +1312,25 @@ export component AppsPage inherits PageScroll {
                 AppIcon {
                     source: Icons.grid;
                     size: 15px;
-                    color: row.present ? Theme.accent : Theme.text-muted;
+                    color: entry.present ? Theme.accent : Theme.text-muted;
                     thickness: 2px;
                 }
                 Text {
-                    text: Tr.tr(Tr.ru, row.title);
+                    text: Tr.tr(Tr.ru, entry.title);
                     color: Theme.text;
                     font-size: 12px;
                     font-weight: 600;
                     horizontal-stretch: 1;
                 }
                 Text {
-                    text: Tr.tr(Tr.ru, row.files);
+                    text: Tr.tr(Tr.ru, entry.files);
                     color: Theme.text-muted;
                     font-size: 10px;
                     horizontal-alignment: right;
                 }
                 Text {
-                    text: Tr.tr(Tr.ru, row.size);
-                    color: row.present ? Theme.text : Theme.text-muted;
+                    text: Tr.tr(Tr.ru, entry.size);
+                    color: entry.present ? Theme.text : Theme.text-muted;
                     font-size: 14px;
                     font-weight: 600;
                     horizontal-alignment: right;
@@ -643,7 +1437,7 @@ export component AppsPage inherits PageScroll {
 
     // Exclusions
     Card {
-        title: "Never touched by this page";
+        title: "Never touched by cache cleanup";
         subtitle: "Application data that is personal, security-sensitive, or required to keep working.";
         VerticalLayout {
             spacing: 8px;
@@ -653,7 +1447,7 @@ export component AppsPage inherits PageScroll {
             Bullet { text: Tr.tr(Tr.ru, "Installed games, game saves, workshop content, and cloud saves"); }
             Bullet { text: Tr.tr(Tr.ru, "Editor settings, extensions, workspace storage, and local history"); }
             Text {
-                text: Tr.tr(Tr.ru, "Only Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, and Telegram Desktop are supported. Other applications are reported honestly and never guessed. No cache folder is deleted while its application is running.");
+                text: Tr.tr(Tr.ru, "Cache cleanup is limited to documented cache folders for supported applications. Uninstall always uses the official Windows mechanism. Leftovers are proposed for review and are never removed automatically. Browser profiles are handled on the Browsers page.");
                 color: Theme.text-muted;
                 font-size: 11px;
                 wrap: word-wrap;
@@ -670,7 +1464,7 @@ export component AppsPage inherits PageScroll {
             color: Theme.text-muted;
         }
         Text {
-            text: Tr.tr(Tr.ru, "Application cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval.");
+            text: Tr.tr(Tr.ru, "Application cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. Uninstall and leftover scans never delete anything by themselves.");
             color: Theme.text-muted;
             font-size: 10px;
             wrap: word-wrap;

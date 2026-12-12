@@ -589,6 +589,17 @@ mod tests {
     }
 
     #[test]
+    fn uninstall_confirmation_translates_its_values() {
+        let translated = translate(
+            "ru",
+            "Uninstall Google Chrome? ClearWin will start the official application uninstaller mechanism. The application may close. ClearWin will verify whether Windows still lists it afterwards.",
+        );
+        assert!(translated.contains("Удалить Google Chrome"));
+        assert!(translated.contains("установщик приложения"));
+        assert!(!translated.contains("Windows still lists"));
+    }
+
+    #[test]
     fn ellipsis_matches_three_dots() {
         assert_eq!(translate("ru", "Detecting…"), "Обнаружение...");
         assert_eq!(translate("ru", "Refreshing…"), "Обновление...");

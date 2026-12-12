@@ -89,6 +89,67 @@ export struct AppRow {
     files: string,
 }
 
+export struct ApplicationRow {
+    id: string,
+    name: string,
+    publisher: string,
+    version: string,
+    kind: string,
+    size: string,
+    install-date: string,
+    location: string,
+    status: string,
+    status-note: string,
+    source: string,
+    architecture: string,
+    running: bool,
+    cleanup: bool,
+    cleanup-id: string,
+    cleanup-size: string,
+    supported: bool,
+    selected: bool,
+    icon: image,
+    has-icon: bool,
+}
+
+export struct ApplicationDetail {
+    id: string,
+    name: string,
+    publisher: string,
+    version: string,
+    kind: string,
+    scope: string,
+    architecture: string,
+    install-location: string,
+    install-date: string,
+    size: string,
+    source: string,
+    status: string,
+    status-note: string,
+    uninstall-kind: string,
+    uninstall-command: string,
+    uninstall-enabled: bool,
+    cleanup-supported: bool,
+    cleanup-folders: string,
+    cleanup-size: string,
+    running: bool,
+    address: string,
+    has-address: bool,
+    icon: image,
+    has-icon: bool,
+}
+
+export struct AppLeftoverRow {
+    id: string,
+    name: string,
+    path: string,
+    origin: string,
+    size: string,
+    files: string,
+    confidence: string,
+    note: string,
+}
+
 export struct AnalyzerShortcutRow {
     key: string,
     label: string,

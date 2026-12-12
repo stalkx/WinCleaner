@@ -2,7 +2,7 @@ import { Theme } from "theme.slint";
 import { Icons } from "icons.slint";
 import { Tr } from "tr.slint";
 export { Tr }
-import { DiskRow, ActivityRow, ScanCategoryRow, CleanupCategoryRow, CleanupSummaryRow, BrowserRow, BrowserProfileRow, AppRow, AnalyzerShortcutRow, AnalyzerFolderRow, AnalyzerFileRow, StartupRow, ReportRow } from "models.slint";
+import { DiskRow, ActivityRow, ScanCategoryRow, CleanupCategoryRow, CleanupSummaryRow, BrowserRow, BrowserProfileRow, AppRow, ApplicationRow, ApplicationDetail, AppLeftoverRow, AnalyzerShortcutRow, AnalyzerFolderRow, AnalyzerFileRow, StartupRow, ReportRow } from "models.slint";
 import { Sidebar } from "sidebar.slint";
 import { TopBar } from "topbar.slint";
 import { DashboardPage } from "pages/dashboard.slint";
@@ -182,6 +182,31 @@ export component AppWindow inherits Window {
     in property <[CleanupSummaryRow]> app-summary;
     in property <[string]> app-samples;
 
+    // Application catalog (real discovery, details, uninstall, leftovers)
+    in property <bool> catalog-ready: false;
+    in property <bool> catalog-detecting: false;
+    in property <string> catalog-status: "IDLE";
+    in property <string> catalog-detail: "";
+    in property <int> catalog-count: 0;
+    in property <string> catalog-count-text: "";
+    in-out property <string> catalog-search: "";
+    in-out property <string> catalog-filter: "all";
+    in-out property <string> catalog-sort: "name";
+    in-out property <string> catalog-view: "list";
+    in property <[ApplicationRow]> catalog-rows;
+    in property <[ApplicationRow]> catalog-grid-a;
+    in property <[ApplicationRow]> catalog-grid-b;
+    in property <ApplicationDetail> catalog-selected;
+    in property <bool> catalog-detail-open: false;
+    in property <bool> catalog-uninstall-confirming: false;
+    in property <bool> catalog-uninstall-running: false;
+    in property <string> catalog-uninstall-status: "";
+    in property <bool> leftovers-scanning: false;
+    in property <bool> leftovers-ready: false;
+    in property <string> leftovers-status: "";
+    in property <string> leftovers-summary: "";
+    in property <[AppLeftoverRow]> leftovers-rows;
+
     // Disk analyzer state (read-only; never simulated)
     in property <bool> analyzer-running: false;
     in property <bool> analyzer-has-report: false;
@@ -281,6 +306,18 @@ export component AppWindow inherits Window {
     callback app-confirm();
     callback app-cancel-confirm();
     callback app-cancel();
+    callback catalog-search-changed(string);
+    callback catalog-filter-changed(string);
+    callback catalog-sort-changed(string);
+    callback catalog-select(string);
+    callback catalog-close();
+    callback catalog-open-folder(string);
+    callback catalog-uninstall-request(string);
+    callback catalog-uninstall-confirm();
+    callback catalog-uninstall-cancel();
+    callback leftovers-scan(string);
+    callback leftovers-cancel();
+    callback leftovers-open(string);
     callback analyzer-start(string);
     callback analyzer-open(string);
     callback analyzer-up();
@@ -564,6 +601,41 @@ export component AppWindow inherits Window {
                         confirm() => { root.app-confirm(); }
                         cancel-confirm() => { root.app-cancel-confirm(); }
                         cancel-cleanup() => { root.app-cancel(); }
+                        catalog-search-changed(value) => { root.catalog-search-changed(value); }
+                        catalog-filter-changed(value) => { root.catalog-filter-changed(value); }
+                        catalog-sort-changed(value) => { root.catalog-sort-changed(value); }
+                        catalog-select(id) => { root.catalog-select(id); }
+                        catalog-close() => { root.catalog-close(); }
+                        catalog-open-folder(path) => { root.catalog-open-folder(path); }
+                        catalog-uninstall-request(id) => { root.catalog-uninstall-request(id); }
+                        catalog-uninstall-confirm() => { root.catalog-uninstall-confirm(); }
+                        catalog-uninstall-cancel() => { root.catalog-uninstall-cancel(); }
+                        leftovers-scan(id) => { root.leftovers-scan(id); }
+                        leftovers-cancel() => { root.leftovers-cancel(); }
+                        leftovers-open(path) => { root.leftovers-open(path); }
+                        catalog-view <=> root.catalog-view;
+                        catalog-search <=> root.catalog-search;
+                        catalog-filter <=> root.catalog-filter;
+                        catalog-sort <=> root.catalog-sort;
+                        catalog-ready: root.catalog-ready;
+                        catalog-detecting: root.catalog-detecting;
+                        catalog-status: root.catalog-status;
+                        catalog-detail: root.catalog-detail;
+                        catalog-count: root.catalog-count;
+                        catalog-count-text: root.catalog-count-text;
+                        catalog-rows: root.catalog-rows;
+                        catalog-grid-a: root.catalog-grid-a;
+                        catalog-grid-b: root.catalog-grid-b;
+                        catalog-selected: root.catalog-selected;
+                        catalog-detail-open: root.catalog-detail-open;
+                        catalog-uninstall-confirming: root.catalog-uninstall-confirming;
+                        catalog-uninstall-running: root.catalog-uninstall-running;
+                        catalog-uninstall-status: root.catalog-uninstall-status;
+                        leftovers-scanning: root.leftovers-scanning;
+                        leftovers-ready: root.leftovers-ready;
+                        leftovers-status: root.leftovers-status;
+                        leftovers-summary: root.leftovers-summary;
+                        leftovers-rows: root.leftovers-rows;
                         navigate(page) => {
                             root.current-page = page;
                         }

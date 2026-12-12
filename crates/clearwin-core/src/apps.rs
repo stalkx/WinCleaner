@@ -17,6 +17,15 @@ use std::path::{Path, PathBuf};
 use crate::browsers::running_processes;
 use crate::scanner::{CategoryFilter, CategorySafety, CleanupCategory};
 
+pub mod discovery;
+pub mod icon;
+pub use discovery::{
+    AppFilter, AppSort, AppStatus, Application, DiscoveryReport, InstallKind, InstallScope,
+    LeftoverCandidate, LeftoverConfidence, LeftoverReport, UninstallInfo, UninstallKind, discover,
+    filter_sort, find_leftovers, uninstall_launch,
+};
+pub use icon::{RgbaIcon, load_icon};
+
 /// Chromium cache folders used by Electron-based applications.
 pub const CHROMIUM_CACHE_FOLDERS: &[&str] = &["Cache", "Code Cache", "GPUCache"];
 
@@ -31,6 +40,8 @@ pub enum AppKind {
     Steam,
     EpicGames,
     Telegram,
+    Spotify,
+    Teams,
 }
 
 /// Where an application keeps its data by default.
@@ -42,7 +53,7 @@ enum AppLocation {
 }
 
 impl AppKind {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 10] = [
         Self::Discord,
         Self::DiscordPtb,
         Self::DiscordCanary,
@@ -51,6 +62,8 @@ impl AppKind {
         Self::Steam,
         Self::EpicGames,
         Self::Telegram,
+        Self::Spotify,
+        Self::Teams,
     ];
 
     pub const fn id(self) -> &'static str {
@@ -63,6 +76,8 @@ impl AppKind {
             Self::Steam => "steam",
             Self::EpicGames => "epic-games",
             Self::Telegram => "telegram",
+            Self::Spotify => "spotify",
+            Self::Teams => "teams",
         }
     }
 
@@ -76,6 +91,8 @@ impl AppKind {
             Self::Steam => "Steam",
             Self::EpicGames => "Epic Games Launcher",
             Self::Telegram => "Telegram Desktop",
+            Self::Spotify => "Spotify",
+            Self::Teams => "Microsoft Teams",
         }
     }
 
@@ -90,6 +107,8 @@ impl AppKind {
             Self::Steam => &["steam.exe", "steamwebhelper.exe"],
             Self::EpicGames => &["epicgameslauncher.exe"],
             Self::Telegram => &["telegram.exe"],
+            Self::Spotify => &["spotify.exe"],
+            Self::Teams => &["teams.exe", "ms-teams.exe", "msteams.exe"],
         }
     }
 
@@ -104,6 +123,8 @@ impl AppKind {
             Self::Steam => ("Steam", AppLocation::ProgramFiles),
             Self::EpicGames => ("EpicGamesLauncher", AppLocation::Local),
             Self::Telegram => ("Telegram Desktop", AppLocation::Roaming),
+            Self::Spotify => ("Spotify", AppLocation::Local),
+            Self::Teams => ("Microsoft/Teams", AppLocation::Roaming),
         }
     }
 
@@ -125,6 +146,8 @@ impl AppKind {
                 "Saved/webcache_4430",
             ],
             Self::Telegram => &["tdata/user_data/cache"],
+            Self::Spotify => &["Storage", "Browser/Cache"],
+            Self::Teams => &["Cache", "Code Cache", "GPUCache"],
         }
     }
 
@@ -138,6 +161,8 @@ impl AppKind {
             Self::Steam => "Rebuildable launcher, library, and shader cache.",
             Self::EpicGames => "Rebuildable launcher web cache.",
             Self::Telegram => "Rebuildable cached media.",
+            Self::Spotify => "Rebuildable streamed-audio and web cache.",
+            Self::Teams => "Rebuildable Teams web and GPU cache.",
         }
     }
 
@@ -161,7 +186,68 @@ impl AppKind {
             Self::Telegram => {
                 "Cached media only. Chats, account data, session files, and saved downloads are never included."
             }
+            Self::Spotify => {
+                "Cache-only. Account data, playlists, downloads you keep offline, and saved music files are never included."
+            }
+            Self::Teams => {
+                "Cache-only. Chats, files, meetings, account data, and sign-in state are never included."
+            }
         }
+    }
+
+    /// Match a detected display name to a supported cleanup profile.
+    ///
+    /// Matching is deliberately conservative: only well-known names and the
+    /// publisher-qualified variants Windows reports are accepted.
+    pub fn from_display_name(name: &str) -> Option<Self> {
+        let lower = name.to_ascii_lowercase();
+        let has = |needle: &str| lower.contains(needle);
+        if has("discord") {
+            if has("canary") {
+                return Some(Self::DiscordCanary);
+            }
+            if has("ptb") {
+                return Some(Self::DiscordPtb);
+            }
+            return Some(Self::Discord);
+        }
+        if has("visual studio code") || lower == "code" {
+            return Some(Self::VisualStudioCode);
+        }
+        if has("telegram") {
+            return Some(Self::Telegram);
+        }
+        if has("epic games") {
+            return Some(Self::EpicGames);
+        }
+        if has("spotify") {
+            return Some(Self::Spotify);
+        }
+        if has("steam") {
+            return Some(Self::Steam);
+        }
+        if has("slack") {
+            return Some(Self::Slack);
+        }
+        if has("microsoft teams") || lower == "teams" || has("teams classic") {
+            return Some(Self::Teams);
+        }
+        None
+    }
+
+    /// Existing cache roots for this application below explicit data roots.
+    pub fn cache_roots_in(self, roots: &AppRoots) -> Vec<PathBuf> {
+        let Some(base) = app_base(roots, self) else {
+            return Vec::new();
+        };
+        if !base.is_dir() {
+            return Vec::new();
+        }
+        self.cache_subfolders()
+            .iter()
+            .map(|folder| join_relative(&base, folder))
+            .filter(|folder| folder.is_dir())
+            .collect()
     }
 }
 
@@ -209,6 +295,7 @@ impl AppInstall {
 pub struct AppRoots {
     pub roaming_appdata: Option<PathBuf>,
     pub local_appdata: Option<PathBuf>,
+    pub program_data: Option<PathBuf>,
     pub program_files: Option<PathBuf>,
     pub program_files_x86: Option<PathBuf>,
 }
@@ -218,6 +305,9 @@ impl AppRoots {
         Self {
             roaming_appdata: env::var_os("APPDATA").map(PathBuf::from),
             local_appdata: env::var_os("LOCALAPPDATA").map(PathBuf::from),
+            program_data: env::var_os("ProgramData").map(PathBuf::from).or_else(|| {
+                env::var_os("SystemDrive").map(|drive| PathBuf::from(drive).join("ProgramData"))
+            }),
             program_files: env::var_os("ProgramFiles").map(PathBuf::from),
             program_files_x86: env::var_os("ProgramFiles(x86)").map(PathBuf::from),
         }
@@ -272,17 +362,28 @@ pub fn detect_in(roots: &AppRoots, running_processes: &HashSet<String>) -> Vec<A
 fn app_base(roots: &AppRoots, app: AppKind) -> Option<PathBuf> {
     let (folder, location) = app.base();
     match location {
-        AppLocation::Roaming => roots.roaming_appdata.as_ref().map(|base| base.join(folder)),
-        AppLocation::Local => roots.local_appdata.as_ref().map(|base| base.join(folder)),
+        AppLocation::Roaming => roots
+            .roaming_appdata
+            .as_ref()
+            .map(|base| join_relative(base, folder)),
+        AppLocation::Local => roots
+            .local_appdata
+            .as_ref()
+            .map(|base| join_relative(base, folder)),
         // Steam may be installed in either program-files location. Prefer the
         // 32-bit folder, then the 64-bit folder; never search other drives or
         // invent a library location.
         AppLocation::ProgramFiles => roots
             .program_files_x86
             .as_ref()
-            .map(|base| base.join(folder))
+            .map(|base| join_relative(base, folder))
             .filter(|path| path.is_dir())
-            .or_else(|| roots.program_files.as_ref().map(|base| base.join(folder))),
+            .or_else(|| {
+                roots
+                    .program_files
+                    .as_ref()
+                    .map(|base| join_relative(base, folder))
+            }),
     }
 }
 
@@ -329,6 +430,7 @@ mod tests {
         AppRoots {
             roaming_appdata: Some(base.join("roaming")),
             local_appdata: Some(base.join("local")),
+            program_data: Some(base.join("program-data")),
             program_files: Some(base.join("program-files")),
             program_files_x86: Some(base.join("program-files-x86")),
         }
