@@ -925,6 +925,7 @@ Scan, review, and clean in one place. Nothing is removed without your approval. 
 Preview result ||| Результат предпросмотра
 The next step starts permanent deletion. The preview itself is always required. ||| Следующий шаг запускает безвозвратное удаление. Сам предпросмотр обязателен всегда.
 Scan results ||| Результаты сканирования
+Categories ||| Категории
 Select the categories to clean. Safe categories start selected; sensitive categories start off. ||| Выберите категории для очистки. Безопасные категории выбраны по умолчанию, чувствительные — нет.
 ClearWin measures these approved locations only. ||| ClearWin измеряет только эти одобренные расположения.
 Clean selected ||| Очистить выбранное

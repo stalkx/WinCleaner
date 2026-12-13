@@ -479,7 +479,7 @@ scanning never block the first frame.
 
 ```
 AppWindow (ui/app-window.slint)
-├── Theme global (ui/theme.slint)        design tokens, palette, radii
+├── Theme global (ui/theme.slint)        palette, spacing, type, radii
 ├── Sidebar (ui/sidebar.slint)           navigation + portability badge
 └── page router (integer current-page)
     ├── 0 DashboardPage                  real system, volume data, last scan
@@ -498,6 +498,17 @@ AppWindow (ui/app-window.slint)
 
 - `Theme.dark` is the single switch for both palettes; changing it repaints the
   whole interface.
+- `ui/theme.slint` is the single source for visual tokens: a quiet graphite
+  surface palette, one desaturated slate-blue accent, 4px spacing steps
+  (`space-1`…`space-9`), 10/8/6px panel/control radii, 36/30/40px control
+  heights, and the shared type scale. Borders stay at exactly one pixel; the
+  interface uses no gradients or drop shadows.
+- Interactive primitives in `ui/components.slint` share hover, pressed, and
+  keyboard-focus feedback. The accent marks selection, primary actions, and
+  focus; rows and secondary controls stay neutral. List rows sit directly on
+  the card surface, using tint for hover and selection instead of nested
+  bordered cards. `TextField` provides the single-line search field with an
+  accent focus border and a translated placeholder.
 - Vector icons are Slint `Path` elements (`ui/icons.slint`); there are no image
   assets to load.
 - The route is an `in-out` integer held by `AppWindow`. Pages receive callbacks

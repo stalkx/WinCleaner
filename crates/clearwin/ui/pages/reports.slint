@@ -30,14 +30,14 @@ component ReportMetric inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: root.tone;
-            font-size: 24px;
+            font-size: Theme.font-stat;
             font-weight: 600;
             vertical-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             font-weight: 500;
         }
     }
@@ -70,7 +70,7 @@ export component ReportsPage inherits PageScroll {
 
     // Header
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         PageHeader {
             eyebrow: "REPORTS";
@@ -95,23 +95,23 @@ export component ReportsPage inherits PageScroll {
 
     // Status hero
     Rectangle {
-        border-radius: 18px;
+        border-radius: Theme.radius;
         background: Theme.surface;
         border-width: 1px;
         border-color: Theme.border;
         clip: true;
 
         HorizontalLayout {
-            padding: 22px;
-            spacing: 22px;
+            padding: Theme.space-5;
+            spacing: Theme.space-5;
 
             VerticalLayout {
                 horizontal-stretch: 1;
-                spacing: 7px;
+                spacing: Theme.space-2;
 
                 HorizontalLayout {
                     alignment: start;
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
                     Rectangle {
                         width: 7px;
@@ -122,7 +122,7 @@ export component ReportsPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, root.status);
                         color: root.generating ? Theme.warning : Theme.accent;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-weight: 600;
                         letter-spacing: 1.4px;
                     }
@@ -136,7 +136,7 @@ export component ReportsPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.headline);
                     color: Theme.text;
-                    font-size: 22px;
+                    font-size: Theme.font-title;
                     font-weight: 600;
                     wrap: word-wrap;
                 }
@@ -144,7 +144,7 @@ export component ReportsPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.detail);
                     color: Theme.text-muted;
-                    font-size: 12px;
+                    font-size: Theme.font-body;
                     wrap: word-wrap;
                     max-width: 630px;
                 }
@@ -152,7 +152,7 @@ export component ReportsPage inherits PageScroll {
                 Rectangle { height: 2px; }
 
                 HorizontalLayout {
-                    spacing: 24px;
+                    spacing: Theme.space-6;
                     ReportMetric {
                         value: root.records-text;
                         label: "Recorded operations";
@@ -175,14 +175,14 @@ export component ReportsPage inherits PageScroll {
                 if root.coverage-text != "" : Text {
                     text: Tr.tr(Tr.ru, root.coverage-text);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
 
                 Text {
                     text: Tr.tr(Tr.ru, "Last cleanup:") + " " + Tr.tr(Tr.ru, root.last-cleanup-text);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
             }
@@ -194,21 +194,21 @@ export component ReportsPage inherits PageScroll {
             }
 
             Rectangle {
-                width: 250px;
+                width: Theme.side-column;
                 background: transparent;
 
                 VerticalLayout {
                     padding: 0px;
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     alignment: start;
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: Theme.space-2;
                         cross-axis-alignment: center;
                         Rectangle {
                             width: 26px;
                             height: 26px;
-                            border-radius: 8px;
+                            border-radius: Theme.radius-sm;
                             background: Theme.accent;
                             AppIcon {
                                 x: 5px;
@@ -222,14 +222,14 @@ export component ReportsPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, "Straight from the journal");
                             color: Theme.text;
-                            font-size: 13px;
+                            font-size: Theme.font-lead;
                             font-weight: 600;
                         }
                     }
                     Text {
                         text: Tr.tr(Tr.ru, "Reports contain only operations ClearWin actually recorded. Missing or malformed journal lines are skipped, never invented.");
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         wrap: word-wrap;
                     }
                     Bullet { text: Tr.tr(Tr.ru, "No scripts or remote resources"); }
@@ -246,12 +246,12 @@ export component ReportsPage inherits PageScroll {
         subtitle: "Choose a format, then write a dated file into the reports folder.";
 
         HorizontalLayout {
-            spacing: 10px;
+            spacing: Theme.space-2;
             cross-axis-alignment: center;
             Text {
                 text: Tr.tr(Tr.ru, "Format");
                 color: Theme.text-secondary;
-                font-size: 12px;
+                font-size: Theme.font-body;
                 font-weight: 600;
             }
             ChoiceChip {
@@ -276,7 +276,7 @@ export component ReportsPage inherits PageScroll {
         Divider {}
 
         HorizontalLayout {
-            spacing: 10px;
+            spacing: Theme.space-2;
             cross-axis-alignment: center;
             AppIcon {
                 source: Icons.folder;
@@ -286,7 +286,7 @@ export component ReportsPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, root.reports-dir);
                 color: Theme.text-muted;
-                font-size: 11px;
+                font-size: Theme.font-small;
                 horizontal-stretch: 1;
                 overflow: elide;
             }
@@ -302,7 +302,7 @@ export component ReportsPage inherits PageScroll {
         if root.last-generated != "" : Text {
             text: Tr.tr(Tr.ru, root.last-generated);
             color: Theme.text-secondary;
-            font-size: 11px;
+            font-size: Theme.font-small;
             wrap: word-wrap;
         }
     }
@@ -319,20 +319,18 @@ export component ReportsPage inherits PageScroll {
         }
 
         for row in root.reports : Rectangle {
-            border-radius: 12px;
-            background: Theme.surface-raised;
-            border-width: 1px;
-            border-color: Theme.border;
+            border-radius: Theme.radius-sm;
+            background: transparent;
 
             HorizontalLayout {
-                padding: 13px;
-                spacing: 12px;
+                padding: Theme.space-3;
+                spacing: Theme.space-3;
                 cross-axis-alignment: center;
 
                 Rectangle {
                     width: 34px;
                     height: 34px;
-                    border-radius: 9px;
+                    border-radius: Theme.radius-sm;
                     background: Theme.accent-soft;
                     AppIcon {
                         x: 8px;
@@ -349,7 +347,7 @@ export component ReportsPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, row.name);
                         color: Theme.text;
-                        font-size: 12px;
+                        font-size: Theme.font-body;
                         font-weight: 600;
                         font-family: "Cascadia Mono";
                         overflow: elide;
@@ -357,7 +355,7 @@ export component ReportsPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, row.when);
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                     }
                 }
 
@@ -370,7 +368,7 @@ export component ReportsPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, row.size);
                     color: Theme.text-secondary;
-                    font-size: 11px;
+                    font-size: Theme.font-small;
                     font-weight: 600;
                     width: 72px;
                     horizontal-alignment: right;
@@ -392,7 +390,7 @@ export component ReportsPage inherits PageScroll {
         title: "What a report contains";
         subtitle: "Everything is derived from files ClearWin already stores locally.";
         VerticalLayout {
-            spacing: 8px;
+            spacing: Theme.space-2;
             Bullet { text: Tr.tr(Tr.ru, "Every valid line in the operation journal, newest first."); }
             Bullet { text: Tr.tr(Tr.ru, "Summary counts for scans, cleanups, dry runs, startup changes, and failures."); }
             Bullet { text: Tr.tr(Tr.ru, "The last cleanup report, including per-category totals and skip reasons."); }
@@ -400,14 +398,14 @@ export component ReportsPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, "A report is an audit record, not a backup or rollback journal. It cannot restore removed files, and it never includes file contents.");
                 color: Theme.text-muted;
-                font-size: 11px;
+                font-size: Theme.font-small;
                 wrap: word-wrap;
             }
         }
     }
 
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         AppIcon {
             source: Icons.shield;
@@ -417,7 +415,7 @@ export component ReportsPage inherits PageScroll {
         Text {
             text: Tr.tr(Tr.ru, "Reports are generated locally and written only to the ClearWin data folder. No network request is made.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
             horizontal-stretch: 1;
         }

@@ -30,14 +30,14 @@ component Metric inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: Theme.text;
-            font-size: 24px;
+            font-size: Theme.font-stat;
             font-weight: 600;
             vertical-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             font-weight: 450;
         }
     }
@@ -66,7 +66,7 @@ export component DashboardPage inherits PageScroll {
 
     // Header
     HorizontalLayout {
-        spacing: 12px;
+        spacing: Theme.space-3;
         cross-axis-alignment: center;
         PageHeader {
             eyebrow: "OVERVIEW";
@@ -86,22 +86,22 @@ export component DashboardPage inherits PageScroll {
     // Hero: primary action + safety guarantees, separated by a quiet rule
     // rather than a card nested inside another card.
     Rectangle {
-        border-radius: 18px;
+        border-radius: Theme.radius;
         background: Theme.surface;
         border-width: 1px;
         border-color: Theme.border;
         clip: true;
 
         HorizontalLayout {
-            padding: 26px;
-            spacing: 28px;
+            padding: Theme.space-6;
+            spacing: Theme.space-6;
 
             VerticalLayout {
                 horizontal-stretch: 1;
-                spacing: 7px;
+                spacing: Theme.space-2;
 
                 HorizontalLayout {
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
                     Rectangle {
                         width: 6px;
@@ -112,7 +112,7 @@ export component DashboardPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, "CLEANUP");
                         color: Theme.accent;
-                        font-size: 9px;
+                        font-size: Theme.font-micro;
                         font-weight: 600;
                         letter-spacing: 1.7px;
                     }
@@ -120,14 +120,14 @@ export component DashboardPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, "See what can be safely reclaimed");
                     color: Theme.text;
-                    font-size: 26px;
+                    font-size: Theme.font-display;
                     font-weight: 600;
                     wrap: word-wrap;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, "Scan approved temporary locations and caches, measure recoverable space, then review every item before anything is removed.");
                     color: Theme.text-muted;
-                    font-size: 12px;
+                    font-size: Theme.font-body;
                     wrap: word-wrap;
                     max-width: 560px;
                 }
@@ -135,7 +135,7 @@ export component DashboardPage inherits PageScroll {
                 Rectangle { height: 8px; }
 
                 HorizontalLayout {
-                    spacing: 40px;
+                    spacing: Theme.space-8;
                     Metric {
                         value: root.reclaimable-text;
                         label: "Recoverable";
@@ -154,7 +154,7 @@ export component DashboardPage inherits PageScroll {
 
                 HorizontalLayout {
                     alignment: start;
-                    spacing: 10px;
+                    spacing: Theme.space-2;
                     PrimaryButton {
                         label: "Open cleanup";
                         clicked => { root.navigate(1); }
@@ -169,18 +169,18 @@ export component DashboardPage inherits PageScroll {
             }
 
             VerticalLayout {
-                width: 248px;
-                spacing: 10px;
+                width: Theme.side-column;
+                spacing: Theme.space-2;
                 alignment: start;
 
                 HorizontalLayout {
                     vertical-stretch: 0;
-                    spacing: 9px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
                     Rectangle {
                         width: 30px;
                         height: 30px;
-                        border-radius: 9px;
+                        border-radius: Theme.radius-sm;
                         background: Theme.accent-soft;
                         AppIcon {
                             x: 7px;
@@ -194,7 +194,7 @@ export component DashboardPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, "Safety first");
                         color: Theme.text;
-                        font-size: 12.5px;
+                        font-size: Theme.font-lead;
                         font-weight: 600;
                     }
                 }
@@ -202,7 +202,7 @@ export component DashboardPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, "Policies enforced by the core engine — not just the interface.");
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                     vertical-stretch: 0;
                 }
@@ -219,7 +219,7 @@ export component DashboardPage inherits PageScroll {
 
     // Storage + system
     HorizontalLayout {
-        spacing: 20px;
+        spacing: Theme.space-5;
 
         Card {
             horizontal-stretch: 3;
@@ -227,7 +227,7 @@ export component DashboardPage inherits PageScroll {
             subtitle: "Live capacity of every detected volume";
 
             VerticalLayout {
-                spacing: 16px;
+                spacing: Theme.space-4;
 
                 if root.disks.length == 0 : EmptyState {
                     icon: Icons.disk;
@@ -236,23 +236,23 @@ export component DashboardPage inherits PageScroll {
                 }
 
                 for disk in root.disks : VerticalLayout {
-                    spacing: 7px;
+                    spacing: Theme.space-2;
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: Theme.space-2;
                         cross-axis-alignment: center;
 
                         Text {
                             text: Tr.tr(Tr.ru, disk.mount);
                             color: Theme.text;
-                            font-size: 13px;
+                            font-size: Theme.font-lead;
                             font-weight: 600;
                             vertical-alignment: center;
                         }
                         if disk.name != "" && disk.name != disk.mount : Text {
                             text: Tr.tr(Tr.ru, disk.name);
                             color: Theme.text-muted;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                             vertical-alignment: center;
                         }
                         Badge {
@@ -269,7 +269,7 @@ export component DashboardPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, disk.free + " free of " + disk.total);
                             color: Theme.text-secondary;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                             vertical-alignment: center;
                         }
                     }
@@ -282,29 +282,29 @@ export component DashboardPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, disk.file-system != "" ? disk.file-system : "Unknown filesystem");
                             color: Theme.text-muted;
-                            font-size: 10px;
+                            font-size: Theme.font-caption;
                         }
                         Rectangle { horizontal-stretch: 1; }
                         Text {
                             text: Tr.tr(Tr.ru, disk.used-percent >= 90.0 ? "Running low on space" : "Healthy capacity");
                             color: disk.used-percent >= 90.0 ? Theme.warning : Theme.text-muted;
-                            font-size: 10px;
+                            font-size: Theme.font-caption;
                         }
                     }
                 }
 
                 if root.disks.length > 1 : VerticalLayout {
-                    spacing: 7px;
+                    spacing: Theme.space-2;
 
                     Divider {}
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: Theme.space-2;
                         cross-axis-alignment: center;
                         Text {
                             text: Tr.tr(Tr.ru, "All fixed volumes");
                             color: Theme.text-secondary;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                             font-weight: 600;
                             vertical-alignment: center;
                         }
@@ -312,7 +312,7 @@ export component DashboardPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, root.fixed-storage-text);
                             color: Theme.text-muted;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                             vertical-alignment: center;
                         }
                     }
@@ -322,7 +322,7 @@ export component DashboardPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, "Removable drives are listed above but excluded from this summary. ClearWin reads capacity only — it does not index personal files here.");
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         wrap: word-wrap;
                     }
                 }
@@ -335,7 +335,7 @@ export component DashboardPage inherits PageScroll {
             subtitle: "Reported by Windows at capture time";
 
             VerticalLayout {
-                spacing: 8px;
+                spacing: Theme.space-2;
 
                 InfoRow { label: "Operating system"; value: root.os-name; }
                 InfoRow { label: "OS version"; value: root.os-version; }
@@ -354,7 +354,7 @@ export component DashboardPage inherits PageScroll {
                 Divider {}
 
                 HorizontalLayout {
-                    spacing: 7px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
                     AppIcon {
                         source: Icons.refresh;
@@ -364,7 +364,7 @@ export component DashboardPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, "Values refresh on demand");
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                     }
                 }
             }
@@ -388,9 +388,9 @@ export component DashboardPage inherits PageScroll {
                 spacing: 0px;
                 Divider {}
                 HorizontalLayout {
-                    padding-top: 10px;
-                    padding-bottom: 10px;
-                    spacing: 12px;
+                    padding-top: Theme.space-2;
+                    padding-bottom: Theme.space-2;
+                    spacing: Theme.space-3;
                     cross-axis-alignment: center;
 
                     Rectangle {
@@ -405,20 +405,20 @@ export component DashboardPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, item.title);
                             color: Theme.text;
-                            font-size: 13px;
+                            font-size: Theme.font-lead;
                             font-weight: 600;
                         }
                         if item.detail != "" : Text {
                             text: Tr.tr(Tr.ru, item.detail);
                             color: Theme.text-muted;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                             overflow: elide;
                         }
                     }
                     Text {
                         text: Tr.tr(Tr.ru, item.when);
                         color: Theme.text-muted;
-                        font-size: 11px;
+                        font-size: Theme.font-small;
                         vertical-alignment: center;
                     }
                 }
@@ -427,7 +427,7 @@ export component DashboardPage inherits PageScroll {
     }
 
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         AppIcon {
             source: Icons.shield;
@@ -437,7 +437,7 @@ export component DashboardPage inherits PageScroll {
         Text {
             text: Tr.tr(Tr.ru, "ClearWin inspects only approved temporary locations. Windows, Program Files, and personal folders are protected by policy.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
             horizontal-stretch: 1;
         }

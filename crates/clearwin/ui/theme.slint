@@ -14,7 +14,7 @@ export global Theme {
     out property <color> hover: dark ? #232a33 : #e8ebef;
     out property <color> track: dark ? rgba(255, 255, 255, 0.07) : rgba(20, 25, 34, 0.07);
 
-    // Lines
+    // Lines. Every border in the interface is exactly one pixel.
     out property <color> border: dark ? rgba(255, 255, 255, 0.08) : rgba(20, 25, 34, 0.10);
     out property <color> border-strong: dark ? rgba(255, 255, 255, 0.15) : rgba(20, 25, 34, 0.17);
 
@@ -23,7 +23,7 @@ export global Theme {
     out property <color> text-secondary: dark ? #c2c8d0 : #4c545f;
     out property <color> text-muted: dark ? #858d99 : #7a828e;
 
-    // Accent: a muted slate blue, used for primary actions and focus only.
+    // Accent: a muted slate blue for primary actions, selection, and focus.
     out property <color> accent: dark ? #93a9c6 : #3e5c7c;
     out property <color> accent-strong: dark ? #aec1d8 : #2f4864;
     out property <color> accent-text: dark ? #0d141d : #ffffff;
@@ -39,10 +39,54 @@ export global Theme {
     out property <color> info: dark ? #8fb4dd : #356089;
     out property <color> info-soft: dark ? rgba(143, 180, 221, 0.13) : rgba(53, 96, 137, 0.08);
 
-    // Geometry
-    out property <length> radius: 12px;
+    // Theme preview samples. These are data for the Settings illustration, not
+    // surfaces used by the live interface, so both variants stay available at
+    // once while `dark` toggles the real window.
+    out property <color> preview-bg-dark: #0e1013;
+    out property <color> preview-bg-light: #f3f4f6;
+    out property <color> preview-line-dark: rgba(255, 255, 255, 0.16);
+    out property <color> preview-line-light: rgba(15, 23, 42, 0.14);
+    out property <color> preview-text-dark: rgba(255, 255, 255, 0.55);
+    out property <color> preview-text-light: rgba(15, 23, 42, 0.50);
+    out property <color> preview-accent-dark: #93a9c6;
+    out property <color> preview-accent-light: #3e5c7c;
+
+    // Geometry. Panels stop at 10px, controls at 6px. The only pill is the toggle.
+    out property <length> radius: 10px;
     out property <length> radius-sm: 8px;
     out property <length> radius-xs: 6px;
-    out property <length> page-padding: 34px;
-    out property <length> sidebar-width: 234px;
+
+    // Spacing: one 4px scale for every gap, padding, and inset.
+    out property <length> space-1: 4px;
+    out property <length> space-2: 8px;
+    out property <length> space-3: 12px;
+    out property <length> space-4: 16px;
+    out property <length> space-5: 20px;
+    out property <length> space-6: 24px;
+    out property <length> space-7: 32px;
+    out property <length> space-8: 40px;
+    out property <length> space-9: 48px;
+
+    // Desktop control heights.
+    out property <length> control-height: 36px;
+    out property <length> control-height-sm: 30px;
+    out property <length> control-height-lg: 40px;
+
+    // Type scale used by shared primitives.
+    out property <length> font-micro: 9px;
+    out property <length> font-caption: 10px;
+    out property <length> font-small: 11px;
+    out property <length> font-body: 12px;
+    out property <length> font-lead: 13px;
+    out property <length> font-heading: 14px;
+    out property <length> font-subhead: 18px;
+    out property <length> font-metric: 20px;
+    out property <length> font-title: 22px;
+    out property <length> font-stat: 24px;
+    out property <length> font-display: 28px;
+
+    // Page frame.
+    out property <length> page-padding: 32px;
+    out property <length> sidebar-width: 232px;
+    out property <length> side-column: 248px;
 }

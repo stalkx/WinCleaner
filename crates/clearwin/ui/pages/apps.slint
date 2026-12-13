@@ -21,6 +21,7 @@ import {
     PageScroll,
     PrimaryButton,
     SecondaryButton,
+    TextField,
     UsageBar,
 } from "../components.slint";
 import { Tr } from "../tr.slint";
@@ -38,63 +39,15 @@ component AppMetric inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: Theme.text;
-            font-size: 24px;
+            font-size: Theme.font-stat;
             font-weight: 600;
             vertical-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             font-weight: 500;
-        }
-    }
-}
-
-component AppSearchField inherits Rectangle {
-    in-out property <string> text;
-    in property <string> placeholder: "Search applications";
-    callback edited(string);
-
-    height: 34px;
-    border-radius: 9px;
-    background: Theme.surface-raised;
-    border-width: 1px;
-    border-color: Theme.border;
-
-    HorizontalLayout {
-        padding-left: 11px;
-        padding-right: 11px;
-        spacing: 8px;
-        alignment: center;
-        cross-axis-alignment: center;
-        AppIcon {
-            source: Icons.search;
-            size: 14px;
-            color: Theme.text-muted;
-        }
-        Rectangle {
-            horizontal-stretch: 1;
-            TextInput {
-                width: parent.width;
-                height: parent.height;
-                text <=> root.text;
-                edited => { root.edited(root.text); }
-                color: Theme.text;
-                font-size: 12px;
-                single-line: true;
-                vertical-alignment: center;
-                accessible-label: Tr.tr(Tr.ru, root.placeholder);
-            }
-            if root.text == "" : Text {
-                x: 0;
-                y: (parent.height - self.height) / 2;
-                text: Tr.tr(Tr.ru, root.placeholder);
-                color: Theme.text-muted;
-                font-size: 12px;
-                vertical-alignment: center;
-                accessible-role: none;
-            }
         }
     }
 }
@@ -106,10 +59,8 @@ component AppGlyph inherits Rectangle {
 
     width: size;
     height: size;
-    border-radius: 9px;
-    background: Theme.surface-raised;
-    border-width: 1px;
-    border-color: Theme.border;
+    border-radius: Theme.radius-sm;
+    background: Theme.track;
     clip: true;
 
     if root.has-icon : Image {
@@ -133,17 +84,15 @@ component AppListCard inherits Rectangle {
     callback selected();
 
     height: 60px;
-    border-radius: 12px;
-    background: entry.selected ? Theme.accent-soft : (touch.has-hover ? Theme.hover : Theme.surface-raised);
-    border-width: 1px;
-    border-color: entry.selected ? Theme.accent : Theme.border;
+    border-radius: Theme.radius-sm;
+    background: entry.selected ? Theme.accent-soft : (touch.pressed ? Theme.track : (touch.has-hover ? Theme.hover : transparent));
     animate background { duration: 110ms; }
 
     HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
-        spacing: 11px;
-        alignment: center;
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-3;
+        spacing: Theme.space-3;
+        alignment: start;
         cross-axis-alignment: center;
 
         AppGlyph {
@@ -158,14 +107,14 @@ component AppListCard inherits Rectangle {
             Text {
                 text: Tr.tr(Tr.ru, entry.name);
                 color: Theme.text;
-                font-size: 12.5px;
+                font-size: Theme.font-lead;
                 font-weight: 600;
                 overflow: elide;
             }
             Text {
                 text: Tr.tr(Tr.ru, entry.publisher + " · " + entry.version);
                 color: Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 overflow: elide;
             }
         }
@@ -188,17 +137,17 @@ component AppListCard inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, entry.size);
             color: Theme.text-secondary;
-            font-size: 11px;
+            font-size: Theme.font-small;
             font-weight: 550;
-            width: 88px;
+            width: 104px;
             horizontal-alignment: right;
             overflow: elide;
         }
         Text {
             text: Tr.tr(Tr.ru, entry.install-date);
             color: Theme.text-muted;
-            font-size: 10px;
-            width: 86px;
+            font-size: Theme.font-caption;
+            width: 160px;
             horizontal-alignment: right;
             overflow: elide;
         }
@@ -217,18 +166,18 @@ component AppGridCard inherits Rectangle {
     callback selected();
 
     min-height: 132px;
-    border-radius: 12px;
-    background: entry.selected ? Theme.accent-soft : (touch.has-hover ? Theme.hover : Theme.surface-raised);
+    border-radius: Theme.radius;
+    background: entry.selected ? Theme.accent-soft : (touch.pressed ? Theme.track : (touch.has-hover ? Theme.hover : Theme.surface-raised));
     border-width: 1px;
     border-color: entry.selected ? Theme.accent : Theme.border;
     animate background { duration: 110ms; }
 
     VerticalLayout {
-        padding: 13px;
-        spacing: 8px;
+        padding: Theme.space-3;
+        spacing: Theme.space-2;
 
         HorizontalLayout {
-            spacing: 10px;
+            spacing: Theme.space-2;
             cross-axis-alignment: center;
             AppGlyph {
                 source: entry.icon;
@@ -241,14 +190,14 @@ component AppGridCard inherits Rectangle {
                 Text {
                     text: Tr.tr(Tr.ru, entry.name);
                     color: Theme.text;
-                    font-size: 13px;
+                    font-size: Theme.font-lead;
                     font-weight: 600;
                     overflow: elide;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, entry.publisher);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     overflow: elide;
                 }
             }
@@ -276,7 +225,7 @@ component AppGridCard inherits Rectangle {
             Text {
                 text: Tr.tr(Tr.ru, entry.size);
                 color: Theme.text-secondary;
-                font-size: 11px;
+                font-size: Theme.font-small;
                 font-weight: 550;
             }
         }
@@ -284,7 +233,7 @@ component AppGridCard inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, entry.version + " · " + entry.install-date);
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             overflow: elide;
         }
     }
@@ -300,14 +249,12 @@ component AppLeftoverCard inherits Rectangle {
     in property <AppLeftoverRow> entry;
     callback open(string);
 
-    border-radius: 10px;
-    background: Theme.bg;
-    border-width: 1px;
-    border-color: Theme.border;
+    border-radius: Theme.radius-sm;
+    background: transparent;
 
     HorizontalLayout {
-        padding: 10px;
-        spacing: 10px;
+        padding: Theme.space-2;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
 
         AppIcon {
@@ -321,14 +268,14 @@ component AppLeftoverCard inherits Rectangle {
             Text {
                 text: Tr.tr(Tr.ru, entry.name);
                 color: Theme.text;
-                font-size: 11.5px;
+                font-size: Theme.font-body;
                 font-weight: 600;
                 overflow: elide;
             }
             Text {
                 text: Tr.tr(Tr.ru, entry.origin) + " · " + entry.path;
                 color: Theme.text-muted;
-                font-size: 9.5px;
+                font-size: Theme.font-caption;
                 overflow: elide;
             }
         }
@@ -340,7 +287,7 @@ component AppLeftoverCard inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, entry.size);
             color: Theme.text-secondary;
-            font-size: 11px;
+            font-size: Theme.font-small;
             font-weight: 550;
             horizontal-alignment: right;
             width: 72px;
@@ -375,16 +322,16 @@ component AppDetailPanel inherits Rectangle {
     callback open-leftover(string);
 
     background: Theme.surface;
-    border-radius: 16px;
+    border-radius: Theme.radius;
     border-width: 1px;
     border-color: Theme.border;
 
     VerticalLayout {
-        padding: 18px;
-        spacing: 14px;
+        padding: Theme.space-4;
+        spacing: Theme.space-3;
 
         HorizontalLayout {
-            spacing: 13px;
+            spacing: Theme.space-3;
             cross-axis-alignment: center;
             AppGlyph {
                 source: detail.icon;
@@ -397,14 +344,14 @@ component AppDetailPanel inherits Rectangle {
                 Text {
                     text: Tr.tr(Tr.ru, detail.name);
                     color: Theme.text;
-                    font-size: 18px;
+                    font-size: Theme.font-subhead;
                     font-weight: 600;
                     overflow: elide;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, detail.publisher + " · " + detail.version);
                     color: Theme.text-muted;
-                    font-size: 11px;
+                    font-size: Theme.font-small;
                     overflow: elide;
                 }
             }
@@ -423,12 +370,12 @@ component AppDetailPanel inherits Rectangle {
         if detail.status-note != "" : Text {
             text: Tr.tr(Tr.ru, detail.status-note);
             color: Theme.warning;
-            font-size: 10.5px;
+            font-size: Theme.font-small;
             wrap: word-wrap;
         }
 
         HorizontalLayout {
-            spacing: 24px;
+            spacing: Theme.space-6;
 
             VerticalLayout {
                 horizontal-stretch: 1;
@@ -451,7 +398,7 @@ component AppDetailPanel inherits Rectangle {
         }
 
         HorizontalLayout {
-            spacing: 9px;
+            spacing: Theme.space-2;
             cross-axis-alignment: center;
             SecondaryButton {
                 min-width: 148px;
@@ -475,7 +422,7 @@ component AppDetailPanel inherits Rectangle {
             if detail.cleanup-supported : Text {
                 text: Tr.tr(Tr.ru, detail.running ? "Close this application before cleaning its cache." : "Cache cleanup is available in the cache section below.");
                 color: detail.running ? Theme.warning : Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 wrap: word-wrap;
                 max-width: 280px;
             }
@@ -484,41 +431,41 @@ component AppDetailPanel inherits Rectangle {
         if !detail.uninstall-enabled : Text {
             text: Tr.tr(Tr.ru, "Windows does not record a usable uninstall command for this entry. ClearWin never deletes the install folder as a substitute.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
         }
 
         if uninstall-status != "" : Text {
             text: Tr.tr(Tr.ru, uninstall-status);
             color: Theme.text-secondary;
-            font-size: 10.5px;
+            font-size: Theme.font-small;
             wrap: word-wrap;
         }
 
         if uninstall-confirming : Rectangle {
-            border-radius: 12px;
+            border-radius: Theme.radius;
             background: Theme.danger-soft;
             border-width: 1px;
             border-color: Theme.danger;
 
             VerticalLayout {
-                padding: 13px;
-                spacing: 9px;
+                padding: Theme.space-3;
+                spacing: Theme.space-2;
                 Text {
                     text: Tr.tr(Tr.ru, "This uses the official Windows uninstall mechanism. ClearWin does not delete the application folder itself.");
                     color: Theme.text-secondary;
-                    font-size: 10.5px;
+                    font-size: Theme.font-small;
                     wrap: word-wrap;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, detail.uninstall-command);
                     color: Theme.text-muted;
-                    font-size: 9.5px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                     font-family: "Cascadia Mono";
                 }
                 HorizontalLayout {
-                    spacing: 9px;
+                    spacing: Theme.space-2;
                     Rectangle { horizontal-stretch: 1; }
                     SecondaryButton {
                         min-width: 96px;
@@ -538,21 +485,21 @@ component AppDetailPanel inherits Rectangle {
         Divider { }
 
         VerticalLayout {
-            spacing: 9px;
+            spacing: Theme.space-2;
             HorizontalLayout {
-                spacing: 9px;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
                 Text {
                     text: Tr.tr(Tr.ru, "Leftovers after uninstall");
                     color: Theme.text;
-                    font-size: 12.5px;
+                    font-size: Theme.font-lead;
                     font-weight: 600;
                     horizontal-stretch: 1;
                 }
                 if leftovers-summary != "" : Text {
                     text: Tr.tr(Tr.ru, leftovers-summary);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                 }
                 if leftovers-scanning : SecondaryButton {
                     min-width: 96px;
@@ -569,13 +516,13 @@ component AppDetailPanel inherits Rectangle {
             if leftovers-status != "" : Text {
                 text: Tr.tr(Tr.ru, leftovers-status);
                 color: Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 wrap: word-wrap;
             }
             if !leftovers-ready && !leftovers-scanning : Text {
                 text: Tr.tr(Tr.ru, "Scans AppData (Local and Roaming), ProgramData, and the recorded install folder. Directories are proposed for review only; nothing is removed automatically.");
                 color: Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 wrap: word-wrap;
             }
             for leftover in leftovers : AppLeftoverCard {
@@ -585,7 +532,7 @@ component AppDetailPanel inherits Rectangle {
             if leftovers-ready && leftovers.length == 0 : Text {
                 text: Tr.tr(Tr.ru, "No leftover folders were found. Reviewing is complete for this application.");
                 color: Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 wrap: word-wrap;
             }
         }
@@ -687,7 +634,7 @@ export component AppsPage inherits PageScroll {
 
     // Header
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         PageHeader {
             eyebrow: "APPLICATIONS";
@@ -755,30 +702,30 @@ export component AppsPage inherits PageScroll {
 
     // Application management
     Rectangle {
-        border-radius: 18px;
+        border-radius: Theme.radius;
         background: Theme.surface;
         border-width: 1px;
         border-color: Theme.border;
 
         VerticalLayout {
-            padding: 16px;
-            spacing: 12px;
+            padding: Theme.space-4;
+            spacing: Theme.space-3;
 
             HorizontalLayout {
-                spacing: 10px;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
                 VerticalLayout {
                     spacing: 2px;
                     Text {
                         text: Tr.tr(Tr.ru, "Installed applications");
                         color: Theme.text;
-                        font-size: 15px;
+                        font-size: Theme.font-heading;
                         font-weight: 600;
                     }
                     Text {
                         text: Tr.tr(Tr.ru, root.catalog-detail);
                         color: Theme.text-muted;
-                        font-size: 10.5px;
+                        font-size: Theme.font-small;
                         wrap: word-wrap;
                         max-width: 620px;
                     }
@@ -787,22 +734,23 @@ export component AppsPage inherits PageScroll {
                 if root.catalog-detecting : Text {
                     text: Tr.tr(Tr.ru, root.catalog-status);
                     color: Theme.accent;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     font-weight: 600;
                     letter-spacing: 1.2px;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, root.catalog-count-text);
                     color: Theme.text-muted;
-                    font-size: 10.5px;
+                    font-size: Theme.font-small;
                 }
             }
 
             HorizontalLayout {
-                spacing: 8px;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
-                AppSearchField {
+                TextField {
                     horizontal-stretch: 1;
+                    icon: Icons.search;
                     text <=> root.catalog-search;
                     placeholder: "Search name, publisher, version, or path";
                     edited(value) => { root.catalog-search-changed(value); }
@@ -856,7 +804,7 @@ export component AppsPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, "Sort");
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                 }
                 ChoiceChip {
                     label: "Name";
@@ -905,7 +853,7 @@ export component AppsPage inherits PageScroll {
                 if root.catalog-rows.length == 0 : Text {
                     text: Tr.tr(Tr.ru, root.catalog-detecting ? "Reading installed applications…" : "No applications match the current search and filters.");
                     color: Theme.text-muted;
-                    font-size: 11px;
+                    font-size: Theme.font-small;
                     wrap: word-wrap;
                 }
                 for item in root.catalog-rows : AppListCard {
@@ -916,10 +864,10 @@ export component AppsPage inherits PageScroll {
             }
 
             if root.catalog-view == "grid" : HorizontalLayout {
-                spacing: 8px;
+                spacing: Theme.space-2;
                 VerticalLayout {
                     horizontal-stretch: 1;
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     for item in root.catalog-grid-a : AppGridCard {
                         entry: item;
                         busy: root.catalog-detecting;
@@ -928,7 +876,7 @@ export component AppsPage inherits PageScroll {
                 }
                 VerticalLayout {
                     horizontal-stretch: 1;
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     for item in root.catalog-grid-b : AppGridCard {
                         entry: item;
                         busy: root.catalog-detecting;
@@ -941,12 +889,12 @@ export component AppsPage inherits PageScroll {
 
     // Cache cleanup section
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         Text {
             text: Tr.tr(Tr.ru, "CACHE CLEANUP");
             color: Theme.accent;
-            font-size: 9px;
+            font-size: Theme.font-micro;
             font-weight: 600;
             letter-spacing: 1.7px;
         }
@@ -954,28 +902,28 @@ export component AppsPage inherits PageScroll {
         Text {
             text: Tr.tr(Tr.ru, "Only documented cache folders. Never messages, profiles, saves, or projects.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
         }
     }
 
     // Status hero
     Rectangle {
-        border-radius: 18px;
+        border-radius: Theme.radius;
         background: Theme.surface;
         border-width: 1px;
         border-color: Theme.border;
         clip: true;
 
         HorizontalLayout {
-            padding: 22px;
-            spacing: 22px;
+            padding: Theme.space-5;
+            spacing: Theme.space-5;
 
             VerticalLayout {
                 horizontal-stretch: 1;
-                spacing: 7px;
+                spacing: Theme.space-2;
 
                 HorizontalLayout {
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
                     Rectangle {
                         width: 7px;
@@ -986,14 +934,14 @@ export component AppsPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, root.status);
                         color: root.last-cancelled ? Theme.warning : (root.confirming || (root.has-report && !root.dry-run) ? Theme.danger : (root.planning || root.executing || root.has-plan || root.measuring || root.detecting ? Theme.accent : Theme.text-muted));
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-weight: 600;
                         letter-spacing: 1.4px;
                     }
                     if root.category-progress != "" : Text {
                         text: Tr.tr(Tr.ru, root.category-progress);
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-weight: 500;
                     }
                     if root.has-plan || root.executing || root.has-report : Badge {
@@ -1006,7 +954,7 @@ export component AppsPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.headline);
                     color: Theme.text;
-                    font-size: 22px;
+                    font-size: Theme.font-title;
                     font-weight: 600;
                     wrap: word-wrap;
                 }
@@ -1014,7 +962,7 @@ export component AppsPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.detail);
                     color: Theme.text-muted;
-                    font-size: 12px;
+                    font-size: Theme.font-body;
                     wrap: word-wrap;
                     max-width: 610px;
                 }
@@ -1022,7 +970,7 @@ export component AppsPage inherits PageScroll {
                 Rectangle { height: 2px; }
 
                 HorizontalLayout {
-                    spacing: 26px;
+                    spacing: Theme.space-6;
                     AppMetric {
                         value: root.total;
                         label: root.total-label;
@@ -1038,13 +986,13 @@ export component AppsPage inherits PageScroll {
                 }
 
                 if root.measuring || root.planning || root.executing : VerticalLayout {
-                    spacing: 7px;
+                    spacing: Theme.space-2;
                     Rectangle { height: 2px; }
                     UsageBar { value: root.progress; }
                     if root.current-path != "" : Text {
                         text: Tr.tr(Tr.ru, root.current-path);
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         overflow: elide;
                     }
                 }
@@ -1052,14 +1000,14 @@ export component AppsPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.selection);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
 
                 if root.running-note != "" : Text {
                     text: Tr.tr(Tr.ru, root.running-note);
                     color: Theme.warning;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
             }
@@ -1071,24 +1019,24 @@ export component AppsPage inherits PageScroll {
             }
 
             Rectangle {
-                width: 250px;
-                border-radius: 14px;
+                width: Theme.side-column;
+                border-radius: Theme.radius;
                 background: root.confirming ? Theme.danger-soft : transparent;
                 border-width: root.confirming ? 1px : 0px;
                 border-color: Theme.border;
 
                 VerticalLayout {
-                    padding: root.confirming ? 15px : 0px;
-                    spacing: 8px;
+                    padding: root.confirming ? Theme.space-4 : 0px;
+                    spacing: Theme.space-2;
                     alignment: start;
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: Theme.space-2;
                         cross-axis-alignment: center;
                         Rectangle {
                             width: 26px;
                             height: 26px;
-                            border-radius: 8px;
+                            border-radius: Theme.radius-sm;
                             background: root.confirming ? Theme.danger : Theme.accent;
                             AppIcon {
                                 x: 5px;
@@ -1102,7 +1050,7 @@ export component AppsPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, root.confirming ? "Confirm deletion" : "Cache only");
                             color: Theme.text;
-                            font-size: 13px;
+                            font-size: Theme.font-lead;
                             font-weight: 600;
                         }
                     }
@@ -1110,13 +1058,13 @@ export component AppsPage inherits PageScroll {
                     if root.confirming : Text {
                         text: Tr.tr(Tr.ru, "This permanently removes " + root.files + " cache files (" + root.total + "). Files are not moved to the Recycle Bin.");
                         color: Theme.text-secondary;
-                        font-size: 11px;
+                        font-size: Theme.font-small;
                         wrap: word-wrap;
                     }
                     if !root.confirming : Text {
                         text: Tr.tr(Tr.ru, "Only known cache folders are selected. Messages, accounts, settings, saves, installed games, and session data are outside this feature by design.");
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         wrap: word-wrap;
                     }
                     Bullet { text: Tr.tr(Tr.ru, "Detects running applications first"); }
@@ -1129,14 +1077,14 @@ export component AppsPage inherits PageScroll {
 
     // Final confirmation
     if root.confirming : Rectangle {
-        border-radius: 14px;
+        border-radius: Theme.radius;
         background: Theme.danger-soft;
         border-width: 1px;
         border-color: Theme.danger;
 
         HorizontalLayout {
-            padding: 16px;
-            spacing: 14px;
+            padding: Theme.space-4;
+            spacing: Theme.space-3;
             cross-axis-alignment: center;
 
             AppIcon {
@@ -1147,17 +1095,17 @@ export component AppsPage inherits PageScroll {
             }
             VerticalLayout {
                 horizontal-stretch: 1;
-                spacing: 4px;
+                spacing: Theme.space-1;
                 Text {
                     text: Tr.tr(Tr.ru, "This action cannot be undone");
                     color: Theme.text;
-                    font-size: 13px;
+                    font-size: Theme.font-lead;
                     font-weight: 600;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, "Only application cache files are affected. Approve only if the preview matches what you expect.");
                     color: Theme.text-secondary;
-                    font-size: 11px;
+                    font-size: Theme.font-small;
                     wrap: word-wrap;
                 }
             }
@@ -1182,28 +1130,26 @@ export component AppsPage inherits PageScroll {
         if root.apps.length == 0 : Text {
             text: Tr.tr(Tr.ru, root.detecting ? "Looking for supported applications…" : "No supported applications were detected.");
             color: Theme.text-muted;
-            font-size: 12px;
+            font-size: Theme.font-body;
         }
 
         for entry in root.apps : Rectangle {
-            border-radius: 12px;
-            background: entry.selected ? Theme.accent-soft : (entry.running ? Theme.surface : (touch.has-hover ? Theme.hover : Theme.surface-raised));
-            border-width: 1px;
-            border-color: entry.selected ? Theme.accent : (entry.running ? Theme.warning : Theme.border);
+            border-radius: Theme.radius-sm;
+            background: entry.selected ? Theme.accent-soft : (entry.running ? Theme.warning-soft : (touch.pressed ? Theme.track : (touch.has-hover ? Theme.hover : transparent)));
             animate background { duration: 120ms; }
 
             VerticalLayout {
-                padding: 13px;
+                padding: Theme.space-3;
                 spacing: 5px;
 
                 HorizontalLayout {
-                    spacing: 10px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
 
                     Rectangle {
                         width: 20px;
                         height: 20px;
-                        border-radius: 6px;
+                        border-radius: Theme.radius-xs;
                         background: entry.status == "READY" ? (entry.selected ? Theme.accent : Theme.surface) : transparent;
                         border-width: entry.status == "READY" ? 1px : 0px;
                         border-color: entry.selected ? Theme.accent : (entry.running ? Theme.warning : Theme.border-strong);
@@ -1220,7 +1166,7 @@ export component AppsPage inherits PageScroll {
                     Rectangle {
                         width: 30px;
                         height: 30px;
-                        border-radius: 9px;
+                        border-radius: Theme.radius-sm;
                         background: entry.installed ? (entry.running ? Theme.warning-soft : Theme.accent-soft) : Theme.surface;
                         AppIcon {
                             x: 7px;
@@ -1234,7 +1180,7 @@ export component AppsPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, entry.name);
                         color: entry.installed ? Theme.text : Theme.text-muted;
-                        font-size: 13px;
+                        font-size: Theme.font-lead;
                         font-weight: 600;
                         vertical-alignment: center;
                     }
@@ -1251,14 +1197,14 @@ export component AppsPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, entry.size);
                             color: entry.measured ? Theme.text : Theme.text-muted;
-                            font-size: 14px;
+                            font-size: Theme.font-heading;
                             font-weight: 600;
                             horizontal-alignment: right;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, entry.files);
                             color: Theme.text-muted;
-                            font-size: 10px;
+                            font-size: Theme.font-caption;
                             horizontal-alignment: right;
                         }
                     }
@@ -1273,7 +1219,7 @@ export component AppsPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, entry.detail);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
             }
@@ -1288,7 +1234,7 @@ export component AppsPage inherits PageScroll {
         if !root.measured && root.apps.length > 0 : Text {
             text: Tr.tr(Tr.ru, "Cache sizes are not measured yet. Measuring is read-only and only reads known cache folders.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
         }
     }
@@ -1299,14 +1245,12 @@ export component AppsPage inherits PageScroll {
         subtitle: root.has-report ? "Recorded locally in the activity journal. No file list is uploaded." : "These cache files passed the safety checks. Nothing has been removed yet.";
 
         for entry in root.summary : Rectangle {
-            border-radius: 10px;
-            background: Theme.surface-raised;
-            border-width: 1px;
-            border-color: Theme.border;
+            border-radius: Theme.radius-sm;
+            background: transparent;
 
             HorizontalLayout {
-                padding: 11px;
-                spacing: 10px;
+                padding: Theme.space-3;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
 
                 AppIcon {
@@ -1318,20 +1262,20 @@ export component AppsPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, entry.title);
                     color: Theme.text;
-                    font-size: 12px;
+                    font-size: Theme.font-body;
                     font-weight: 600;
                     horizontal-stretch: 1;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, entry.files);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     horizontal-alignment: right;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, entry.size);
                     color: entry.present ? Theme.text : Theme.text-muted;
-                    font-size: 14px;
+                    font-size: Theme.font-heading;
                     font-weight: 600;
                     horizontal-alignment: right;
                     width: 90px;
@@ -1344,21 +1288,21 @@ export component AppsPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, root.sample-caption);
                 color: Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 font-weight: 600;
             }
             Rectangle {
-                border-radius: 10px;
+                border-radius: Theme.radius;
                 background: Theme.bg;
                 border-width: 1px;
                 border-color: Theme.border;
                 VerticalLayout {
-                    padding: 11px;
-                    spacing: 4px;
+                    padding: Theme.space-3;
+                    spacing: Theme.space-1;
                     for sample in root.samples : Text {
                         text: Tr.tr(Tr.ru, sample);
                         color: Theme.text-secondary;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-family: "Cascadia Mono";
                         overflow: elide;
                     }
@@ -1369,15 +1313,15 @@ export component AppsPage inherits PageScroll {
         if root.skipped-text != "" : Text {
             text: Tr.tr(Tr.ru, root.skipped-text);
             color: Theme.warning;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
         }
 
         if root.has-plan && !root.confirming : VerticalLayout {
-            spacing: 10px;
+            spacing: Theme.space-2;
             Divider { }
             HorizontalLayout {
-                spacing: 10px;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
 
                 VerticalLayout {
@@ -1386,13 +1330,13 @@ export component AppsPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, root.dry-run-default ? "Preview mode is on" : "Permanent deletion");
                         color: Theme.text;
-                        font-size: 12px;
+                        font-size: Theme.font-body;
                         font-weight: 600;
                     }
                     Text {
                         text: Tr.tr(Tr.ru, root.dry-run-default ? "The next step validates every cache file and deletes nothing. Turn off preview mode in Settings to clean for real." : (root.confirm-before-delete ? "You will see one final confirmation before any cache file is removed." : "Pressing the button starts permanent deletion. The preview is always required."));
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         wrap: word-wrap;
                         max-width: 470px;
                     }
@@ -1419,7 +1363,7 @@ export component AppsPage inherits PageScroll {
         }
 
         if root.has-report : HorizontalLayout {
-            spacing: 10px;
+            spacing: Theme.space-2;
             Rectangle { horizontal-stretch: 1; }
             SecondaryButton {
                 min-width: 144px;
@@ -1440,7 +1384,7 @@ export component AppsPage inherits PageScroll {
         title: "Never touched by cache cleanup";
         subtitle: "Application data that is personal, security-sensitive, or required to keep working.";
         VerticalLayout {
-            spacing: 8px;
+            spacing: Theme.space-2;
             Bullet { text: Tr.tr(Tr.ru, "Messages, chats, attachments, and cached media you saved"); }
             Bullet { text: Tr.tr(Tr.ru, "Accounts, sign-in state, tokens, and session files"); }
             Bullet { text: Tr.tr(Tr.ru, "Settings, local databases, and user profiles"); }
@@ -1449,14 +1393,14 @@ export component AppsPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, "Cache cleanup is limited to documented cache folders for supported applications. Uninstall always uses the official Windows mechanism. Leftovers are proposed for review and are never removed automatically. Browser profiles are handled on the Browsers page.");
                 color: Theme.text-muted;
-                font-size: 11px;
+                font-size: Theme.font-small;
                 wrap: word-wrap;
             }
         }
     }
 
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         AppIcon {
             source: Icons.shield;
@@ -1466,7 +1410,7 @@ export component AppsPage inherits PageScroll {
         Text {
             text: Tr.tr(Tr.ru, "Application cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. Uninstall and leftover scans never delete anything by themselves.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
             horizontal-stretch: 1;
         }

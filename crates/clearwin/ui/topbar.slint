@@ -22,7 +22,7 @@ export component TopBar inherits Rectangle {
         : root.current-page == 6 ? "Reports"
         : "Settings";
 
-    height: 50px;
+    height: Theme.space-9;
     background: Theme.bg;
 
     Rectangle {
@@ -35,51 +35,51 @@ export component TopBar inherits Rectangle {
     HorizontalLayout {
         padding-left: Theme.page-padding;
         padding-right: Theme.page-padding;
-        spacing: 9px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
 
         Text {
             text: Tr.tr(Tr.ru, "ClearWin");
             color: Theme.text-secondary;
-            font-size: 11px;
+            font-size: Theme.font-small;
             font-weight: 600;
             vertical-alignment: center;
         }
         Text {
             text: "/";
             color: Theme.border-strong;
-            font-size: 11px;
+            font-size: Theme.font-small;
             vertical-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.page-title);
             color: Theme.text-muted;
-            font-size: 11px;
+            font-size: Theme.font-small;
             vertical-alignment: center;
         }
 
         Rectangle { horizontal-stretch: 1; }
 
         HorizontalLayout {
-            spacing: 7px;
+            spacing: Theme.space-2;
             cross-axis-alignment: center;
             Rectangle {
-                width: 5px;
-                height: 5px;
+                width: 6px;
+                height: 6px;
                 border-radius: 3px;
                 background: Theme.accent;
             }
             Text {
                 text: Tr.tr(Tr.ru, "Local only");
                 color: Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 vertical-alignment: center;
             }
         }
 
         Rectangle {
             width: 1px;
-            height: 18px;
+            height: Theme.space-4;
             background: Theme.border;
         }
 

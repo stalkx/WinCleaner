@@ -29,14 +29,14 @@ component BrowserMetric inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: Theme.text;
-            font-size: 24px;
+            font-size: Theme.font-stat;
             font-weight: 600;
             vertical-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             font-weight: 500;
         }
     }
@@ -99,7 +99,7 @@ export component BrowserPage inherits PageScroll {
 
     // Header
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         PageHeader {
             eyebrow: "BROWSERS";
@@ -167,22 +167,22 @@ export component BrowserPage inherits PageScroll {
 
     // Status hero
     Rectangle {
-        border-radius: 18px;
+        border-radius: Theme.radius;
         background: Theme.surface;
         border-width: 1px;
         border-color: Theme.border;
         clip: true;
 
         HorizontalLayout {
-            padding: 22px;
-            spacing: 22px;
+            padding: Theme.space-5;
+            spacing: Theme.space-5;
 
             VerticalLayout {
                 horizontal-stretch: 1;
-                spacing: 7px;
+                spacing: Theme.space-2;
 
                 HorizontalLayout {
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
                     Rectangle {
                         width: 7px;
@@ -193,14 +193,14 @@ export component BrowserPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, root.status);
                         color: root.last-cancelled ? Theme.warning : (root.confirming || (root.has-report && !root.dry-run) ? Theme.danger : (root.planning || root.executing || root.has-plan || root.measuring || root.detecting ? Theme.accent : Theme.text-muted));
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-weight: 600;
                         letter-spacing: 1.4px;
                     }
                     if root.category-progress != "" : Text {
                         text: Tr.tr(Tr.ru, root.category-progress);
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-weight: 500;
                     }
                     if root.has-plan || root.executing || root.has-report : Badge {
@@ -213,7 +213,7 @@ export component BrowserPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.headline);
                     color: Theme.text;
-                    font-size: 22px;
+                    font-size: Theme.font-title;
                     font-weight: 600;
                     wrap: word-wrap;
                 }
@@ -221,7 +221,7 @@ export component BrowserPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.detail);
                     color: Theme.text-muted;
-                    font-size: 12px;
+                    font-size: Theme.font-body;
                     wrap: word-wrap;
                     max-width: 610px;
                 }
@@ -229,7 +229,7 @@ export component BrowserPage inherits PageScroll {
                 Rectangle { height: 2px; }
 
                 HorizontalLayout {
-                    spacing: 26px;
+                    spacing: Theme.space-6;
                     BrowserMetric {
                         value: root.total;
                         label: root.total-label;
@@ -245,13 +245,13 @@ export component BrowserPage inherits PageScroll {
                 }
 
                 if root.measuring || root.planning || root.executing : VerticalLayout {
-                    spacing: 7px;
+                    spacing: Theme.space-2;
                     Rectangle { height: 2px; }
                     UsageBar { value: root.progress; }
                     if root.current-path != "" : Text {
                         text: Tr.tr(Tr.ru, root.current-path);
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         overflow: elide;
                     }
                 }
@@ -259,14 +259,14 @@ export component BrowserPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.selection);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
 
                 if root.running-note != "" : Text {
                     text: Tr.tr(Tr.ru, root.running-note);
                     color: Theme.warning;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
             }
@@ -278,24 +278,24 @@ export component BrowserPage inherits PageScroll {
             }
 
             Rectangle {
-                width: 250px;
-                border-radius: 14px;
+                width: Theme.side-column;
+                border-radius: Theme.radius;
                 background: root.confirming ? Theme.danger-soft : transparent;
                 border-width: root.confirming ? 1px : 0px;
                 border-color: Theme.border;
 
                 VerticalLayout {
-                    padding: root.confirming ? 15px : 0px;
-                    spacing: 8px;
+                    padding: root.confirming ? Theme.space-4 : 0px;
+                    spacing: Theme.space-2;
                     alignment: start;
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: Theme.space-2;
                         cross-axis-alignment: center;
                         Rectangle {
                             width: 26px;
                             height: 26px;
-                            border-radius: 8px;
+                            border-radius: Theme.radius-sm;
                             background: root.confirming ? Theme.danger : Theme.accent;
                             AppIcon {
                                 x: 5px;
@@ -309,7 +309,7 @@ export component BrowserPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, root.confirming ? "Confirm deletion" : "Cache only");
                             color: Theme.text;
-                            font-size: 13px;
+                            font-size: Theme.font-lead;
                             font-weight: 600;
                         }
                     }
@@ -317,13 +317,13 @@ export component BrowserPage inherits PageScroll {
                     if root.confirming : Text {
                         text: Tr.tr(Tr.ru, "This permanently removes " + root.files + " cache files (" + root.total + "). Files are not moved to the Recycle Bin.");
                         color: Theme.text-secondary;
-                        font-size: 11px;
+                        font-size: Theme.font-small;
                         wrap: word-wrap;
                     }
                     if !root.confirming : Text {
                         text: Tr.tr(Tr.ru, "Only cache folders are selected. Sign-in data, cookies, history, passwords, bookmarks, local storage, sessions, and extensions are outside this feature by design.");
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         wrap: word-wrap;
                     }
                     Bullet { text: Tr.tr(Tr.ru, "Detects running browsers first"); }
@@ -336,14 +336,14 @@ export component BrowserPage inherits PageScroll {
 
     // Final confirmation
     if root.confirming : Rectangle {
-        border-radius: 14px;
+        border-radius: Theme.radius;
         background: Theme.danger-soft;
         border-width: 1px;
         border-color: Theme.danger;
 
         HorizontalLayout {
-            padding: 16px;
-            spacing: 14px;
+            padding: Theme.space-4;
+            spacing: Theme.space-3;
             cross-axis-alignment: center;
 
             AppIcon {
@@ -354,17 +354,17 @@ export component BrowserPage inherits PageScroll {
             }
             VerticalLayout {
                 horizontal-stretch: 1;
-                spacing: 4px;
+                spacing: Theme.space-1;
                 Text {
                     text: Tr.tr(Tr.ru, "This action cannot be undone");
                     color: Theme.text;
-                    font-size: 13px;
+                    font-size: Theme.font-lead;
                     font-weight: 600;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, "Only browser cache files are affected. Approve only if the preview matches what you expect.");
                     color: Theme.text-secondary;
-                    font-size: 11px;
+                    font-size: Theme.font-small;
                     wrap: word-wrap;
                 }
             }
@@ -389,24 +389,22 @@ export component BrowserPage inherits PageScroll {
         if root.browsers.length == 0 : Text {
             text: Tr.tr(Tr.ru, root.detecting ? "Looking for Chrome, Edge, and Firefox…" : "No supported browsers were detected.");
             color: Theme.text-muted;
-            font-size: 12px;
+            font-size: Theme.font-body;
         }
 
         for browser in root.browsers : Rectangle {
-            border-radius: 12px;
-            background: Theme.surface-raised;
-            border-width: 1px;
-            border-color: browser.running ? Theme.warning : Theme.border;
+            border-radius: Theme.radius-sm;
+            background: browser.running ? Theme.warning-soft : transparent;
 
             HorizontalLayout {
-                padding: 13px;
-                spacing: 10px;
+                padding: Theme.space-3;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
 
                 Rectangle {
                     width: 30px;
                     height: 30px;
-                    border-radius: 9px;
+                    border-radius: Theme.radius-sm;
                     background: browser.installed ? (browser.running ? Theme.warning-soft : Theme.accent-soft) : Theme.surface;
                     AppIcon {
                         x: 7px;
@@ -423,13 +421,13 @@ export component BrowserPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, browser.name);
                         color: browser.installed ? Theme.text : Theme.text-muted;
-                        font-size: 13px;
+                        font-size: Theme.font-lead;
                         font-weight: 600;
                     }
                     Text {
                         text: Tr.tr(Tr.ru, browser.detail);
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         wrap: word-wrap;
                     }
                 }
@@ -437,7 +435,7 @@ export component BrowserPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, browser.profiles);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                 }
 
                 Badge {
@@ -457,29 +455,27 @@ export component BrowserPage inherits PageScroll {
         if root.profiles.length == 0 : Text {
             text: Tr.tr(Tr.ru, root.detected ? "No browser profiles with supported cache folders were found. Open a browser once, then refresh." : "Detection has not finished yet.");
             color: Theme.text-muted;
-            font-size: 12px;
+            font-size: Theme.font-body;
             wrap: word-wrap;
         }
 
         for row in root.profiles : Rectangle {
-            border-radius: 12px;
-            background: row.selected ? Theme.accent-soft : (row.running ? Theme.surface : (touch.has-hover ? Theme.hover : Theme.surface-raised));
-            border-width: 1px;
-            border-color: row.selected ? Theme.accent : (row.running ? Theme.warning : Theme.border);
+            border-radius: Theme.radius-sm;
+            background: row.selected ? Theme.accent-soft : (row.running ? Theme.warning-soft : (touch.pressed ? Theme.track : (touch.has-hover ? Theme.hover : transparent)));
             animate background { duration: 120ms; }
 
             VerticalLayout {
-                padding: 13px;
+                padding: Theme.space-3;
                 spacing: 5px;
 
                 HorizontalLayout {
-                    spacing: 10px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
 
                     Rectangle {
                         width: 20px;
                         height: 20px;
-                        border-radius: 6px;
+                        border-radius: Theme.radius-xs;
                         background: row.selected ? Theme.accent : Theme.surface;
                         border-width: 1px;
                         border-color: row.selected ? Theme.accent : (row.running ? Theme.warning : Theme.border-strong);
@@ -496,14 +492,14 @@ export component BrowserPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, row.browser);
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-weight: 600;
                         letter-spacing: 0.8px;
                     }
                     Text {
                         text: Tr.tr(Tr.ru, row.title);
                         color: row.running ? Theme.text-muted : Theme.text;
-                        font-size: 13px;
+                        font-size: Theme.font-lead;
                         font-weight: 600;
                         vertical-alignment: center;
                     }
@@ -520,14 +516,14 @@ export component BrowserPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, row.size);
                             color: row.measured ? Theme.text : Theme.text-muted;
-                            font-size: 14px;
+                            font-size: Theme.font-heading;
                             font-weight: 600;
                             horizontal-alignment: right;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, row.files);
                             color: Theme.text-muted;
-                            font-size: 10px;
+                            font-size: Theme.font-caption;
                             horizontal-alignment: right;
                         }
                     }
@@ -536,7 +532,7 @@ export component BrowserPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, row.folders);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     overflow: elide;
                 }
             }
@@ -551,7 +547,7 @@ export component BrowserPage inherits PageScroll {
         if !root.measured && root.profiles.length > 0 : Text {
             text: Tr.tr(Tr.ru, "Cache sizes are not measured yet. Measuring is read-only and only reads cache folders.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
         }
     }
@@ -562,14 +558,12 @@ export component BrowserPage inherits PageScroll {
         subtitle: root.has-report ? "Recorded locally in the activity journal. No cache file list is uploaded." : "These cache files passed the safety checks. Nothing has been removed yet.";
 
         for row in root.summary : Rectangle {
-            border-radius: 10px;
-            background: Theme.surface-raised;
-            border-width: 1px;
-            border-color: Theme.border;
+            border-radius: Theme.radius-sm;
+            background: transparent;
 
             HorizontalLayout {
-                padding: 11px;
-                spacing: 10px;
+                padding: Theme.space-3;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
 
                 AppIcon {
@@ -581,20 +575,20 @@ export component BrowserPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, row.title);
                     color: Theme.text;
-                    font-size: 12px;
+                    font-size: Theme.font-body;
                     font-weight: 600;
                     horizontal-stretch: 1;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, row.files);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     horizontal-alignment: right;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, row.size);
                     color: row.present ? Theme.text : Theme.text-muted;
-                    font-size: 14px;
+                    font-size: Theme.font-heading;
                     font-weight: 600;
                     horizontal-alignment: right;
                     width: 90px;
@@ -607,21 +601,21 @@ export component BrowserPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, root.sample-caption);
                 color: Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 font-weight: 600;
             }
             Rectangle {
-                border-radius: 10px;
+                border-radius: Theme.radius;
                 background: Theme.bg;
                 border-width: 1px;
                 border-color: Theme.border;
                 VerticalLayout {
-                    padding: 11px;
-                    spacing: 4px;
+                    padding: Theme.space-3;
+                    spacing: Theme.space-1;
                     for sample in root.samples : Text {
                         text: Tr.tr(Tr.ru, sample);
                         color: Theme.text-secondary;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-family: "Cascadia Mono";
                         overflow: elide;
                     }
@@ -632,15 +626,15 @@ export component BrowserPage inherits PageScroll {
         if root.skipped-text != "" : Text {
             text: Tr.tr(Tr.ru, root.skipped-text);
             color: Theme.warning;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
         }
 
         if root.has-plan && !root.confirming : VerticalLayout {
-            spacing: 10px;
+            spacing: Theme.space-2;
             Divider { }
             HorizontalLayout {
-                spacing: 10px;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
 
                 VerticalLayout {
@@ -649,13 +643,13 @@ export component BrowserPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, root.dry-run-default ? "Preview mode is on" : "Permanent deletion");
                         color: Theme.text;
-                        font-size: 12px;
+                        font-size: Theme.font-body;
                         font-weight: 600;
                     }
                     Text {
                         text: Tr.tr(Tr.ru, root.dry-run-default ? "The next step validates every cache file and deletes nothing. Turn off preview mode in Settings to clean for real." : (root.confirm-before-delete ? "You will see one final confirmation before any cache file is removed." : "Pressing the button starts permanent deletion. The preview is always required."));
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         wrap: word-wrap;
                         max-width: 470px;
                     }
@@ -682,7 +676,7 @@ export component BrowserPage inherits PageScroll {
         }
 
         if root.has-report : HorizontalLayout {
-            spacing: 10px;
+            spacing: Theme.space-2;
             Rectangle { horizontal-stretch: 1; }
             SecondaryButton {
                 min-width: 144px;
@@ -704,7 +698,7 @@ export component BrowserPage inherits PageScroll {
         subtitle: "Browser data that is personal, security-sensitive, or required to stay signed in.";
 
         VerticalLayout {
-            spacing: 8px;
+            spacing: Theme.space-2;
             Bullet { text: Tr.tr(Tr.ru, "Cookies, site storage, IndexedDB, and service-worker data"); }
             Bullet { text: Tr.tr(Tr.ru, "Browsing history, downloads, and session restore files"); }
             Bullet { text: Tr.tr(Tr.ru, "Saved passwords, passkeys, autofill, and sign-in tokens"); }
@@ -712,14 +706,14 @@ export component BrowserPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, "Only Chrome, Edge, and Firefox are supported. Other browsers are reported honestly and never guessed. No cache folder is deleted while its browser is running.");
                 color: Theme.text-muted;
-                font-size: 11px;
+                font-size: Theme.font-small;
                 wrap: word-wrap;
             }
         }
     }
 
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         AppIcon {
             source: Icons.shield;
@@ -729,7 +723,7 @@ export component BrowserPage inherits PageScroll {
         Text {
             text: Tr.tr(Tr.ru, "Browser cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
             horizontal-stretch: 1;
         }

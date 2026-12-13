@@ -20,22 +20,22 @@ export component Sidebar inherits Rectangle {
     }
 
     VerticalLayout {
-        padding-left: 15px;
-        padding-right: 15px;
-        padding-top: 20px;
-        padding-bottom: 14px;
-        spacing: 1px;
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-4;
+        padding-top: Theme.space-5;
+        padding-bottom: Theme.space-4;
+        spacing: 2px;
 
         // Brand
         HorizontalLayout {
-            height: 52px;
-            spacing: 11px;
+            height: Theme.space-9;
+            spacing: Theme.space-3;
             cross-axis-alignment: center;
 
             Rectangle {
                 width: 32px;
                 height: 32px;
-                border-radius: 9px;
+                border-radius: Theme.radius-sm;
                 background: Theme.accent;
                 AppIcon {
                     x: 7px;
@@ -48,32 +48,32 @@ export component Sidebar inherits Rectangle {
             }
 
             VerticalLayout {
-                spacing: 1px;
+                spacing: 0px;
                 Text {
                     text: Tr.tr(Tr.ru, "ClearWin");
                     color: Theme.text;
-                    font-size: 14px;
+                    font-size: Theme.font-heading;
                     font-weight: 650;
                     letter-spacing: 0.1px;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, "Safe Windows cleanup");
                     color: Theme.text-muted;
-                    font-size: 9.5px;
+                    font-size: Theme.font-caption;
                 }
             }
         }
 
-        Rectangle { height: 22px; }
+        Rectangle { height: Theme.space-6; }
 
         HorizontalLayout {
-            height: 22px;
-            padding-left: 10px;
+            height: Theme.space-6;
+            padding-left: Theme.space-3;
             alignment: start;
             Text {
                 text: Tr.tr(Tr.ru, "MAIN");
                 color: Theme.text-muted;
-                font-size: 8px;
+                font-size: Theme.font-micro;
                 font-weight: 600;
                 letter-spacing: 1.5px;
                 vertical-alignment: bottom;
@@ -104,15 +104,15 @@ export component Sidebar inherits Rectangle {
             clicked => { root.navigate(3); }
         }
 
-        Rectangle { height: 15px; }
+        Rectangle { height: Theme.space-4; }
         HorizontalLayout {
-            height: 22px;
-            padding-left: 10px;
+            height: Theme.space-6;
+            padding-left: Theme.space-3;
             alignment: start;
             Text {
                 text: Tr.tr(Tr.ru, "TOOLS");
                 color: Theme.text-muted;
-                font-size: 8px;
+                font-size: Theme.font-micro;
                 font-weight: 600;
                 letter-spacing: 1.5px;
                 vertical-alignment: bottom;
@@ -142,10 +142,10 @@ export component Sidebar inherits Rectangle {
         // A quiet statement of the product's privacy model. It is information,
         // not a card, so the sidebar keeps a single visual rhythm.
         Divider {}
-        Rectangle { height: 9px; }
+        Rectangle { height: Theme.space-2; }
         HorizontalLayout {
-            padding-left: 10px;
-            spacing: 7px;
+            padding-left: Theme.space-3;
+            spacing: Theme.space-2;
             cross-axis-alignment: center;
             AppIcon {
                 source: Icons.shield;
@@ -156,23 +156,23 @@ export component Sidebar inherits Rectangle {
             Text {
                 text: Tr.tr(Tr.ru, "Local by design");
                 color: Theme.text-secondary;
-                font-size: 10.5px;
+                font-size: Theme.font-small;
                 font-weight: 600;
             }
         }
         HorizontalLayout {
-            padding-left: 30px;
-            padding-right: 8px;
+            padding-left: Theme.space-7;
+            padding-right: Theme.space-2;
             padding-top: 2px;
             Text {
                 text: Tr.tr(Tr.ru, "No telemetry, accounts, or background service.");
                 color: Theme.text-muted;
-                font-size: 9.5px;
+                font-size: Theme.font-caption;
                 wrap: word-wrap;
             }
         }
 
-        Rectangle { height: 12px; }
+        Rectangle { height: Theme.space-3; }
 
         NavItem {
             label: "Settings";
@@ -181,17 +181,17 @@ export component Sidebar inherits Rectangle {
             clicked => { root.navigate(7); }
         }
 
-        Rectangle { height: 8px; }
+        Rectangle { height: Theme.space-2; }
 
         HorizontalLayout {
-            height: 22px;
-            padding-left: 10px;
-            padding-right: 4px;
+            height: Theme.space-6;
+            padding-left: Theme.space-3;
+            padding-right: Theme.space-1;
             cross-axis-alignment: center;
             Text {
                 text: Tr.tr(Tr.ru, "v" + root.app-version);
                 color: Theme.text-muted;
-                font-size: 9.5px;
+                font-size: Theme.font-caption;
                 vertical-alignment: center;
             }
             Rectangle { horizontal-stretch: 1; }

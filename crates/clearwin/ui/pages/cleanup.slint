@@ -27,14 +27,14 @@ component Metric inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: Theme.text;
-            font-size: 22px;
+            font-size: Theme.font-title;
             font-weight: 600;
             vertical-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             font-weight: 450;
         }
     }
@@ -59,9 +59,7 @@ component CategoryRow inherits Rectangle {
 
     min-height: 60px;
     border-radius: Theme.radius-sm;
-    background: root.selected ? Theme.accent-soft : (touch.has-hover && root.selectable ? Theme.hover : transparent);
-    border-width: 1px;
-    border-color: root.selected ? Theme.accent : transparent;
+    background: root.selected ? Theme.accent-soft : (touch.pressed && root.selectable ? Theme.track : (touch.has-hover && root.selectable ? Theme.hover : transparent));
     animate background { duration: 120ms; }
 
     forward-focus: row-focus;
@@ -77,11 +75,11 @@ component CategoryRow inherits Rectangle {
     }
 
     HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
-        padding-top: 10px;
-        padding-bottom: 10px;
-        spacing: 12px;
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-3;
+        padding-top: Theme.space-2;
+        padding-bottom: Theme.space-2;
+        spacing: Theme.space-3;
         cross-axis-alignment: center;
 
         if root.selectable : Rectangle {
@@ -122,13 +120,13 @@ component CategoryRow inherits Rectangle {
             spacing: 3px;
 
             HorizontalLayout {
-                spacing: 8px;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
 
                 Text {
                     text: Tr.tr(Tr.ru, root.title);
                     color: Theme.text;
-                    font-size: 12.5px;
+                    font-size: Theme.font-lead;
                     font-weight: 600;
                     vertical-alignment: center;
                     horizontal-stretch: 1;
@@ -148,21 +146,21 @@ component CategoryRow inherits Rectangle {
             Text {
                 text: Tr.tr(Tr.ru, root.description);
                 color: Theme.text-muted;
-                font-size: 10.5px;
+                font-size: Theme.font-small;
                 wrap: word-wrap;
             }
 
             if root.note != "" : Text {
                 text: Tr.tr(Tr.ru, root.note);
                 color: Theme.text-muted;
-                font-size: 9.5px;
+                font-size: Theme.font-caption;
                 wrap: word-wrap;
             }
 
             if root.skipped != "" : Text {
                 text: Tr.tr(Tr.ru, root.skipped);
                 color: Theme.warning;
-                font-size: 9.5px;
+                font-size: Theme.font-caption;
                 wrap: word-wrap;
             }
         }
@@ -173,14 +171,14 @@ component CategoryRow inherits Rectangle {
             Text {
                 text: Tr.tr(Tr.ru, root.size);
                 color: root.present ? Theme.text : Theme.text-muted;
-                font-size: 15px;
+                font-size: Theme.font-heading;
                 font-weight: 600;
                 horizontal-alignment: right;
             }
             Text {
                 text: Tr.tr(Tr.ru, root.files);
                 color: Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 horizontal-alignment: right;
             }
         }
@@ -223,9 +221,9 @@ component SummaryRow inherits Rectangle {
     background: transparent;
 
     HorizontalLayout {
-        padding-top: 9px;
-        padding-bottom: 9px;
-        spacing: 10px;
+        padding-top: Theme.space-2;
+        padding-bottom: Theme.space-2;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
 
         AppIcon {
@@ -241,12 +239,12 @@ component SummaryRow inherits Rectangle {
             spacing: 1px;
 
             HorizontalLayout {
-                spacing: 8px;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
                 Text {
                     text: Tr.tr(Tr.ru, root.title);
                     color: Theme.text;
-                    font-size: 12px;
+                    font-size: Theme.font-body;
                     font-weight: 600;
                     horizontal-stretch: 1;
                 }
@@ -260,20 +258,20 @@ component SummaryRow inherits Rectangle {
             if root.note != "" : Text {
                 text: Tr.tr(Tr.ru, root.note);
                 color: root.note == "Not on this PC" ? Theme.text-muted : Theme.warning;
-                font-size: 10px;
+                font-size: Theme.font-caption;
             }
         }
 
         Text {
             text: Tr.tr(Tr.ru, root.files);
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             horizontal-alignment: right;
         }
         Text {
             text: Tr.tr(Tr.ru, root.size);
             color: root.present ? Theme.text : Theme.text-muted;
-            font-size: 13px;
+            font-size: Theme.font-lead;
             font-weight: 600;
             horizontal-alignment: right;
             width: 88px;
@@ -373,7 +371,7 @@ export component CleanupPage inherits PageScroll {
 
     // Header
     HorizontalLayout {
-        spacing: 12px;
+        spacing: Theme.space-3;
         cross-axis-alignment: center;
         PageHeader {
             eyebrow: "CLEANUP";
@@ -421,18 +419,18 @@ export component CleanupPage inherits PageScroll {
     // The whole workflow lives on one quiet surface. Sections are separated by
     // rules instead of nested cards.
     Rectangle {
-        border-radius: 14px;
+        border-radius: Theme.radius;
         background: Theme.surface;
         border-width: 1px;
         border-color: Theme.border;
 
         VerticalLayout {
-            padding: 24px;
-            spacing: 18px;
+            padding: Theme.space-6;
+            spacing: Theme.space-4;
 
             // Phase, current counters, and the permanent/dry-run marker.
             HorizontalLayout {
-                spacing: 8px;
+                spacing: Theme.space-2;
                 cross-axis-alignment: center;
 
                 Rectangle {
@@ -444,14 +442,14 @@ export component CleanupPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.status-text);
                     color: root.status-tone;
-                    font-size: 9px;
+                    font-size: Theme.font-micro;
                     font-weight: 600;
                     letter-spacing: 1.5px;
                 }
                 if root.progress-count != "" : Text {
                     text: Tr.tr(Tr.ru, root.progress-count);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                 }
 
                 Rectangle { horizontal-stretch: 1; }
@@ -466,7 +464,7 @@ export component CleanupPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, root.headline-text);
                 color: Theme.text;
-                font-size: 23px;
+                font-size: Theme.font-title;
                 font-weight: 600;
                 wrap: word-wrap;
             }
@@ -474,14 +472,14 @@ export component CleanupPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, root.detail-text);
                 color: Theme.text-muted;
-                font-size: 12px;
+                font-size: Theme.font-body;
                 wrap: word-wrap;
             }
 
             // Measured totals. When a scan is ready, the selected total and the
             // primary action sit at the end of this same row.
             HorizontalLayout {
-                spacing: 38px;
+                spacing: Theme.space-8;
                 cross-axis-alignment: center;
 
                 Metric { value: root.metric-total; label: root.metric-total-label; }
@@ -491,7 +489,7 @@ export component CleanupPage inherits PageScroll {
                 Rectangle { horizontal-stretch: 1; }
 
                 if root.results : HorizontalLayout {
-                    spacing: 16px;
+                    spacing: Theme.space-4;
                     cross-axis-alignment: center;
 
                     VerticalLayout {
@@ -500,20 +498,20 @@ export component CleanupPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, "Selected");
                             color: Theme.text-muted;
-                            font-size: 10px;
+                            font-size: Theme.font-caption;
                             horizontal-alignment: right;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, root.cleanup-selected-total);
                             color: Theme.text;
-                            font-size: 20px;
+                            font-size: Theme.font-metric;
                             font-weight: 600;
                             horizontal-alignment: right;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, root.cleanup-selected-files);
                             color: Theme.text-muted;
-                            font-size: 10px;
+                            font-size: Theme.font-caption;
                             horizontal-alignment: right;
                         }
                     }
@@ -528,10 +526,10 @@ export component CleanupPage inherits PageScroll {
             }
 
             if root.progress-visible : VerticalLayout {
-                spacing: 8px;
+                spacing: Theme.space-2;
                 UsageBar { value: root.progress-value; }
                 if root.progress-path != "" : HorizontalLayout {
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
                     AppIcon {
                         source: Icons.folder;
@@ -542,7 +540,7 @@ export component CleanupPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, root.progress-path);
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         horizontal-stretch: 1;
                         overflow: elide;
                     }
@@ -550,7 +548,7 @@ export component CleanupPage inherits PageScroll {
                 if root.cleanup-running && root.cleanup-skipped-text != "" : Text {
                     text: Tr.tr(Tr.ru, root.cleanup-skipped-text);
                     color: Theme.warning;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
             }
@@ -558,14 +556,14 @@ export component CleanupPage inherits PageScroll {
             if root.results || root.cleanup-planning || root.cleanup-has-plan || root.cleanup-running : Text {
                 text: Tr.tr(Tr.ru, root.cleanup-selection);
                 color: Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 wrap: word-wrap;
             }
 
             if root.cleanup-sensitive-note != "" : Text {
                 text: Tr.tr(Tr.ru, root.cleanup-sensitive-note);
                 color: Theme.warning;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 wrap: word-wrap;
             }
 
@@ -576,9 +574,9 @@ export component CleanupPage inherits PageScroll {
                 Divider { }
 
                 HorizontalLayout {
-                    padding-top: 12px;
+                    padding-top: Theme.space-3;
                     padding-bottom: 6px;
-                    spacing: 12px;
+                    spacing: Theme.space-3;
                     cross-axis-alignment: end;
 
                     VerticalLayout {
@@ -587,13 +585,13 @@ export component CleanupPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, root.results ? "Scan results" : "Categories");
                             color: Theme.text;
-                            font-size: 14px;
+                            font-size: Theme.font-heading;
                             font-weight: 600;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, root.results ? "Select the categories to clean. Safe categories start selected; sensitive categories start off." : "ClearWin measures these approved locations only.");
                             color: Theme.text-muted;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                             wrap: word-wrap;
                         }
                     }
@@ -618,14 +616,14 @@ export component CleanupPage inherits PageScroll {
                 if root.results : Text {
                     text: Tr.tr(Tr.ru, "Sensitive categories can contain private data and are never selected automatically.");
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
 
                 if root.idle : Text {
                     text: Tr.tr(Tr.ru, "Only approved temporary locations are measured. Every file is checked again before removal.");
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
             }
@@ -637,19 +635,19 @@ export component CleanupPage inherits PageScroll {
                 Divider { }
 
                 VerticalLayout {
-                    padding-top: 12px;
-                    padding-bottom: 4px;
+                    padding-top: Theme.space-3;
+                    padding-bottom: Theme.space-1;
                     spacing: 2px;
                     Text {
                         text: Tr.tr(Tr.ru, root.cleanup-has-report ? (root.cleanup-dry-run ? "Preview result" : "Cleanup result") : "Preview breakdown");
                         color: Theme.text;
-                        font-size: 14px;
+                        font-size: Theme.font-heading;
                         font-weight: 600;
                     }
                     Text {
                         text: Tr.tr(Tr.ru, root.cleanup-has-report ? "Persisted locally in data\\last_cleanup.json. No file list is uploaded or retained in the report." : "These files passed the safety checks. Nothing has been removed yet.");
                         color: Theme.text-muted;
-                        font-size: 11px;
+                        font-size: Theme.font-small;
                         wrap: word-wrap;
                     }
                 }
@@ -668,12 +666,12 @@ export component CleanupPage inherits PageScroll {
                 }
 
                 if root.cleanup-sample-caption != "" && root.samples.length > 0 : VerticalLayout {
-                    padding-top: 8px;
+                    padding-top: Theme.space-2;
                     spacing: 6px;
                     Text {
                         text: Tr.tr(Tr.ru, root.cleanup-sample-caption);
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-weight: 600;
                     }
                     Rectangle {
@@ -682,12 +680,12 @@ export component CleanupPage inherits PageScroll {
                         border-width: 1px;
                         border-color: Theme.border;
                         VerticalLayout {
-                            padding: 11px;
-                            spacing: 4px;
+                            padding: Theme.space-3;
+                            spacing: Theme.space-1;
                             for sample in root.samples : Text {
                                 text: Tr.tr(Tr.ru, sample);
                                 color: Theme.text-secondary;
-                                font-size: 10px;
+                                font-size: Theme.font-caption;
                                 font-family: "Cascadia Mono";
                                 overflow: elide;
                             }
@@ -698,15 +696,15 @@ export component CleanupPage inherits PageScroll {
                 if root.cleanup-skipped-text != "" : Text {
                     text: Tr.tr(Tr.ru, root.cleanup-skipped-text);
                     color: Theme.warning;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
 
                 // Preview ready: one clear decision, with the permanent action
                 // kept separate from the secondary path.
                 if root.cleanup-has-plan && !root.cleanup-confirming : HorizontalLayout {
-                    padding-top: 10px;
-                    spacing: 12px;
+                    padding-top: Theme.space-2;
+                    spacing: Theme.space-3;
                     cross-axis-alignment: center;
 
                     VerticalLayout {
@@ -715,13 +713,13 @@ export component CleanupPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, root.dry-run-default ? "Preview mode is on" : "Permanent deletion");
                             color: Theme.text;
-                            font-size: 12px;
+                            font-size: Theme.font-body;
                             font-weight: 600;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, root.dry-run-default ? "The next step validates every file and deletes nothing. Turn off preview mode in Settings to clean for real." : (root.confirm-before-delete ? "You will see one final confirmation before any file is removed." : "The next step starts permanent deletion. The preview itself is always required."));
                             color: Theme.text-muted;
-                            font-size: 10px;
+                            font-size: Theme.font-caption;
                             wrap: word-wrap;
                         }
                     }
@@ -755,8 +753,8 @@ export component CleanupPage inherits PageScroll {
                     border-color: Theme.danger;
 
                     HorizontalLayout {
-                        padding: 14px;
-                        spacing: 12px;
+                        padding: Theme.space-3;
+                        spacing: Theme.space-3;
                         cross-axis-alignment: center;
 
                         AppIcon {
@@ -772,13 +770,13 @@ export component CleanupPage inherits PageScroll {
                             Text {
                                 text: Tr.tr(Tr.ru, "This action cannot be undone");
                                 color: Theme.text;
-                                font-size: 12.5px;
+                                font-size: Theme.font-lead;
                                 font-weight: 600;
                             }
                             Text {
                                 text: Tr.tr(Tr.ru, "Files are removed permanently and are not moved to the Recycle Bin.");
                                 color: Theme.text-secondary;
-                                font-size: 10.5px;
+                                font-size: Theme.font-small;
                                 wrap: word-wrap;
                             }
                         }
@@ -797,14 +795,14 @@ export component CleanupPage inherits PageScroll {
 
                 // Completed summary: scan again from the same page.
                 if root.cleanup-has-report : HorizontalLayout {
-                    padding-top: 10px;
-                    spacing: 12px;
+                    padding-top: Theme.space-2;
+                    spacing: Theme.space-3;
                     cross-axis-alignment: center;
 
                     Text {
                         text: Tr.tr(Tr.ru, "Run a new scan to measure what remains.");
                         color: Theme.text-muted;
-                        font-size: 10.5px;
+                        font-size: Theme.font-small;
                         horizontal-stretch: 1;
                         wrap: word-wrap;
                     }
@@ -819,7 +817,7 @@ export component CleanupPage inherits PageScroll {
     }
 
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         AppIcon {
             source: Icons.shield;
@@ -830,7 +828,7 @@ export component CleanupPage inherits PageScroll {
         Text {
             text: Tr.tr(Tr.ru, "Cleanup is deny-by-default: approved roots only, no reparse traversal, and no removal without an explicit preview and approval.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
             horizontal-stretch: 1;
         }

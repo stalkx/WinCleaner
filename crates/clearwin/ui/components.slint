@@ -28,7 +28,7 @@ export component AppIcon inherits Path {
 
 // Visible keyboard focus ring shared by every custom control.
 component FocusRing inherits Rectangle {
-    in property <length> radius: 9px;
+    in property <length> radius: Theme.radius-xs;
 
     background: transparent;
     border-radius: root.radius;
@@ -42,13 +42,14 @@ export component PrimaryButton inherits Rectangle {
     in property <bool> compact: false;
     callback clicked();
 
-    height: compact ? 32px : 38px;
+    height: compact ? Theme.control-height-sm : Theme.control-height;
     min-width: compact ? 88px : 112px;
     horizontal-stretch: 0;
-    border-radius: 9px;
+    border-radius: Theme.radius-xs;
     background: !root.enabled ? Theme.hover : (touch.has-hover ? Theme.accent-strong : Theme.accent);
-    opacity: root.enabled ? 1.0 : 0.5;
-    animate background { duration: 140ms; }
+    opacity: !root.enabled ? 0.5 : (touch.pressed ? 0.86 : 1.0);
+    animate background { duration: 110ms; easing: ease-out; }
+    animate opacity { duration: 80ms; }
 
     forward-focus: focus-scope;
     accessible-role: button;
@@ -61,14 +62,14 @@ export component PrimaryButton inherits Rectangle {
     }
 
     HorizontalLayout {
-        padding-left: compact ? 13px : 17px;
-        padding-right: compact ? 13px : 17px;
+        padding-left: compact ? Theme.space-3 : Theme.space-4;
+        padding-right: compact ? Theme.space-3 : Theme.space-4;
         alignment: center;
         cross-axis-alignment: center;
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: root.enabled ? Theme.accent-text : Theme.text-muted;
-            font-size: compact ? 11px : 12px;
+            font-size: compact ? Theme.font-small : Theme.font-body;
             font-weight: 600;
             vertical-alignment: center;
             accessible-role: none;
@@ -102,12 +103,14 @@ export component DangerButton inherits Rectangle {
     in property <bool> enabled: true;
     callback clicked();
 
-    height: 38px;
+    height: Theme.control-height;
     min-width: 118px;
     horizontal-stretch: 0;
-    border-radius: 9px;
+    border-radius: Theme.radius-xs;
     background: !root.enabled ? Theme.hover : (touch.has-hover ? Theme.danger-strong : Theme.danger);
-    opacity: root.enabled ? 1.0 : 0.5;
+    opacity: !root.enabled ? 0.5 : (touch.pressed ? 0.86 : 1.0);
+    animate background { duration: 110ms; easing: ease-out; }
+    animate opacity { duration: 80ms; }
 
     forward-focus: focus-scope;
     accessible-role: button;
@@ -120,14 +123,14 @@ export component DangerButton inherits Rectangle {
     }
 
     HorizontalLayout {
-        padding-left: 17px;
-        padding-right: 17px;
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-4;
         alignment: center;
         cross-axis-alignment: center;
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: root.enabled ? Theme.danger-text : Theme.text-muted;
-            font-size: 12px;
+            font-size: Theme.font-body;
             font-weight: 600;
             vertical-alignment: center;
             accessible-role: none;
@@ -163,16 +166,16 @@ export component SecondaryButton inherits Rectangle {
     in property <bool> compact: false;
     callback clicked();
 
-    height: compact ? 32px : 38px;
+    height: compact ? Theme.control-height-sm : Theme.control-height;
     min-width: compact ? 78px : 100px;
     horizontal-stretch: 0;
-    border-radius: 9px;
-    background: touch.has-hover ? Theme.hover : transparent;
+    border-radius: Theme.radius-xs;
+    background: touch.pressed ? Theme.track : (touch.has-hover ? Theme.hover : transparent);
     border-width: 1px;
-    border-color: touch.has-hover ? Theme.border-strong : Theme.border;
+    border-color: focus-scope.has-focus ? Theme.accent : (touch.has-hover ? Theme.border-strong : Theme.border);
     opacity: root.enabled ? 1.0 : 0.5;
-    animate background { duration: 140ms; }
-    animate border-color { duration: 140ms; }
+    animate background { duration: 110ms; easing: ease-out; }
+    animate border-color { duration: 110ms; }
 
     forward-focus: focus-scope;
     accessible-role: button;
@@ -185,9 +188,9 @@ export component SecondaryButton inherits Rectangle {
     }
 
     HorizontalLayout {
-        padding-left: 13px;
-        padding-right: 13px;
-        spacing: 7px;
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-3;
+        spacing: Theme.space-2;
         alignment: center;
         cross-axis-alignment: center;
         if root.icon != "" : AppIcon {
@@ -199,7 +202,7 @@ export component SecondaryButton inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text-secondary;
-            font-size: compact ? 11px : 12px;
+            font-size: compact ? Theme.font-small : Theme.font-body;
             font-weight: 550;
             vertical-alignment: center;
             accessible-role: none;
@@ -237,10 +240,10 @@ export component IconButton inherits Rectangle {
 
     width: 32px;
     height: 32px;
-    border-radius: 8px;
-    background: touch.has-hover ? Theme.hover : transparent;
+    border-radius: Theme.radius-xs;
+    background: touch.pressed ? Theme.track : (touch.has-hover ? Theme.hover : transparent);
     opacity: root.enabled ? 1.0 : 0.5;
-    animate background { duration: 120ms; }
+    animate background { duration: 110ms; easing: ease-out; }
 
     forward-focus: focus-scope;
     accessible-role: button;
@@ -280,7 +283,7 @@ export component IconButton inherits Rectangle {
         }
     }
 
-    if (focus-scope.has-focus && root.enabled) : FocusRing { radius: 8px; }
+    if (focus-scope.has-focus && root.enabled) : FocusRing { radius: Theme.radius-xs; }
 }
 
 export component NavItem inherits Rectangle {
@@ -289,10 +292,10 @@ export component NavItem inherits Rectangle {
     in property <bool> selected: false;
     callback clicked();
 
-    height: 35px;
-    border-radius: 8px;
-    background: selected ? Theme.accent-soft : (touch.has-hover ? Theme.hover : transparent);
-    animate background { duration: 130ms; }
+    height: Theme.control-height;
+    border-radius: Theme.radius-xs;
+    background: selected ? Theme.accent-soft : (touch.pressed ? Theme.track : (touch.has-hover ? Theme.hover : transparent));
+    animate background { duration: 110ms; easing: ease-out; }
 
     forward-focus: focus-scope;
     accessible-role: tab;
@@ -314,9 +317,9 @@ export component NavItem inherits Rectangle {
     }
 
     HorizontalLayout {
-        padding-left: 15px;
-        padding-right: 10px;
-        spacing: 11px;
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-3;
+        spacing: Theme.space-3;
         cross-axis-alignment: center;
 
         AppIcon {
@@ -330,7 +333,7 @@ export component NavItem inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: root.selected ? Theme.text : Theme.text-secondary;
-            font-size: 12px;
+            font-size: Theme.font-body;
             font-weight: root.selected ? 600 : 450;
             horizontal-stretch: 1;
             vertical-alignment: center;
@@ -355,13 +358,13 @@ export component NavItem inherits Rectangle {
         }
     }
 
-    if focus-scope.has-focus : FocusRing { radius: 8px; }
+    if focus-scope.has-focus : FocusRing { radius: Theme.radius-xs; }
 }
 
 export component Card inherits Rectangle {
     in property <string> title;
     in property <string> subtitle: "";
-    in property <length> content-padding: 22px;
+    in property <length> content-padding: Theme.space-5;
     in property <bool> elevated: false;
 
     background: elevated ? Theme.surface-raised : Theme.surface;
@@ -371,21 +374,21 @@ export component Card inherits Rectangle {
 
     VerticalLayout {
         padding: root.content-padding;
-        spacing: 16px;
+        spacing: Theme.space-4;
         alignment: start;
 
         if root.title != "" : VerticalLayout {
-            spacing: 3px;
+            spacing: Theme.space-1;
             Text {
                 text: Tr.tr(Tr.ru, root.title);
                 color: Theme.text;
-                font-size: 14px;
+                font-size: Theme.font-heading;
                 font-weight: 600;
             }
             if root.subtitle != "" : Text {
                 text: Tr.tr(Tr.ru, root.subtitle);
                 color: Theme.text-muted;
-                font-size: 11.5px;
+                font-size: Theme.font-small;
                 wrap: word-wrap;
             }
         }
@@ -402,7 +405,7 @@ export component PageScroll inherits Flickable {
     content := VerticalLayout {
         width: parent.width;
         padding: Theme.page-padding;
-        spacing: 22px;
+        spacing: Theme.space-6;
         @children
     }
 
@@ -427,24 +430,24 @@ export component PageHeader inherits Rectangle {
     background: transparent;
 
     VerticalLayout {
-        spacing: 5px;
+        spacing: Theme.space-1;
         if root.eyebrow != "" : Text {
             text: Tr.tr(Tr.ru, root.eyebrow);
             color: Theme.accent;
-            font-size: 9px;
+            font-size: Theme.font-micro;
             font-weight: 600;
             letter-spacing: 1.7px;
         }
         Text {
             text: Tr.tr(Tr.ru, root.title);
             color: Theme.text;
-            font-size: 28px;
+            font-size: Theme.font-display;
             font-weight: 600;
         }
         if root.subtitle != "" : Text {
             text: Tr.tr(Tr.ru, root.subtitle);
             color: Theme.text-muted;
-            font-size: 12.5px;
+            font-size: Theme.font-body;
             wrap: word-wrap;
             max-width: 720px;
         }
@@ -456,25 +459,25 @@ export component SettingRow inherits Rectangle {
     in property <string> description: "";
 
     background: transparent;
-    min-height: 48px;
+    min-height: Theme.space-9;
 
     HorizontalLayout {
-        spacing: 24px;
+        spacing: Theme.space-6;
         cross-axis-alignment: center;
 
         VerticalLayout {
             horizontal-stretch: 1;
-            spacing: 3px;
+            spacing: Theme.space-1;
             Text {
                 text: Tr.tr(Tr.ru, root.title);
                 color: Theme.text;
-                font-size: 12.5px;
+                font-size: Theme.font-body;
                 font-weight: 550;
             }
             if root.description != "" : Text {
                 text: Tr.tr(Tr.ru, root.description);
                 color: Theme.text-muted;
-                font-size: 11.5px;
+                font-size: Theme.font-small;
                 wrap: word-wrap;
                 max-width: 560px;
             }
@@ -491,11 +494,12 @@ export component ToggleSwitch inherits Rectangle {
     callback toggled(bool);
 
     width: 40px;
-    height: 23px;
-    border-radius: 12px;
+    height: 24px;
+    border-radius: root.height / 2;
     background: root.checked ? Theme.accent : Theme.track;
-    opacity: root.enabled ? 1.0 : 0.5;
-    animate background { duration: 160ms; }
+    opacity: root.enabled ? (touch.pressed ? 0.85 : 1.0) : 0.5;
+    animate background { duration: 140ms; }
+    animate opacity { duration: 80ms; }
 
     forward-focus: focus-scope;
     accessible-role: switch;
@@ -512,11 +516,11 @@ export component ToggleSwitch inherits Rectangle {
     Rectangle {
         x: root.checked ? root.width - self.width - 3px : 3px;
         y: 3px;
-        width: 17px;
-        height: 17px;
-        border-radius: 9px;
+        width: 18px;
+        height: 18px;
+        border-radius: self.height / 2;
         background: root.checked ? Theme.accent-text : Theme.text-muted;
-        animate x { duration: 160ms; easing: ease-out; }
+        animate x { duration: 140ms; easing: ease-out; }
     }
 
     touch := TouchArea {
@@ -538,7 +542,7 @@ export component ToggleSwitch inherits Rectangle {
         }
     }
 
-    if (focus-scope.has-focus && root.enabled) : FocusRing { radius: 12px; }
+    if (focus-scope.has-focus && root.enabled) : FocusRing { radius: Theme.space-3; }
 }
 
 export component Badge inherits Rectangle {
@@ -546,20 +550,20 @@ export component Badge inherits Rectangle {
     in property <color> tone: Theme.text-muted;
     in property <color> fill: Theme.surface-raised;
 
-    height: 20px;
+    height: Theme.space-5;
     horizontal-stretch: 0;
-    border-radius: 6px;
+    border-radius: Theme.radius-xs;
     background: root.fill;
 
     HorizontalLayout {
-        padding-left: 7px;
-        padding-right: 7px;
+        padding-left: Theme.space-2;
+        padding-right: Theme.space-2;
         alignment: center;
         cross-axis-alignment: center;
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: root.tone;
-            font-size: 9px;
+            font-size: Theme.font-micro;
             font-weight: 600;
             letter-spacing: 0.6px;
             vertical-alignment: center;
@@ -570,14 +574,14 @@ export component Badge inherits Rectangle {
 export component UsageBar inherits Rectangle {
     in property <float> value: 0.0;
 
-    height: 5px;
-    border-radius: 3px;
+    height: Theme.space-1;
+    border-radius: 2px;
     background: Theme.track;
 
     Rectangle {
         width: max(4px, parent.width * root.value);
         height: parent.height;
-        border-radius: 3px;
+        border-radius: 2px;
         background: root.value > 0.9 ? Theme.danger : Theme.accent;
         animate width { duration: 300ms; easing: ease-out; }
     }
@@ -592,20 +596,20 @@ export component InfoRow inherits HorizontalLayout {
     in property <string> label;
     in property <string> value;
 
-    height: 24px;
-    spacing: 14px;
+    height: Theme.space-6;
+    spacing: Theme.space-3;
     cross-axis-alignment: center;
 
     Text {
         text: Tr.tr(Tr.ru, root.label);
         color: Theme.text-muted;
-        font-size: 11.5px;
+        font-size: Theme.font-small;
         vertical-alignment: center;
     }
     Text {
         text: Tr.tr(Tr.ru, root.value);
         color: Theme.text-secondary;
-        font-size: 11.5px;
+        font-size: Theme.font-small;
         font-weight: 550;
         horizontal-stretch: 1;
         horizontal-alignment: right;
@@ -618,13 +622,13 @@ export component Bullet inherits HorizontalLayout {
     in property <string> text;
     in property <bool> positive: true;
 
-    spacing: 9px;
+    spacing: Theme.space-2;
     cross-axis-alignment: start;
 
     Rectangle {
-        width: 16px;
-        height: 16px;
-        border-radius: 8px;
+        width: Theme.space-4;
+        height: Theme.space-4;
+        border-radius: Theme.space-2;
         background: root.positive ? Theme.accent-soft : Theme.warning-soft;
         AppIcon {
             x: 2.5px;
@@ -639,7 +643,7 @@ export component Bullet inherits HorizontalLayout {
     Text {
         text: Tr.tr(Tr.ru, root.text);
         color: Theme.text-secondary;
-        font-size: 11.5px;
+        font-size: Theme.font-small;
         horizontal-stretch: 1;
         wrap: word-wrap;
         vertical-alignment: center;
@@ -654,22 +658,22 @@ export component EmptyState inherits Rectangle {
     background: transparent;
 
     VerticalLayout {
-        padding-top: 14px;
-        padding-bottom: 14px;
-        spacing: 9px;
+        padding-top: Theme.space-3;
+        padding-bottom: Theme.space-3;
+        spacing: Theme.space-2;
 
         HorizontalLayout {
             alignment: center;
             Rectangle {
-                width: 46px;
-                height: 46px;
-                border-radius: 14px;
+                width: Theme.space-9;
+                height: Theme.space-9;
+                border-radius: Theme.radius;
                 background: Theme.surface-raised;
                 border-width: 1px;
                 border-color: Theme.border;
                 AppIcon {
-                    x: 13px;
-                    y: 13px;
+                    x: 14px;
+                    y: 14px;
                     size: 20px;
                     source: root.icon;
                     color: Theme.text-muted;
@@ -680,14 +684,14 @@ export component EmptyState inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.title);
             color: Theme.text;
-            font-size: 13px;
+            font-size: Theme.font-lead;
             font-weight: 550;
             horizontal-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.body);
             color: Theme.text-muted;
-            font-size: 11.5px;
+            font-size: Theme.font-small;
             horizontal-alignment: center;
             wrap: word-wrap;
             max-width: 430px;
@@ -701,14 +705,15 @@ export component ChoiceChip inherits Rectangle {
     in property <bool> enabled: true;
     callback clicked();
 
-    height: 30px;
+    height: Theme.control-height-sm;
     horizontal-stretch: 0;
-    border-radius: 8px;
-    background: root.selected ? Theme.accent-soft : (touch.has-hover ? Theme.hover : transparent);
+    border-radius: Theme.radius-xs;
+    background: root.selected ? Theme.accent-soft : (touch.pressed ? Theme.track : (touch.has-hover ? Theme.hover : transparent));
     border-width: 1px;
     border-color: root.selected ? Theme.accent : Theme.border;
     opacity: root.enabled ? 1.0 : 0.5;
-    animate background { duration: 130ms; }
+    animate background { duration: 110ms; easing: ease-out; }
+    animate border-color { duration: 110ms; }
 
     forward-focus: focus-scope;
     accessible-role: radio-button;
@@ -723,14 +728,14 @@ export component ChoiceChip inherits Rectangle {
     }
 
     HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
+        padding-left: Theme.space-2;
+        padding-right: Theme.space-2;
         alignment: center;
         cross-axis-alignment: center;
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: root.selected ? Theme.accent : Theme.text-secondary;
-            font-size: 11.5px;
+            font-size: Theme.font-small;
             font-weight: 550;
             vertical-alignment: center;
             accessible-role: none;
@@ -756,7 +761,7 @@ export component ChoiceChip inherits Rectangle {
         }
     }
 
-    if (focus-scope.has-focus && root.enabled) : FocusRing { radius: 8px; }
+    if (focus-scope.has-focus && root.enabled) : FocusRing { radius: Theme.radius-xs; }
 }
 
 // Compact segmented language switch used in the top bar.
@@ -766,7 +771,7 @@ export component LanguageSwitch inherits Rectangle {
 
     height: 28px;
     horizontal-stretch: 0;
-    border-radius: 8px;
+    border-radius: Theme.radius-xs;
     background: Theme.surface-raised;
     border-width: 1px;
     border-color: Theme.border;
@@ -781,10 +786,11 @@ export component LanguageSwitch inherits Rectangle {
 
         Rectangle {
             width: 32px;
-            border-radius: 6px;
-            background: root.language == "en" ? Theme.surface : transparent;
+            border-radius: Theme.radius-xs;
+            background: root.language == "en" ? Theme.surface : (en-touch.pressed ? Theme.track : (en-touch.has-hover ? Theme.hover : transparent));
             border-width: root.language == "en" ? 1px : 0px;
             border-color: Theme.border;
+            animate background { duration: 110ms; }
 
             accessible-role: radio-button;
             accessible-label: "English";
@@ -795,13 +801,13 @@ export component LanguageSwitch inherits Rectangle {
             Text {
                 text: "EN";
                 color: root.language == "en" ? Theme.text : Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 font-weight: 600;
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 letter-spacing: 0.4px;
             }
-            TouchArea {
+            en-touch := TouchArea {
                 mouse-cursor: pointer;
                 clicked => { root.changed("en"); }
             }
@@ -809,10 +815,11 @@ export component LanguageSwitch inherits Rectangle {
 
         Rectangle {
             width: 32px;
-            border-radius: 6px;
-            background: root.language == "ru" ? Theme.surface : transparent;
+            border-radius: Theme.radius-xs;
+            background: root.language == "ru" ? Theme.surface : (ru-touch.pressed ? Theme.track : (ru-touch.has-hover ? Theme.hover : transparent));
             border-width: root.language == "ru" ? 1px : 0px;
             border-color: Theme.border;
+            animate background { duration: 110ms; }
 
             accessible-role: radio-button;
             accessible-label: "Русский";
@@ -823,13 +830,13 @@ export component LanguageSwitch inherits Rectangle {
             Text {
                 text: "RU";
                 color: root.language == "ru" ? Theme.text : Theme.text-muted;
-                font-size: 10px;
+                font-size: Theme.font-caption;
                 font-weight: 600;
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 letter-spacing: 0.4px;
             }
-            TouchArea {
+            ru-touch := TouchArea {
                 mouse-cursor: pointer;
                 clicked => { root.changed("ru"); }
             }
@@ -856,5 +863,68 @@ export component LanguageSwitch inherits Rectangle {
         }
     }
 
-    if switch-focus.has-focus : FocusRing { radius: 8px; }
+    if switch-focus.has-focus : FocusRing { radius: Theme.radius-xs; }
+}
+
+// Single-line text field with a quiet hover border and an accent focus border.
+// The TextInput owns editing; the surrounding rectangle only supplies chrome.
+export component TextField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: "";
+    in property <string> icon: "";
+    in property <bool> enabled: true;
+    callback edited(string);
+
+    height: Theme.control-height;
+    border-radius: Theme.radius-xs;
+    background: Theme.surface-raised;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.accent : (field-touch.has-hover ? Theme.border-strong : Theme.border);
+    opacity: root.enabled ? 1.0 : 0.5;
+    animate border-color { duration: 110ms; easing: ease-out; }
+
+    field-touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.text;
+        clicked => { input.focus(); }
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-3;
+        spacing: Theme.space-2;
+        cross-axis-alignment: center;
+
+        if root.icon != "" : AppIcon {
+            source: root.icon;
+            size: 14px;
+            color: input.has-focus ? Theme.accent : Theme.text-muted;
+            accessible-role: none;
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            input := TextInput {
+                width: parent.width;
+                height: parent.height;
+                text <=> root.text;
+                edited => { root.edited(root.text); }
+                enabled: root.enabled;
+                color: Theme.text;
+                font-size: Theme.font-body;
+                single-line: true;
+                vertical-alignment: center;
+                accessible-label: Tr.tr(Tr.ru, root.placeholder);
+            }
+            if root.text == "" : Text {
+                x: 0;
+                y: (parent.height - self.height) / 2;
+                text: Tr.tr(Tr.ru, root.placeholder);
+                color: Theme.text-muted;
+                font-size: Theme.font-body;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+        }
+    }
 }

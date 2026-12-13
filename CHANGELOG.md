@@ -3,6 +3,30 @@
 All notable changes to ClearWin are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] — Interface refinement
+
+### Added
+
+- A shared 4px spacing scale, control heights, and type scale in `ui/theme.slint`
+  alongside the existing graphite/slate palette. Panels now use a 10px radius
+  and controls a 6px radius; all borders remain exactly one pixel.
+- `TextField`, a single-line input primitive with a translated placeholder, a
+  quiet hover border, and an accent focus border, used by Applications search.
+- A pressed state for primary, danger, secondary, icon, nav, chip, toggle, and
+  row controls, complementing the existing hover and keyboard-focus feedback.
+
+### Changed
+
+- Audited and normalized every page against the token scale: off-grid
+  paddings/spacings, oversized radii, fractional type sizes, and the duplicated
+  Applications search field were replaced with shared tokens and primitives.
+- List rows inside cards now sit flat on the card surface. Hover, pressed, and
+  selected states use tint instead of individual raised backgrounds and borders,
+  so lists no longer read as cards nested inside cards. Selectable grid tiles,
+  theme previews, and the details pane keep their distinct surfaces.
+- Settings theme previews now use named preview tokens instead of literal
+  colors. No public Slint property or callback used by the Rust bridge changed.
+
 ## [Unreleased] — Applications module
 
 ### Added

@@ -12,6 +12,11 @@
 /.vscode/
 *.user
 
+# Local AI tooling state (per-machine, never shared)
+/.agents/
+/.opencode/
+/skills-lock.json
+
 # OS
 Thumbs.db
 desktop.ini

@@ -28,14 +28,14 @@ component StartupMetric inherits Rectangle {
         Text {
             text: Tr.tr(Tr.ru, root.value);
             color: root.tone;
-            font-size: 24px;
+            font-size: Theme.font-stat;
             font-weight: 600;
             vertical-alignment: center;
         }
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             font-weight: 500;
         }
     }
@@ -76,7 +76,7 @@ export component StartupPage inherits PageScroll {
 
     // Header
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         PageHeader {
             eyebrow: "STARTUP";
@@ -101,22 +101,22 @@ export component StartupPage inherits PageScroll {
 
     // Status hero
     Rectangle {
-        border-radius: 18px;
+        border-radius: Theme.radius;
         background: Theme.surface;
         border-width: 1px;
         border-color: Theme.border;
         clip: true;
 
         HorizontalLayout {
-            padding: 22px;
-            spacing: 22px;
+            padding: Theme.space-5;
+            spacing: Theme.space-5;
 
             VerticalLayout {
                 horizontal-stretch: 1;
-                spacing: 7px;
+                spacing: Theme.space-2;
 
                 HorizontalLayout {
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
                     Rectangle {
                         width: 7px;
@@ -127,7 +127,7 @@ export component StartupPage inherits PageScroll {
                     Text {
                         text: Tr.tr(Tr.ru, root.status);
                         color: root.loading || root.busy ? Theme.accent : (root.confirming ? Theme.warning : Theme.text-muted);
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         font-weight: 600;
                         letter-spacing: 1.4px;
                     }
@@ -141,7 +141,7 @@ export component StartupPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.headline);
                     color: Theme.text;
-                    font-size: 22px;
+                    font-size: Theme.font-title;
                     font-weight: 600;
                     wrap: word-wrap;
                 }
@@ -149,7 +149,7 @@ export component StartupPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, root.detail);
                     color: Theme.text-muted;
-                    font-size: 12px;
+                    font-size: Theme.font-body;
                     wrap: word-wrap;
                     max-width: 630px;
                 }
@@ -157,7 +157,7 @@ export component StartupPage inherits PageScroll {
                 Rectangle { height: 2px; }
 
                 HorizontalLayout {
-                    spacing: 24px;
+                    spacing: Theme.space-6;
                     StartupMetric {
                         value: root.entry-total;
                         label: "Entries";
@@ -177,14 +177,14 @@ export component StartupPage inherits PageScroll {
                 if root.summary != "" : Text {
                     text: Tr.tr(Tr.ru, root.summary);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
 
                 if root.warning != "" : Text {
                     text: Tr.tr(Tr.ru, root.warning);
                     color: Theme.warning;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
             }
@@ -196,21 +196,21 @@ export component StartupPage inherits PageScroll {
             }
 
             Rectangle {
-                width: 250px;
+                width: Theme.side-column;
                 background: transparent;
 
                 VerticalLayout {
                     padding: 0px;
-                    spacing: 8px;
+                    spacing: Theme.space-2;
                     alignment: start;
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: Theme.space-2;
                         cross-axis-alignment: center;
                         Rectangle {
                             width: 26px;
                             height: 26px;
-                            border-radius: 8px;
+                            border-radius: Theme.radius-sm;
                             background: Theme.accent;
                             AppIcon {
                                 x: 5px;
@@ -224,14 +224,14 @@ export component StartupPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, "Never removed");
                             color: Theme.text;
-                            font-size: 13px;
+                            font-size: Theme.font-lead;
                             font-weight: 600;
                         }
                     }
                     Text {
                         text: Tr.tr(Tr.ru, "Disabling uses the same StartupApproved status as Windows Task Manager. The startup entry itself is kept.");
                         color: Theme.text-muted;
-                        font-size: 10px;
+                        font-size: Theme.font-caption;
                         wrap: word-wrap;
                     }
                     Bullet { text: Tr.tr(Tr.ru, "Explicit confirmation for every change"); }
@@ -244,14 +244,14 @@ export component StartupPage inherits PageScroll {
 
     // Confirmation
     if root.confirming : Rectangle {
-        border-radius: 14px;
+        border-radius: Theme.radius;
         background: Theme.warning-soft;
         border-width: 1px;
         border-color: Theme.warning;
 
         HorizontalLayout {
-            padding: 16px;
-            spacing: 14px;
+            padding: Theme.space-4;
+            spacing: Theme.space-3;
             cross-axis-alignment: center;
 
             AppIcon {
@@ -262,17 +262,17 @@ export component StartupPage inherits PageScroll {
             }
             VerticalLayout {
                 horizontal-stretch: 1;
-                spacing: 4px;
+                spacing: Theme.space-1;
                 Text {
                     text: Tr.tr(Tr.ru, root.pending-title);
                     color: Theme.text;
-                    font-size: 13px;
+                    font-size: Theme.font-lead;
                     font-weight: 600;
                 }
                 Text {
                     text: Tr.tr(Tr.ru, root.pending-detail);
                     color: Theme.text-secondary;
-                    font-size: 11px;
+                    font-size: Theme.font-small;
                     wrap: word-wrap;
                 }
             }
@@ -297,7 +297,7 @@ export component StartupPage inherits PageScroll {
         if root.loading && root.entries.length == 0 : Text {
             text: Tr.tr(Tr.ru, "Reading startup entries from Windows…");
             color: Theme.text-muted;
-            font-size: 12px;
+            font-size: Theme.font-body;
         }
 
         if root.loaded && root.entries.length == 0 : EmptyState {
@@ -307,25 +307,23 @@ export component StartupPage inherits PageScroll {
         }
 
         for entry in root.entries : Rectangle {
-            border-radius: 12px;
-            background: entry.enabled ? Theme.surface-raised : Theme.surface;
-            border-width: 1px;
-            border-color: entry.enabled ? Theme.border : Theme.border-strong;
+            border-radius: Theme.radius-sm;
+            background: transparent;
             opacity: entry.enabled ? 1.0 : 0.82;
 
             VerticalLayout {
-                padding: 13px;
+                padding: Theme.space-3;
                 spacing: 6px;
 
                 HorizontalLayout {
-                    spacing: 10px;
+                    spacing: Theme.space-2;
                     cross-axis-alignment: center;
 
                     Rectangle {
                         width: 30px;
                         height: 30px;
-                        border-radius: 9px;
-                        background: entry.enabled ? Theme.accent-soft : Theme.surface;
+                        border-radius: Theme.radius-sm;
+                        background: entry.enabled ? Theme.accent-soft : Theme.track;
                         AppIcon {
                             x: 7px;
                             y: 7px;
@@ -341,14 +339,14 @@ export component StartupPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, entry.name);
                             color: entry.enabled ? Theme.text : Theme.text-secondary;
-                            font-size: 13px;
+                            font-size: Theme.font-lead;
                             font-weight: 600;
                             overflow: elide;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, entry.publisher != "" ? entry.publisher : "Publisher unavailable");
                             color: Theme.text-muted;
-                            font-size: 10px;
+                            font-size: Theme.font-caption;
                             overflow: elide;
                         }
                     }
@@ -376,14 +374,14 @@ export component StartupPage inherits PageScroll {
                 if entry.description != "" : Text {
                     text: Tr.tr(Tr.ru, entry.description);
                     color: Theme.text-secondary;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
 
                 Text {
                     text: Tr.tr(Tr.ru, entry.command);
                     color: Theme.text-muted;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     font-family: "Cascadia Mono";
                     overflow: elide;
                 }
@@ -391,14 +389,14 @@ export component StartupPage inherits PageScroll {
                 Text {
                     text: Tr.tr(Tr.ru, entry.location);
                     color: Theme.text-muted;
-                    font-size: 9px;
+                    font-size: Theme.font-micro;
                     overflow: elide;
                 }
 
                 if entry.note != "" : Text {
                     text: Tr.tr(Tr.ru, entry.note);
                     color: Theme.warning;
-                    font-size: 10px;
+                    font-size: Theme.font-caption;
                     wrap: word-wrap;
                 }
             }
@@ -410,7 +408,7 @@ export component StartupPage inherits PageScroll {
         title: "What this page does not change";
         subtitle: "Only the documented startup locations are inspected.";
         VerticalLayout {
-            spacing: 8px;
+            spacing: Theme.space-2;
             Bullet { text: Tr.tr(Tr.ru, "Startup entries are never deleted or removed from their Run key."); }
             Bullet { text: Tr.tr(Tr.ru, "Disabling writes only the StartupApproved status used by Task Manager."); }
             Bullet { text: Tr.tr(Tr.ru, "Scheduled tasks, services, drivers, and logon scripts are out of scope."); }
@@ -418,14 +416,14 @@ export component StartupPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, "A change takes effect the next time you sign in. Already running applications are not stopped. Publisher and description are read from the version resource of the executable when present.");
                 color: Theme.text-muted;
-                font-size: 11px;
+                font-size: Theme.font-small;
                 wrap: word-wrap;
             }
         }
     }
 
     HorizontalLayout {
-        spacing: 8px;
+        spacing: Theme.space-2;
         cross-axis-alignment: center;
         AppIcon {
             source: Icons.shield;
@@ -435,7 +433,7 @@ export component StartupPage inherits PageScroll {
         Text {
             text: Tr.tr(Tr.ru, "Startup inspection is local-only. ClearWin never removes an entry automatically and never edits the Run keys themselves.");
             color: Theme.text-muted;
-            font-size: 10px;
+            font-size: Theme.font-caption;
             wrap: word-wrap;
             horizontal-stretch: 1;
         }

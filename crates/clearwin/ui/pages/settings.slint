@@ -22,72 +22,73 @@ component ThemeOption inherits Rectangle {
     callback clicked();
 
     height: 78px;
-    border-radius: 10px;
-    background: root.selected ? Theme.accent-soft : Theme.surface-raised;
+    border-radius: Theme.radius;
+    background: root.selected ? Theme.accent-soft : (theme-touch.pressed ? Theme.track : (theme-touch.has-hover ? Theme.hover : Theme.surface-raised));
     border-width: 1px;
-    border-color: root.selected ? Theme.accent : Theme.border;
-    animate background { duration: 130ms; }
+    border-color: root.selected ? Theme.accent : (theme-touch.has-hover ? Theme.border-strong : Theme.border);
+    animate background { duration: 110ms; easing: ease-out; }
+    animate border-color { duration: 110ms; }
 
     HorizontalLayout {
-        padding: 14px;
-        spacing: 12px;
+        padding: Theme.space-3;
+        spacing: Theme.space-3;
         cross-axis-alignment: center;
 
         Rectangle {
-            width: 46px;
-            height: 46px;
-            border-radius: 8px;
-            background: root.preview-dark ? #0e1013 : #f3f4f6;
+            width: Theme.space-9;
+            height: Theme.space-9;
+            border-radius: Theme.radius-sm;
+            background: root.preview-dark ? Theme.preview-bg-dark : Theme.preview-bg-light;
             border-width: 1px;
-            border-color: root.preview-dark ? rgba(255, 255, 255, 0.10) : rgba(20, 25, 34, 0.10);
+            border-color: Theme.border;
 
             Rectangle {
-                x: 8px;
-                y: 9px;
+                x: Theme.space-2;
+                y: Theme.space-2;
                 width: 18px;
                 height: 3px;
                 border-radius: 2px;
-                background: root.preview-dark ? rgba(255, 255, 255, 0.55) : rgba(15, 23, 42, 0.50);
+                background: root.preview-dark ? Theme.preview-text-dark : Theme.preview-text-light;
             }
             Rectangle {
-                x: 8px;
-                y: 17px;
+                x: Theme.space-2;
+                y: Theme.space-4;
                 width: 30px;
                 height: 3px;
                 border-radius: 2px;
-                background: root.preview-dark ? rgba(255, 255, 255, 0.16) : rgba(15, 23, 42, 0.14);
+                background: root.preview-dark ? Theme.preview-line-dark : Theme.preview-line-light;
             }
             Rectangle {
-                x: 8px;
-                y: 25px;
+                x: Theme.space-2;
+                y: Theme.space-6;
                 width: 24px;
                 height: 3px;
                 border-radius: 2px;
-                background: root.preview-dark ? rgba(255, 255, 255, 0.16) : rgba(15, 23, 42, 0.14);
+                background: root.preview-dark ? Theme.preview-line-dark : Theme.preview-line-light;
             }
             Rectangle {
-                x: 8px;
-                y: 33px;
+                x: Theme.space-2;
+                y: Theme.space-7;
                 width: 12px;
                 height: 3px;
                 border-radius: 2px;
-                background: root.preview-dark ? #93a9c6 : #3e5c7c;
+                background: root.preview-dark ? Theme.preview-accent-dark : Theme.preview-accent-light;
             }
         }
 
         Text {
             text: Tr.tr(Tr.ru, root.label);
             color: Theme.text;
-            font-size: 13px;
+            font-size: Theme.font-lead;
             font-weight: 600;
             horizontal-stretch: 1;
             vertical-alignment: center;
         }
 
         if root.selected : Rectangle {
-            width: 20px;
-            height: 20px;
-            border-radius: 10px;
+            width: Theme.space-5;
+            height: Theme.space-5;
+            border-radius: Theme.space-3;
             background: Theme.accent;
             AppIcon {
                 x: 3px;
@@ -100,7 +101,7 @@ component ThemeOption inherits Rectangle {
         }
     }
 
-    TouchArea {
+    theme-touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
@@ -138,14 +139,14 @@ export component SettingsPage inherits PageScroll {
     }
 
     if root.status-message != "" : Rectangle {
-        border-radius: 10px;
+        border-radius: Theme.radius;
         background: root.status-is-error ? Theme.danger-soft : Theme.accent-soft;
         border-width: 1px;
         border-color: root.status-is-error ? Theme.danger : Theme.accent;
 
         HorizontalLayout {
-            padding: 12px;
-            spacing: 10px;
+            padding: Theme.space-3;
+            spacing: Theme.space-2;
             cross-axis-alignment: center;
             AppIcon {
                 source: root.status-is-error ? Icons.info : Icons.check;
@@ -155,7 +156,7 @@ export component SettingsPage inherits PageScroll {
             Text {
                 text: Tr.tr(Tr.ru, root.status-message);
                 color: root.status-is-error ? Theme.danger : Theme.text-secondary;
-                font-size: 12px;
+                font-size: Theme.font-body;
                 wrap: word-wrap;
                 horizontal-stretch: 1;
             }
@@ -164,18 +165,18 @@ export component SettingsPage inherits PageScroll {
 
     // Two balanced columns turn a long preference list into a scannable page.
     HorizontalLayout {
-        spacing: 22px;
+        spacing: Theme.space-5;
 
         VerticalLayout {
             horizontal-stretch: 1;
-            spacing: 22px;
+            spacing: Theme.space-5;
 
             Card {
                 title: "Appearance";
                 subtitle: "ClearWin uses its own theme and never changes your Windows theme.";
 
                 HorizontalLayout {
-                    spacing: 12px;
+                    spacing: Theme.space-3;
                     ThemeOption {
                         horizontal-stretch: 1;
                         label: "Dark";
@@ -240,12 +241,12 @@ export component SettingsPage inherits PageScroll {
 
                 Rectangle {
                     height: 34px;
-                    border-radius: 8px;
+                    border-radius: Theme.radius-sm;
                     background: Theme.surface-raised;
                     HorizontalLayout {
-                        padding-left: 10px;
-                        padding-right: 10px;
-                        spacing: 8px;
+                        padding-left: Theme.space-2;
+                        padding-right: Theme.space-2;
+                        spacing: Theme.space-2;
                         cross-axis-alignment: center;
                         AppIcon {
                             source: Icons.info;
@@ -255,7 +256,7 @@ export component SettingsPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, "A preview is always required. Approved files are deleted permanently; the Recycle Bin is never used.");
                             color: Theme.text-muted;
-                            font-size: 10px;
+                            font-size: Theme.font-caption;
                             wrap: word-wrap;
                             horizontal-stretch: 1;
                         }
@@ -266,24 +267,24 @@ export component SettingsPage inherits PageScroll {
 
         VerticalLayout {
             horizontal-stretch: 1;
-            spacing: 22px;
+            spacing: Theme.space-5;
 
             Card {
                 title: "Diagnostics";
                 subtitle: "Local logs help diagnose filesystem permission and locked-file issues.";
 
                 VerticalLayout {
-                    spacing: 10px;
+                    spacing: Theme.space-2;
                     Text {
                         text: Tr.tr(Tr.ru, "Log level");
                         color: Theme.text;
-                        font-size: 12.5px;
+                        font-size: Theme.font-lead;
                         font-weight: 550;
                     }
                     Text {
                         text: Tr.tr(Tr.ru, "Changes take effect after restarting ClearWin.");
                         color: Theme.text-muted;
-                        font-size: 11.5px;
+                        font-size: Theme.font-body;
                         wrap: word-wrap;
                     }
                     HorizontalLayout {
@@ -322,7 +323,7 @@ export component SettingsPage inherits PageScroll {
 
                 HorizontalLayout {
                     alignment: start;
-                    spacing: 12px;
+                    spacing: Theme.space-3;
                     cross-axis-alignment: center;
                     VerticalLayout {
                         horizontal-stretch: 1;
@@ -330,13 +331,13 @@ export component SettingsPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, "Log folder");
                             color: Theme.text;
-                            font-size: 13px;
+                            font-size: Theme.font-lead;
                             font-weight: 600;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, root.log-dir);
                             color: Theme.text-muted;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                             overflow: elide;
                         }
                     }
@@ -354,7 +355,7 @@ export component SettingsPage inherits PageScroll {
 
                 HorizontalLayout {
                     alignment: start;
-                    spacing: 12px;
+                    spacing: Theme.space-3;
                     cross-axis-alignment: center;
                     AppIcon {
                         source: Icons.folder;
@@ -365,12 +366,12 @@ export component SettingsPage inherits PageScroll {
                         horizontal-stretch: 1;
                         spacing: 3px;
                         HorizontalLayout {
-                            spacing: 8px;
+                            spacing: Theme.space-2;
                             cross-axis-alignment: center;
                             Text {
                                 text: Tr.tr(Tr.ru, "Configuration file");
                                 color: Theme.text;
-                                font-size: 13px;
+                                font-size: Theme.font-lead;
                                 font-weight: 600;
                             }
                             Badge {
@@ -382,7 +383,7 @@ export component SettingsPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, root.config-file);
                             color: Theme.text-muted;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                             overflow: elide;
                         }
                     }
@@ -396,7 +397,7 @@ export component SettingsPage inherits PageScroll {
 
                 HorizontalLayout {
                     alignment: start;
-                    spacing: 12px;
+                    spacing: Theme.space-3;
                     cross-axis-alignment: center;
                     AppIcon {
                         source: Icons.disk;
@@ -409,13 +410,13 @@ export component SettingsPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, "History, reports, and logs");
                             color: Theme.text;
-                            font-size: 13px;
+                            font-size: Theme.font-lead;
                             font-weight: 600;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, root.data-dir);
                             color: Theme.text-muted;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                             overflow: elide;
                         }
                     }
@@ -434,7 +435,7 @@ export component SettingsPage inherits PageScroll {
                         ? "Portable mode is active: ClearWin writes settings and logs next to the executable, so the whole folder can move to a USB drive."
                         : "The executable folder is read-only, so ClearWin stores settings in your roaming profile and data in your local profile.");
                     color: Theme.text-muted;
-                    font-size: 11px;
+                    font-size: Theme.font-small;
                     wrap: word-wrap;
                 }
             }
@@ -443,12 +444,12 @@ export component SettingsPage inherits PageScroll {
                 title: "About ClearWin";
 
                 HorizontalLayout {
-                    spacing: 12px;
+                    spacing: Theme.space-3;
                     cross-axis-alignment: center;
                     Rectangle {
                         width: 42px;
                         height: 42px;
-                        border-radius: 12px;
+                        border-radius: Theme.radius;
                         background: Theme.accent-soft;
                         AppIcon {
                             x: 10px;
@@ -463,13 +464,13 @@ export component SettingsPage inherits PageScroll {
                         Text {
                             text: Tr.tr(Tr.ru, "ClearWin");
                             color: Theme.text;
-                            font-size: 15px;
+                            font-size: Theme.font-heading;
                             font-weight: 600;
                         }
                         Text {
                             text: Tr.tr(Tr.ru, "A safety-first, portable Windows cleaner");
                             color: Theme.text-muted;
-                            font-size: 11px;
+                            font-size: Theme.font-small;
                         }
                     }
                 }
@@ -484,12 +485,12 @@ export component SettingsPage inherits PageScroll {
 
                 HorizontalLayout {
                     alignment: start;
-                    spacing: 12px;
+                    spacing: Theme.space-3;
                     cross-axis-alignment: center;
                     Text {
                         text: Tr.tr(Tr.ru, "Reset returns every preference to its safe default. No files or logs are deleted.");
                         color: Theme.text-muted;
-                        font-size: 11px;
+                        font-size: Theme.font-small;
                         wrap: word-wrap;
                         horizontal-stretch: 1;
                     }
