@@ -1,0 +1,38 @@
+[package]
+name = "clearwin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description.workspace = true
+
+[lib]
+name = "clearwin_app"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "clearwin"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+# Tauri's production asset protocol embeds `frontend/dist` into the executable
+# instead of loading the Vite dev server. Enabled by default so both
+# `cargo build --release` and the Tauri CLI produce a self-contained binary.
+# Use `--no-default-features` (as `tauri dev` does) to point a debug build at
+# `devUrl` (`http://localhost:1420`).
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+clearwin-core = { path = "../crates/clearwin-core" }
+clearwin-i18n = { path = "../crates/clearwin-i18n" }
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = [] }
+tracing.workspace = true

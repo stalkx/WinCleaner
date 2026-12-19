@@ -1,40 +1,29 @@
 # ClearWin
 
 A modern, portable, safety-first cleaner for Windows 10 and 11, written in Rust
-with a [Slint](https://slint.dev) interface.
+with a [Tauri 2](https://tauri.app) + React + TypeScript interface.
 
 ClearWin is built around one rule: **nothing is deleted without measurement,
 explanation, and explicit approval.** It runs entirely on your machine — no
 telemetry, no accounts, no network access, and no background service.
 
-> **Project status: Stage 8 — Localization; Applications module complete.**
-> The application shell, real system dashboard, persisted settings, unified
-> cleanup workspace (read-only scan, reviewed preview, and removal on one page),
-> cache-only browser cleaner, application inventory with official uninstall and
-> review-only leftover scanning, cache-only application cleaner, read-only disk
-> analyzer, startup manager, and
-> local reporting are functional. Scans measure approved temporary folders and
-> caches with real file metadata. Cleanup builds a validated preview, rechecks
-> every file through an open handle, and removes only approved files after
-> explicit approval. The browser cleaner detects Chrome, Edge, and Firefox
-> profiles, and the application cleaner detects Discord, Slack, Visual Studio
-> Code, Steam, Epic Games Launcher, Telegram Desktop, Spotify, and Microsoft
-> Teams. Both measure and remove only known rebuildable cache folders and never
-> touch personal data. The Applications page lists what Windows actually
-> reports — per-user and machine uninstall entries in both registry views,
-> Microsoft Store packages, and untracked portable programs in the standard
-> per-user programs folder — with search, filters, sorting, real icons, details,
-> official uninstall, and review-only leftover scans. The disk
-> analyzer reports measured folder sizes and large files without changing
-> anything, and the startup manager enables or disables existing entries through
-> Windows' own StartupApproved status. The Reports page writes Markdown or HTML
-> audit reports from the real operation journal, and the main controls support
-> keyboard focus and activation. The interface is available in English and
-> Russian; the language can be changed live from the top bar or in Settings.
-> ClearWin never removes or cleans registry entries.
+> **Project status: UI migrated to Tauri 2 + React + TypeScript.**
+> The original Rust engine (`clearwin-core`) is unchanged and remains the only
+> implementation of scanning, preview, removal, safety validation, discovery,
+> analysis, startup changes, reports, logging, and settings. The Slint UI has
+> been removed. The application shell, real system dashboard, persisted
+> settings, unified cleanup workspace (read-only scan, reviewed preview, and
+> removal on one page), cache-only browser cleaner, application inventory with
+> official uninstall and review-only leftover scanning, cache-only application
+> cleaner, read-only disk analyzer, startup manager, and local reporting are
+> functional. Scans measure approved temporary folders and caches with real
+> file metadata. Cleanup builds a validated preview, rechecks every file
+> through an open handle, and removes only approved files after explicit
+> approval.
 >
 > Distribution packaging (MSI/EXE installers and a signed release) is **not**
-> included in this stage; the build remains a portable unsigned executable.
+> included; the build remains a portable unsigned executable. The app uses the
+> system WebView2 runtime (preinstalled on Windows 11; see Requirements).
 
 ---
 
@@ -42,7 +31,7 @@ telemetry, no accounts, no network access, and no background service.
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| Application shell & navigation | **Functional** | Eight-page layout, shared theme, keyboard shortcuts (`Ctrl+1`–`Ctrl+8` pages, `F5` refresh), and keyboard focus rings on custom controls |
+| Application shell & navigation | **Functional** | Eight-page Instrument Ledger shell, shared theme, keyboard shortcuts (`Ctrl+1`–`Ctrl+8` pages, `F5` refresh), and keyboard focus rings |
 | Dashboard | **Functional** | Real hostname, OS version, CPU, cores, memory, uptime, and volume capacity from Windows; no invented numbers |
 | Settings | **Functional** | Theme, interface language (English/Russian), confirmation preference, preview preference, log level; saved to TOML next to the EXE |
 | Portable data model | **Functional** | Config/logs/history stay beside the EXE when writable; per-user fallback otherwise |
@@ -57,11 +46,20 @@ telemetry, no accounts, no network access, and no background service.
 | Operation journal | **Functional** | Every completed or cancelled scan, cleanup, startup change, and report-relevant dry run is appended locally with real file/byte counts |
 | Local logging | **Functional** | Rotating file log with configurable level |
 | Reports | **Functional** | Markdown and HTML audit reports generated locally from the real journal and last cleanup; existing reports are never overwritten |
-| Accessibility | **Functional (baseline)** | Accessible roles and labels on primary controls, visible keyboard focus rings, Space/Return activation, and page shortcuts |
+| Accessibility | **Functional (baseline)** | Semantic roles/labels on primary controls, visible keyboard focus rings, Space/Return activation, radio-group language switch, hover/focus tooltips on controls and standalone hint icons, and page shortcuts |
+| Interface | **English / Russian** | Live switch in the command strip or Settings; all static and Rust-generated view text and tooltips translated from one shared catalog |
 
 The dashboard shows `—` and `Never` where no measurement exists. It will never
 display a made-up "GB cleaned" figure or a simulated progress bar. Scan progress
 advances only in response to files the scanner actually read.
+
+Non-essential explanatory prose is not permanently printed in the layout:
+controls, tabs, chips, toggles, rows, sheet titles, badges, and standalone shield
+hints show concise explanations in hover/focus tooltips instead. Tooltips open
+on hover or keyboard focus, clamp to the viewport, work on disabled controls,
+and dismiss on leave, blur, scroll, pointer down, text input, window blur, or
+`Escape`. Confirmations, warnings, status messages, counts, empty-state bodies,
+and backend-provided headlines/details remain visible in place.
 
 ## Applications
 
@@ -113,11 +111,12 @@ backup or rollback journal.
 ## Languages
 
 The interface is available in English and Russian. Choose the language with the
-compact EN/RU switch in the top bar, or in **Settings → Language**; the change
+compact EN/RU switch in the top strip, or in **Settings → Language**; the change
 applies immediately and is saved to `clearwin.toml`. All pages, buttons, hints,
-live status messages, and confirmation text are translated. Operating-system and
-application names (browsers, applications, volumes, paths) are shown as Windows
-reports them.
+live status messages, and confirmation text are translated. The single catalog
+is `crates/clearwin-i18n/translations/ru.txt`, shared by the Rust adapter and
+the React frontend. Operating-system and application names (browsers,
+applications, volumes, paths) are shown as Windows reports them.
 
 The operation journal and generated reports are audit records: they keep the
 language they were written in and are not rewritten when the interface language
@@ -142,6 +141,10 @@ changes.
 
 ## Security model (short version)
 
+- The webview has **no filesystem, shell, dialog, process, opener, or HTTP
+  capabilities**. All privileged actions go through narrow Rust commands. The
+  only window/event permissions granted are event listen/unlisten and window
+  focus query; a restrictive CSP and `withGlobalTauri: false` are configured.
 - The only paths eligible for deletion are roots the user has approved (by
   default the user temp directory, the local temp directory, the Windows temp
   directories, the Explorer thumbnail/icon cache, and the per-user crash dump
@@ -178,12 +181,12 @@ changes.
   sign-in data are never part of a detected root. If a browser is running, its
   profiles cannot be selected, previewed, or cleaned.
 - Application cleanup is also cache-only. Only known rebuildable cache folders
-  for Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, and
-  Telegram Desktop are approved, one category per application. Messages,
-  accounts, settings, local databases, saves, installed games, workshop content,
-  extensions, workspace storage, and session files are never part of a detected
-  root. If an application is running, its cache cannot be selected, previewed, or
-  cleaned.
+  for Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, Telegram
+  Desktop, Spotify, and Microsoft Teams are approved, one category per
+  application. Messages, accounts, settings, local databases, saves, installed
+  games, workshop content, extensions, workspace storage, and session files are
+  never part of a detected root. If an application is running, its cache cannot
+  be selected, previewed, or cleaned.
 
 The full policy lives in [`crates/clearwin-core/src/safety.rs`](crates/clearwin-core/src/safety.rs).
 See [SECURITY.md](SECURITY.md) for reporting and scope.
@@ -191,55 +194,120 @@ See [SECURITY.md](SECURITY.md) for reporting and scope.
 ## Requirements
 
 - Windows 10 (2004+) or Windows 11, x64
+- WebView2 Runtime (Evergreen) — preinstalled on Windows 11 and most updated
+  Windows 10 systems. ClearWin does not bundle a WebView2 runtime; on a machine
+  without it, install the Microsoft Evergreen WebView2 Runtime first. Release
+  testing was performed on Windows 11 only (see Testing).
 - [Rust](https://rustup.rs) 1.95 or newer with the MSVC toolchain
 - Visual Studio 2022 Build Tools with the Windows 10/11 SDK
+- [Node.js](https://nodejs.org) 20+ and npm (for building the frontend)
 - No administrator rights are required to build or run
+
+`src-tauri/Cargo.toml` enables Tauri's `custom-protocol` feature by default so
+every production build embeds `frontend/dist` and runs offline; build the
+frontend first, as shown below. Debug development against the Vite dev server
+uses `--no-default-features` (see the note after the build steps).
 
 ## Build and run
 
 ```powershell
-# Debug build and run
-cargo run -p clearwin
+# 1. Build the React frontend (embedded into the release executable)
+cd frontend
+npm install
+npm run build
+cd ..
 
-# Optimized single executable
-cargo build -p clearwin --release
+# 2. Build the optimized single executable
+cargo build --release -p clearwin
 # -> target\release\clearwin.exe
+
+# 3. Run it
+.\target\release\clearwin.exe
 ```
 
-The release profile enables LTO, strips symbols, and optimizes for size. The
-resulting EXE is self-contained; copy it anywhere and run it.
+The release build embeds `frontend/dist`, so re-run `npm run build` after
+changing frontend sources before rebuilding. The release profile enables LTO,
+strips symbols, and optimizes for size; the resulting EXE is self-contained
+apart from the system WebView2 runtime and Windows itself. The default
+`custom-protocol` Cargo feature (see `src-tauri/Cargo.toml`) turns on Tauri's
+production asset protocol, so a plain `cargo build --release` embeds the
+frontend; a debug build without `frontend/dist` fails at compile time instead
+of silently pointing at a dev server.
 
-### Tests
+Debug builds use the configured `devUrl` (`http://localhost:1420`) only when
+the default feature is turned off: run
+`cargo run -p clearwin --no-default-features` (as `npm run tauri:dev` does)
+while serving the frontend with `npm run dev` or
+`npm run preview -- --port 1420 --strictPort` from `frontend/`. Plain
+`cargo run -p clearwin` embeds `frontend/dist` just like the release build.
+`npm run tauri:build` invokes the Tauri CLI with the same config and features;
+the portable executable is still `target\release\clearwin.exe`. The tested
+release path for this project is the plain `cargo build --release -p clearwin`
+command above, which produces only the unsigned portable EXE (no installer).
+
+### Tests and checks
 
 ```powershell
-cargo test -p clearwin-core --all-targets
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
+node scripts/check-i18n.mjs
+cmd /c "cd frontend && npm run build"
 ```
 
-The core crate currently has 116 unit tests covering path resolution, settings
-round-trips and corruption recovery, formatting, history ordering, logging
-initialization, real system capture, browser and application detection and
-cache-root construction, application discovery, de-duplication, filtering,
-sorting, search, portable detection, uninstall command parsing, and
-review-only leftover scanning, disk-analyzer measurements and limits, startup
-entry parsing and StartupApproved encoding, report rendering and storage, and
-the safety policy (including junction/reparse rejection). Scanner tests use
-temporary-directory fixtures to verify real byte/file measurements, name filters,
-root validation, cancellation, partial-result retention, and last-scan
-persistence. Cleanup tests build real temporary-directory previews and verify
-handle-checked deletion, dry runs, filter enforcement, read-only and locked-file
-skips, replacement-after-preview rejection, cancellation, progress counters, and
-report persistence. Report tests verify Markdown/HTML escaping, dry-run and
-failure counts, last-cleanup sections, coverage notices, exclusive file creation,
-and newest-first listing. Forty-two additional bridge tests check scan-duration
-formatting, the presentation of interrupted or missing categories, cleanup
-summaries, skip reasons, sample captions, browser rows, running-browser notes,
-browser selection text, application rows, running-application notes, application
-selection text, application catalog filtering and search, details presentation,
-leftover confidence labels, uninstall confirmation translation, disk analyzer
-rows and shortcuts, startup rows and headlines, report rows and format
-identifiers, cleanup journal dry-run flags, the dry-run removal metric, and the
-runtime translation layer (exact strings, templates, specific-template
-precedence, captured counts, captured reasons, and path preservation).
+Current automated coverage:
+- `clearwin-core`: **116 unit tests** covering path resolution, settings
+  round-trips and corruption recovery, formatting, history ordering, logging
+  initialization, real system capture, browser and application detection and
+  cache-root construction, application discovery, de-duplication, filtering,
+  sorting, search, portable detection, uninstall command parsing, and
+  review-only leftover scanning, disk-analyzer measurements and limits, startup
+  entry parsing and StartupApproved encoding, report rendering and storage, and
+  the safety policy (including junction/reparse rejection). Scanner tests use
+  temporary-directory fixtures to verify real byte/file measurements, name
+  filters, root validation, cancellation, partial-result retention, and
+  last-scan persistence. Cleanup tests build real temporary-directory previews
+  and verify handle-checked deletion, dry runs, filter enforcement, read-only
+  and locked-file skips, replacement-after-preview rejection, cancellation,
+  progress counters, and report persistence.
+- `clearwin-i18n`: **17 tests** for exact strings, templates, specific-template
+  precedence, captured counts, captured reasons, plural correction, and path
+  preservation.
+- `clearwin` Tauri adapter (`src-tauri`, library `clearwin_app`): **36 tests**
+  for DTO mapping, scan-duration formatting, interrupted/missing categories,
+  cleanup summaries, skip reasons and sample captions, browser/application
+  rows and selection text, running notes, catalog filtering/search/detail views,
+  leftover confidence labels, uninstall confirmation translation, disk analyzer
+  rows and shortcut keys, startup rows/headlines, report rows and formats,
+  dry-run journal and removal metrics, settings/state view mapping, and the
+  cleanup scan-completion regression (finished scan clears scanning flags).
+- `node scripts/check-i18n.mjs`: confirms every static `t("...")` key in
+  `frontend/src` exists in the shared catalog (407 keys, 0 missing).
+- `frontend`: strict TypeScript compile (`tsc`) and Vite production build.
+
+QA notes:
+- Functional and visual QA was performed on Windows 11 Pro (build 26300) with
+  real system data, real installed applications, a real generated HTML report,
+  and live EN/RU and light/dark switching across all 8 pages at 1180x640,
+  1200x720, and 1600x900. No destructive cleanup/uninstall was confirmed during
+  QA; the Startup confirmation was exercised and cancelled without modifying
+  any entry. The tooltip pass was verified in the release build on all 8 pages
+  in dark/light and EN/RU: hover and keyboard-focus tooltips, disabled-control
+  explanations, viewport clamping, and Escape/scroll dismissal, with the Startup
+  confirmation again cancelled and no entry changed.
+- The final release executable (`target\release\clearwin.exe`, 9,397,248 bytes,
+  SHA-256 `83E8335437434D589C18CF6282D1EFA9283F8BC74F3FA813E3AAED439C74E9CC`,
+  built 2026-12-18 after the tooltip pass) was run from an isolated copy with the
+  Vite preview server and debug build stopped. It loaded its embedded frontend
+  offline, showed the native window after bootstrap, created `clearwin.toml` and
+  `data\` beside the EXE, restored settings and the last scan across a restart,
+  navigated all 8 pages, searched the 64-application catalog, opened an
+  application detail panel, cancelled a Startup confirmation without changing
+  anything, and generated a real HTML report. See `MIGRATION_PLAN.md` §7 "Final
+  release QA record" and "Follow-up: hover/focus tooltip pass".
+- **Not tested:** Windows 10, a clean machine without WebView2, and clean-machine
+  installer/portability scenarios. These are recorded as untested rather than
+  assumed.
 
 ## Portable vs installed behaviour
 
@@ -298,21 +366,40 @@ crates/
     src/report.rs              Markdown/HTML report rendering and report store
     src/logging.rs             Local file logging
     src/format.rs              Byte / percent / uptime formatting
-  clearwin/                    Slint desktop application
-    ui/theme.slint             Design tokens and dark/light palette
-    ui/tr.slint                Translation global (`Tr`) and language flag
-    ui/components.slint        Reusable controls with focus rings and accessible roles
-    ui/icons.slint             Vector icon paths
-    ui/sidebar.slint           Navigation
-    ui/topbar.slint            Utility bar with breadcrumb, language, and theme controls
-    ui/pages/                  Dashboard, Cleanup, Browsers, Applications, Disk Analyzer, Startup, Reports, Settings
-    ui/app-window.slint        Window, router, and data bindings
-    src/bridge.rs              Slint <-> core bridge, scan/cleanup/analysis workers
-    src/i18n.rs                Runtime catalog lookup and template matching
-    src/translations/ru.txt    English ||| Russian interface catalog
-    src/main.rs                Startup, paths, logging, event loop
-    src/platform.rs            Native window frame theming
+  clearwin-i18n/               Shared EN->RU catalog and translator
+    src/lib.rs                 Exact/template lookup, reverse matching, plurals
+    translations/ru.txt        English ||| Russian interface catalog
+src-tauri/                     Tauri 2 adapter, package/binary `clearwin`
+  Cargo.toml                   Package `clearwin`, library `clearwin_app`
+  tauri.conf.json              Window, CSP, bundle, frontendDist/devUrl config
+  build.rs                     Tauri build script (config, capabilities, icons)
+  capabilities/default.json    Minimal event/window-focus permissions only
+  src/main.rs                  Windows-subsystem entry point
+  src/lib.rs                   Tauri setup, startup sequence, command registry
+  src/state.rs                 Authoritative `AppState` and view caches
+  src/dto.rs                   Typed camelCase DTOs / serializable views
+  src/commands.rs              Shell/settings/window/open/report commands
+  src/cleanup.rs               Cleanup scan/preview/confirm/execute worker commands
+  src/browsers.rs              Browser detection/measure/cleanup commands
+  src/apps.rs                  App cache cleaner + catalog/uninstall/leftovers
+  src/analyzer.rs              Disk analyzer commands and worker
+  src/startup.rs               Startup detection/toggle/confirm/in-flight lock
+  src/reports.rs               Report generation/list/open commands
+frontend/                      React 19 + strict TypeScript + Vite
+  src/App.tsx                  Shell, navigation, listeners, shortcuts, routing
+  src/pages/                   Dashboard, Cleanup, Browsers, Applications,
+                               Analyzer, Startup, Reports, Settings
+  src/components/              Shared controls and inline confirmation panels
+  src/lib/ipc.ts               Typed invoke/event wrappers
+  src/lib/types.ts             DTO types mirroring Rust DTOs
+  src/i18n.tsx                 Catalog lookup context for static UI keys
+  src/styles/                  Instrument Ledger tokens, themes, page CSS
+scripts/check-i18n.mjs         Verifies static frontend keys against ru.txt
 docs/ARCHITECTURE.md           Deeper design notes
+MIGRATION_PLAN.md              Slint -> Tauri migration plan and completion record
+FEATURE_INVENTORY.md           Verified feature checklist
+BACKEND_INTEGRATION.md         Core-to-Tauri adapter contract and decisions
+DESIGN_DIRECTIONS.md           Design exploration and selected Instrument Ledger
 ```
 
 ## Roadmap
@@ -343,6 +430,10 @@ docs/ARCHITECTURE.md           Deeper design notes
 8. **Stage 8 — Localization (done):** English and Russian interfaces with a live
    language switch in Settings, a shared runtime translation layer, translated
    static and live status text, and English-only audit records.
+9. **Stage 9 — Tauri UI migration (done):** replaced the Slint interface with
+   Tauri 2 + React + TypeScript, preserved the Rust engine and safety behavior,
+   moved localization to `clearwin-i18n`, verified all eight pages, and removed
+   Slint from the workspace and `Cargo.lock`.
 
 Distribution packaging is intentionally not part of this build. There is no MSI
 or EXE installer and no code-signing certificate, so the release remains a

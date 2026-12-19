@@ -31,6 +31,12 @@ ClearWin is pre-1.0; only the latest release receives security fixes.
 
 - **No network code.** ClearWin has no HTTP client, updater, telemetry, or crash
   reporting. Anything that looks like a network call is a bug.
+- **Least-privilege desktop webview.** The Tauri 2 webview is granted only
+  `core:event:allow-listen`, `core:event:allow-unlisten`, and
+  `core:window:allow-is-focused`; no filesystem, shell, dialog, process, opener,
+  or HTTP plugin is present. `withGlobalTauri` is off, a restrictive CSP is set,
+  and all privileged actions go through narrow typed Rust commands that
+  validate arguments and call `clearwin-core`.
 - **No background processes or services.** The application runs only while its
   window is open.
 - **No registry cleaning.** ClearWin never cleans, removes, or backs up registry

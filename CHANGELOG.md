@@ -3,6 +3,73 @@
 All notable changes to ClearWin are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] — Tauri 2 interface
+
+### Added
+
+- Global hover/focus tooltip layer (`TooltipLayer`). Non-essential explanatory
+  text — page intros, subtitles, asides, and control notes — was removed from
+  the persistent layout and moved into translated tooltips on controls,
+  checkboxes, chips, rows, badges, sheet titles, and standalone shield hints.
+  Tooltips open on hover (260ms) and keyboard focus, clamp to the viewport, work
+  on disabled controls, and dismiss on leave, blur, scroll, pointer down, input,
+  window blur, or `Escape`.
+- Russian catalog entries for the tooltip strings (`# --- Tooltip explanations
+  ---` in `crates/clearwin-i18n/translations/ru.txt`); the static key checker
+  now covers 407 used keys with 0 missing.
+
+### Changed
+
+- Replaced the Slint desktop interface with **Tauri 2 + React 19 + strict
+  TypeScript + Vite** while keeping `clearwin-core` unchanged as the sole owner
+  of scanning, preview/removal safety, discovery, analysis, startup changes,
+  reports, settings, logging, and formatting.
+- New **Instrument Ledger** visual direction: graphite/paper surfaces, a single
+  steel-blue ink accent, ruled sheets instead of cards, 48px command strip,
+  28px status rail, 248px side columns, `Segoe UI Variable` with `Cascadia
+  Mono`, 2px radii, and no shadows or gradients. Dark and light themes are
+  deliberately designed; all eight pages, states, and confirmations are
+  preserved in English and Russian.
+- Native Windows title bar and frame stay in place; the saved theme is applied
+  through Tauri's window theme API. The window starts hidden and is shown after
+  the frontend has read the initial state, with a 3-second safety fallback.
+- Shared localization moved to the UI-agnostic `clearwin-i18n` crate
+  (`crates/clearwin-i18n/translations/ru.txt` plus the matcher/plural logic);
+  the Tauri adapter and frontend share that single catalog.
+- Tauri package, library, and binary are now the production `clearwin`
+  (`clearwin.exe`); `crates/clearwin` (Slint UI, bridge, build script, platform
+  helper) and all Slint dependencies were removed from the workspace and
+  `Cargo.lock`.
+- `custom-protocol = ["tauri/custom-protocol"]` is a default feature in
+  `src-tauri/Cargo.toml`, so "cargo build --release -p clearwin" embeds
+  `frontend/dist` and runs offline without a dev server. `--no-default-features`
+  (used by `tauri dev`) keeps the `devUrl` workflow.
+- Minimal webview capabilities: only event listen/unlisten and window focus
+  query; no filesystem, shell, dialog, process, opener, or HTTP plugin
+  permissions exist. CSP is restricted and `withGlobalTauri` is off.
+- Added `scripts/check-i18n.mjs` to verify static frontend translation keys
+  against the shared catalog.
+
+### Fixed
+
+- Cleanup scans clear the running/scanning state before applying the finished
+  report, so completed scans always show the correct result actions and
+  category selectors. Covered by the adapter regression test
+  `completed_scan_clears_running_flags_before_emitting_view`.
+- Startup confirmation scrolls the page to the top so the pending action is
+  visible next to the status hero.
+- Applications list grid columns and long Settings paths fit the minimum window
+  width; paths elide on one line with a full-path tooltip.
+
+### Notes
+
+- Release verification was performed on Windows 11 Pro only. Windows 10 and
+  clean-machine/WebView2 installation scenarios remain untested; the app
+  depends on the system Evergreen WebView2 Runtime, which is preinstalled on
+  Windows 11.
+- No installer or code-signed package is produced; the deliverable remains a
+  portable unsigned `target\release\clearwin.exe`.
+
 ## [Unreleased] — Interface refinement
 
 ### Added

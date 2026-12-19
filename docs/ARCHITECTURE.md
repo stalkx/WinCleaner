@@ -2,19 +2,27 @@
 
 ClearWin separates the user interface, the scanning/cleanup engine, safety
 validation, system integration, and configuration. The separation is not
-cosmetic: the Slint layer has no filesystem deletion capability at all, so a UI
-bug cannot remove a file.
+cosmetic: the Tauri webview has no filesystem deletion capability at all (no
+filesystem/shell/dialog/process/opener/http plugin permissions exist), and all
+privileged actions go through narrow Rust commands. A UI bug cannot remove a
+file.
 
 ## Workspace layout
 
 ```
-clearwin-core   ← UI-independent library (no Slint dependency)
-    ↑
-clearwin        ← Slint desktop application (UI + bridge)
+clearwin-core   UI-independent library (all business logic and safety policy)
+clearwin-i18n   shared English -> Russian catalog and translation matcher
+clearwin        Tauri 2 desktop application (src-tauri/, package `clearwin`,
+                library `clearwin_app`, binary `clearwin.exe`)
+frontend/       React 19 + strict TypeScript + Vite web UI served to the
+                WebView2 webview by Tauri
 ```
 
-Only `clearwin` depends on `clearwin-core`. The core never depends on the UI,
-which keeps every safety rule testable with plain `cargo test`.
+`clearwin-core` never depends on the UI, which keeps every safety rule testable
+with plain `cargo test`. `src-tauri` is a thin adapter: typed commands/events,
+DTO serialization, a managed `AppState`, worker threads, and display-string
+localization. `clearwin-i18n` contains no UI toolkit code and is shared by the
+adapter and (through the bootstrap catalog and `t(key)` lookup) the frontend.
 
 ### clearwin-core modules
 
@@ -72,8 +80,8 @@ thumbnail/icon cache (name-filtered `.db` files), and per-user crash dumps
 explaining why it is disposable and what is excluded.
 
 `ScanStore` persists the last `ScanReport` to `data\last_scan.json` atomically
-(`.tmp` + rename). The bridge restores it at startup so the dashboard never
-reports a value that was not measured.
+(`.tmp` + rename). The Tauri adapter restores it at startup so the dashboard
+never reports a value that was not measured.
 
 ## Cleanup engine
 
@@ -102,8 +110,8 @@ anything and a deletion can never run without a preview.
 
 ### 2. Execution (`cleaner::execute`)
 
-1. The plan is taken out of the bridge state, so the same plan cannot be run
-   twice.
+1. The plan is taken out of the adapter `AppState`, so the same plan cannot be
+   run twice.
 2. For each candidate, the path is reopened, and the handle must resolve to the
    same final path as the preview, stay inside the candidate's category root, and
    report the same file identity and size. Any mismatch is skipped as
@@ -114,10 +122,10 @@ anything and a deletion can never run without a preview.
    without setting the disposition flag.
 5. Cancellation is checked before every file. Files already removed stay removed;
    the report says exactly how many were processed and removed.
-6. The bridge appends one `cleanup` journal record and writes
+6. The adapter appends one `cleanup` journal record and writes
    `data\last_cleanup.json` with totals, per-category results, reason counts, and
    bounded skip samples. No full file list is retained in the report.
-7. After a real removal that removed at least one file, the bridge clears
+7. After a real removal that removed at least one file, the adapter clears
    `last_scan.json` and resets dashboard/scan totals, because the measured bytes
    no longer match the disk.
 
@@ -193,7 +201,7 @@ and are rendered as "Not recorded"; they are never treated as zero.
 Icons are extracted on the discovery thread with `ExtractIconExW`/GDI and
 converted on the UI thread; failures leave a placeholder instead of failing
 discovery. The full catalog is filtered and sorted in the core (`filter_sort`),
-not in Slint, so hundreds of rows stay responsive.
+not in the webview, so hundreds of rows stay responsive.
 
 ### Uninstall
 
@@ -203,7 +211,7 @@ not in Slint, so hundreds of rows stay responsive.
 - Store package → `powershell.exe -NoProfile -Command Remove-AppxPackage ...`,
 - otherwise the registered command split into program and arguments.
 
-The bridge shows the exact command, requires confirmation, starts the process
+The adapter shows the exact command, requires confirmation, starts the process
 without a shell, waits with a bounded timeout, and re-runs discovery afterwards
 to verify whether Windows still lists the application. ClearWin never deletes
 the install directory as a substitute and reports failures, cancellation, and
@@ -336,9 +344,9 @@ cleanup engine and cannot delete anything.
 5. `ReportStore::list` returns newest-first metadata for files that start with
    `clearwin-report-` and have a supported extension. Symlinks and unrelated files
    are ignored.
-6. The bridge generates reports on a worker thread and delivers the result through
-   `slint::invoke_from_event_loop`. Opening a report re-canonicalizes both the
-   reports folder and the requested path, requires the file to be inside the
+6. The adapter generates reports on a worker thread and delivers the result
+   through a Tauri event; the frontend re-reads the typed report view. Opening
+   a report re-canonicalizes both the reports folder and the requested path, requires the file to be inside the
    folder and to start with the report prefix, then hands it to the Windows file
    association. An unassociated format may show the standard Windows "open with"
    picker; ClearWin does not install or change associations.
@@ -348,55 +356,67 @@ they cannot restore removed files.
 
 ## Accessibility and keyboard
 
-- Shared controls (`PrimaryButton`, `DangerButton`, `SecondaryButton`,
-  `IconButton`, `NavItem`, `ToggleSwitch`, `ChoiceChip`, `LanguageSwitch`)
-  expose Slint accessible roles, labels, enabled/checked state, and a default
-  action.
-- Each custom control owns a zero-width `FocusScope`, accepts Space/Return, and
-  paints a visible accent focus ring while focused. The top-bar language switch
-  is a radio group and also accepts Left/Right. Decorative text and icons are
-  marked `accessible-role: none` so screen readers announce the control once.
-- `AppWindow` wraps the interface in a global `FocusScope` that maps
-  `Ctrl+1`–`Ctrl+8` to pages 0–7 and `F5` to a live system refresh. Keys bubble
-  from any focused control, and unhandled keys are rejected.
-- Settings toggles carry explicit labels, so their purpose is announced without
-  relying on nearby visual text.
+- Inputs are native HTML controls and buttons where possible (`button`, `input`,
+  `select`), with ARIA roles/groups and accessible labels for custom controls
+  (`role="tablist"`, `role="tab"`, `aria-selected`, radio groups for the
+  language switch, switches for toggles, dialog-like `role="alertdialog"` for
+  inline confirmations).
+- `:focus-visible` paints an accent ring on all interactive controls. Tab order
+  follows each page's reading order; disabled controls are natively disabled.
+- The shell listens for `Ctrl+1`–`Ctrl+8` (pages 0–7) and `F5` (live refresh;
+  `preventDefault`ed). Standard editing keys inside inputs are never
+  intercepted. In release builds the guard also suppresses Electron/WebView
+  browser shortcuts (reload, print, find, zoom, view-source) and the webview
+  context menu outside editable fields; `browserAcceleratorKeys`,
+  `zoomHotkeysEnabled`, `generalAutofillEnabled`, and `allowLinkPreview` are
+  disabled in `tauri.conf.json`.
+- The Apps catalog search field has a translated `aria-label`/placeholder.
+  Decorative icons are `aria-hidden="true"`; icon-only buttons carry labels.
+- Settings theme option cards are selectable buttons; confirmations are inline
+  panels, not browser `alert`/`confirm` dialogs.
+- Tooltips use one global `TooltipLayer` bound to `[data-tooltip]` attributes
+  (shared primitives take a `hint` prop and also set `aria-description`).
+  The bubble has `role="tooltip"`, opens after a 260ms hover delay or
+  immediately on `:focus-visible`, and hides on leave, blur, pointer down,
+  text input, scroll, window blur, or `Escape`. Hover is hit-tested with
+  `elementFromPoint`, so disabled native controls still show their hint. A
+  single live bubble is clamped to the viewport and placed above the anchor
+  with a below fallback. Standalone shield hints in page notes are focusable
+  `role="note"` buttons with visible focus rings; native `title` is kept only
+  for revealing complete truncated paths/values.
 
 This is a baseline pass, not a certified accessibility audit. High-contrast
 system themes and full screen-reader coverage are not implemented.
 
 ## Localization
 
-The interface is available in English and Russian. English source strings stay
-in the Slint files and in the bridge; `crates/clearwin/src/translations/ru.txt`
-maps them to Russian as `English ||| Russian` entries.
+The interface is available in English and Russian. The single catalog lives in
+`crates/clearwin-i18n/translations/ru.txt` as `English ||| Russian` entries, and
+`crates/clearwin-i18n/src/lib.rs` owns the UI-agnostic matcher.
 
-- `ui/tr.slint` defines the `Tr` global with an `in-out bool ru` flag and a
-  `pure callback tr(bool, string) -> string`. A pure callback is required so
-  Slint re-evaluates every binding when the flag changes. The callback takes a
-  boolean rather than a language string because Slint can fold constant string
-  arguments into the generated code, which would prevent live switching.
-- `src/i18n.rs` implements the callback. Exact entries are looked up directly;
-  entries containing `{}` are templates. Strings that Rust already formatted
-  (counts, byte sizes, skip reasons, running applications) are reverse-matched
-  against the templates using the literal anchors around each placeholder.
+- Static frontend keys are written in English in the React source and passed
+  through `t("...")`/`translator("...")`; the Bootstrap response carries the
+  full translated dictionary for the active language (`translations` map).
+  `src/i18n.tsx` normalizes keys like the Rust matcher and performs lookup.
+- Rust-generated view strings (statuses, counts, byte sizes, skip reasons,
+  running notes, confirmation text) are translated on emit through
+  `guard.tr(...)` and `localized_*` view builders; the frontend stores raw
+  English keys for dynamic state and displays only localized views. Exact
+  entries are looked up directly; entries containing `{}` are templates and
+  previously formatted Rust strings are reverse-matched against literal
+  anchors. Russian count nouns are adjusted for one/two-to-four/five-plus and
+  locative phrases by the shared crate.
 - Captured values are translated only when they are known interface labels.
-  Comma-separated lists and `"A and B"` pairs are translated element by element,
-  and numeric fragments such as `2 profiles` reuse the catalog's count
-  templates. Values that contain path separators are returned unchanged, so a
-  folder named `Rock and Roll` is never rewritten.
-- Russian count nouns are adjusted after translation: one, two-to-four, and five
-  and above take different endings, and prepositional phrases such as
-  `в 2 браузерах` use the locative form. Punctuation normalization also treats a
-  single ellipsis glyph and three periods as the same string.
-- Shared components translate their own internal text, and every page wraps its
-  `text:` and `accessible-label:` bindings in `Tr.tr(Tr.ru, …)`, so changing the
-  language updates the whole window immediately.
-- The compact EN/RU switch in the top bar and the language card in Settings call
-  the same callback. The language is persisted as
-  `[appearance] language = "en" | "ru"` in `clearwin.toml`. The journal and
-  generated reports are audit records and keep the language they were written
-  in.
+  Comma-separated lists and `"A and B"` pairs are translated element by
+  element, and numeric fragments such as `2 profiles` reuse the count
+  templates. Values containing path separators are returned unchanged.
+- Changing the language re-emits localized domain views
+  (`emit_all_domain_views`) and updates every visible page immediately. The
+  language is persisted as `[appearance] language = "en" | "ru"` in
+  `clearwin.toml`. The journal and generated reports are audit records and keep
+  the language they were written in.
+- `node scripts/check-i18n.mjs` verifies that every static key in `frontend/src`
+  exists in the catalog (407 used keys at the tooltip pass, 0 missing).
 
 ## Safety pipeline
 
@@ -463,80 +483,90 @@ never be cleaned.
 1. Resolve executable-relative or per-user paths (`AppPaths::resolve`).
 2. Load settings with `Settings::load_or_default`; a corrupt file is copied to
    `clearwin.toml.invalid` and defaults are used.
-3. Initialize `tracing` file logging at the configured level.
-4. Build the Slint window and apply saved preferences.
-5. Restore the last `ScanReport` from `data\last_scan.json`, if present, so the
-   dashboard and cleanup workspace only show real measurements.
-6. Show the window immediately, then capture a `SystemSnapshot` and detect
-   browsers, applications, and startup entries on worker threads, delivering
-   results through `slint::invoke_from_event_loop`.
-7. Run the event loop.
+3. Initialize `tracing` file logging at the configured level and retain the log
+   guard in managed state.
+4. Build the Tauri app/state, apply the saved theme to the native window frame
+   and background, and keep the window hidden so the first painted frame matches
+   the theme.
+5. The React frontend calls `bootstrap`, receives the initial typed views and
+   translation dictionary, applies `data-theme`/`lang`, calls
+   `show_main_window`, registers all event listeners, and only then calls
+   `start_background_tasks`. A 3-second fallback in Rust shows the window even
+   if the frontend fails to load.
+6. Workers capture a `SystemSnapshot`, refresh activity, and detect browsers,
+   applications, the application catalog, and startup entries on threads,
+   emitting typed domain events (`dashboard-updated`, `browsers-updated`,
+   `apps-updated`, `startup-updated`, etc.). The last `ScanReport` is restored
+   from `data\last_scan.json`, so pages only show real measurements.
+7. Tauri runs the native event loop around the WebView2 window.
 
-This keeps perceived startup at roughly 150–350 ms; system enumeration and
-scanning never block the first frame.
+This keeps the UI responsive; system enumeration and scanning never block the
+first frame. Debug builds load the Vite dev URL (`http://localhost:1420`), while
+release builds embed `frontend/dist`.
 
 ## UI composition
 
 ```
-AppWindow (ui/app-window.slint)
-├── Theme global (ui/theme.slint)        palette, spacing, type, radii
-├── Sidebar (ui/sidebar.slint)           navigation + portability badge
-└── page router (integer current-page)
-    ├── 0 DashboardPage                  real system, volume data, last scan
-    ├── 1 CleanupPage                    scan, selection, validated preview,
-    │                                    confirmation, dry run, skip reasons,
-    │                                    progress, result, and report
-    ├── 2 BrowserPage                    browser/profile detection, cache-only
-    │                                    measurement, preview, confirmation, report
-    ├── 3 AppsPage                       application detection, cache-only
-    │                                    measurement, preview, confirmation, report
-    ├── 4 AnalyzerPage                   read-only folder and large-file analysis
-    ├── 5 StartupPage                    startup review and explicit status changes
-    ├── 6 ReportsPage                    local Markdown/HTML report generation
-    └── 7 SettingsPage                   persisted preferences
+App.tsx (React shell, role="tablist" command strip)
+├── title strip: brand, Local only, EN/RU radio group, theme toggle
+├── indexed tabs 1..8 (Ctrl+1..8, arrow/Home/End navigation)
+├── page scroller (only scroll region)
+│   ├── 0 DashboardPage            real system, volume data, last scan, activity
+│   ├── 1 CleanupPage              scan, selection, validated preview,
+│   │                              confirmation, dry run, skip reasons,
+│   │                              progress, result, and report
+│   ├── 2 BrowsersPage             browser/profile detection, cache-only
+│   │                              measurement, preview, confirmation, report
+│   ├── 3 ApplicationsPage         app cache cleaner + catalog discovery,
+│   │                              search/filter/sort, list/grid, detail,
+│   │                              uninstall, leftover scans
+│   ├── 4 AnalyzerPage             read-only folder and large-file analysis
+│   ├── 5 StartupPage              startup review and explicit status changes
+│   ├── 6 ReportsPage              local Markdown/HTML report generation
+│   └── 7 SettingsPage             persisted preferences
+└── 28px status rail (live status on the left; version + PORTABLE/INSTALLED)
+    └── TooltipLayer (single delegated hover/focus tooltip bubble)
 ```
 
-- `Theme.dark` is the single switch for both palettes; changing it repaints the
-  whole interface.
-- `ui/theme.slint` is the single source for visual tokens: a quiet graphite
-  surface palette, one desaturated slate-blue accent, 4px spacing steps
-  (`space-1`…`space-9`), 10/8/6px panel/control radii, 36/30/40px control
-  heights, and the shared type scale. Borders stay at exactly one pixel; the
-  interface uses no gradients or drop shadows.
-- Interactive primitives in `ui/components.slint` share hover, pressed, and
-  keyboard-focus feedback. The accent marks selection, primary actions, and
-  focus; rows and secondary controls stay neutral. List rows sit directly on
-  the card surface, using tint for hover and selection instead of nested
-  bordered cards. `TextField` provides the single-line search field with an
-  accent focus border and a translated placeholder.
-- Vector icons are Slint `Path` elements (`ui/icons.slint`); there are no image
-  assets to load.
-- The route is an `in-out` integer held by `AppWindow`. Pages receive callbacks
-  rather than reaching into global state.
-- Data reaches the UI through typed properties and `ModelRc` models
-  (`DiskRow`, `ActivityRow`, `ScanCategoryRow`, `CleanupCategoryRow`,
-  `CleanupSummaryRow`, `BrowserRow`, `BrowserProfileRow`, `AppRow`,
-  `AnalyzerShortcutRow`, `AnalyzerFolderRow`, `AnalyzerFileRow`, `StartupRow`,
-  `ReportRow`), never through simulated timers.
-- The bridge (`src/bridge.rs`) owns `AppPaths`, `Settings`, scan state, selected
-  cleanup categories, the in-memory cleanup plan, detected browser installs,
-  selected browser profiles, the in-memory browser plan, detected application
-  installs, selected applications, the in-memory application plan, the current
-  analyzer report, the detected startup entries, and the selected report format
-  plus generation guard. Settings callbacks write synchronously (small TOML
-  file). Scans, previews, browser and application detection, measurement,
-  cleanup, disk analysis, startup inspection, startup changes, and report
-  generation run on worker threads; progress and final reports return through
-  `slint::invoke_from_event_loop`. A `Mutex`-guarded `AppState` prevents scan,
-  browser, application, analyzer, cleanup, and report work from overlapping
-  without holding the lock across UI calls.
+- The selected direction is **Instrument Ledger** (`DESIGN_DIRECTIONS.md`):
+  graphite/paper surfaces, one desaturated steel-blue ink accent, ruled sheets,
+  2px radii, no shadows or gradients, 48px command strip, 28px status rail,
+  248px side columns, Segoe UI Variable + Cascadia Mono, tabular numerals.
+  Tokens and theme palettes live in `frontend/src/styles/tokens.css`; dark is
+  `[data-theme="dark"]`, light is the default variable set. Changing the theme
+  updates `data-theme`, persists via Rust, and calls the native `set_theme` API.
+- `frontend/src/components/ui.tsx` holds shared buttons, chips, status/empty
+  states, toggle and inline confirmation primitives; `hint` props feed the
+  global tooltip layer. List rows sit on ruled sheets with hairline separators
+  instead of nested cards. `frontend/src/components/TooltipLayer.tsx` handles
+  all hover/focus explanations through `data-tooltip`, so pages carry no
+  persistent explanatory subtitles or asides.
+- Icons are Lucide React components; decorative icons are `aria-hidden`.
+- The React shell holds only presentation state: current page, catalog
+  search/filter/sort/view mirror, and focus/scroll. Every page receives typed
+  view data and callbacks from `App.tsx`; components do not call core logic.
+- Authoritative state lives in Rust `AppState` (`src-tauri/src/state.rs`):
+  `AppPaths`, `Settings`, scan state, selected cleanup categories, in-memory
+  cleanup plan, browser installs/profiles/plan, application installs/apps/plan,
+  catalog data, query/filter/sort, selected detail, icons, analyzer
+  report/root, startup entries/pending change, reports format/busy state, and
+  view caches. Tauri commands validate arguments, lock state briefly, and call
+  `clearwin-core` directly or on worker threads; they emit typed domain events
+  rather than returning large results. A mutex-guarded `AppState` prevents
+  overlapping operations, and cancellation atomics stop active workers.
+- The adapter (`src-tauri/src/`) is split by domain: `commands.rs` (shell,
+  settings, window, folders), `cleanup.rs`, `browsers.rs`, `apps.rs`,
+  `analyzer.rs`, `startup.rs`, `reports.rs`, with `dto.rs`/`state.rs`.
+  `apply_scan_finished` is the shared scan-completion transition covered by the
+  cleanup regression test.
 
 ### Native frame theming
 
-`src/platform.rs` locates the top-level window by title and applies
-`DWMWA_USE_IMMERSIVE_DARK_MODE` (with the Windows 10 fallback attribute) so the
-title bar matches the app theme. Failure is silent; the frame keeps the system
-theme.
+The window uses native Windows decorations and Tauri's window theme API
+(`set_theme` for the saved dark/light appearance, applied at startup and on live
+changes, plus a matching window background color). This preserves native Snap
+Layouts, menus, accessibility, and the Windows title bar. If the theme call
+fails, the frame keeps the system theme; the app still works.
 
 ## Configuration and data model
 
@@ -574,7 +604,7 @@ candidate path list.
 ## Error handling
 
 - `CoreError` (thiserror) carries the failing path for I/O errors.
-- The application boundary uses `anyhow` only inside `main`/bridge glue.
+- The application boundary uses `anyhow` only in `main.rs`/adapter glue.
 - System information failures degrade to empty values and are logged; they never
   abort startup.
 - Settings save failures are shown in the Settings status area and logged.
@@ -604,28 +634,39 @@ candidate path list.
   report persistence. Report tests verify Markdown/HTML escaping, summary counts
   including dry runs and failures, last-cleanup sections, coverage notices,
   exclusive creation, and newest-first listing.
-- Application: 42 bridge tests cover duration formatting, interrupted/missing
-  scan categories, plan and report summaries, skip reasons, sample captions,
-  browser categories, browser rows, running-browser notes, browser selection
-  text, application categories, application rows, measured application totals,
-  running-application notes, application selection text, application catalog
-  filtering and search, details presentation, leftover confidence labels,
-  uninstall confirmation translation, disk-analyzer folder and file rows,
-  analyzer shortcut keys, startup rows and headlines, report rows, report format
-  identifiers, cleanup journal dry-run flags, and the dry-run removal metric.
-- UI: manual verification with real data: scan completion, persisted summary
-  after restart, scan cancellation, cleanup preview, preview cancellation,
-  dry run, permanent removal in an isolated fixture sandbox, locked/read-only
-  skips, theme switching, activity refresh, report generation in both formats,
-  report listing and opening, keyboard page shortcuts, focus rings, and
-  Space/Return activation. Browser verification used a fixture profile containing
-  cache and personal files: only cache files were measured and removed, personal
-  files were preserved, and a running browser blocked its profile until it was
-  closed. Application verification used fixtures for the supported application
-  profiles: 16 cache files were measured and removed, every personal fixture
-  file was preserved, and a running `discord.exe` made Discord unselectable until
-  it was closed. Disk-analyzer and startup verification use isolated fixture
-  folders and disposable test values; no real startup entry is removed.
+- Localization: 17 tests in `clearwin-i18n` cover exact strings, templates,
+  specific-template precedence, captured counts and reasons, path preservation,
+  plural correction, and normalization.
+- Tauri adapter: 36 tests in `src-tauri` cover DTO mapping, duration formatting,
+  interrupted/missing scan categories, plan and report summaries, skip reasons,
+  sample captions, browser categories/rows/notes/selection text, application
+  categories/rows/totals/notes/selection text, catalog filtering and search,
+  details, leftover confidence labels, uninstall confirmation, disk analyzer
+  rows and shortcut keys, startup rows and headlines, report rows and format
+  identifiers, cleanup journal dry-run flags, dry-run removal metric, state
+  view mapping, status revisions, settings mapping, config warnings, and the
+  cleanup scan-completion regression (finished scan clears running flags before
+  emitting the view).
+- UI/QA: automated checks are `node scripts/check-i18n.mjs` (407 keys, 0
+  missing), strict `tsc` + Vite production build, and the Rust checks above.
+  Live Tauri QA on Windows 11 covered all 8 pages in dark/light and EN/RU,
+  minimum (1180x640), preferred (1200x720), and large (1600x900) sizes, live
+  language/theme switching and persistence, scan progress/complete/restored,
+  preview ready/discard, browser measure/preview discard/empty state,
+  application list/grid/detail/search/uninstall-confirm cancel, analyzer
+  completion, startup confirmation/cancel (no entry changed), real HTML report
+  generation, Ctrl+1..8, F5, focus rings, and the tooltip pass (hover/focus
+  tooltips on all pages, disabled controls, Escape/scroll dismissal). The final
+  release EXE was also run from an isolated copy with no dev server or debug
+  build running: it loaded its embedded frontend, created portable config/data
+  beside the EXE, restored the saved settings and last scan across a restart,
+  navigated all 8 pages, searched the real 64-application catalog, cancelled a
+  Startup confirmation, and generated a real HTML report. The engine-level
+  fixture verification (real temporary directories, cache-only removal,
+  locked-file skips, StartupApproved writes) remains in the `clearwin-core`
+  tests and was established before the UI migration. Windows 10 and
+  clean-machine/no-WebView2 scenarios were not tested and are reported as
+  untested (see `MIGRATION_PLAN.md` §7).
 - The cleanup tests run against real temporary directories, including a real
   locked file, rather than a mocked filesystem.
 
@@ -642,15 +683,21 @@ candidate path list.
 - Browser support is cache-only. Cookies, history, passwords, bookmarks, local
   storage, IndexedDB, sessions, extensions, and sign-in data are deliberately
   excluded and are never offered as a selectable category.
-- Application support is cache-only and limited to Discord, Slack, Visual Studio
-  Code, Steam, Epic Games Launcher, and Telegram Desktop. Personal application
-  data and installed games are deliberately excluded. Steam libraries outside the
-  standard program-files location are not detected.
+- Application support is cache-only and limited to Discord (stable, PTB, Canary),
+  Slack, Visual Studio Code, Steam, Epic Games Launcher, Telegram Desktop,
+  Spotify, and Microsoft Teams. Personal application data and installed games
+  are deliberately excluded. Steam libraries outside the standard program-files
+  location are not detected.
 - Reports are generated only from the local journal and last cleanup report. They
   cannot restore files, and there is no scheduled or automatic report export.
 - No installer, MSI, auto-update package, or code-signed release is produced. The
   build is a portable unsigned executable; Windows SmartScreen may warn about an
   unknown publisher.
+- The UI requires the system WebView2 Runtime; ClearWin does not bundle a
+  WebView2 runtime. Windows 11 ships it; older Windows 10 images may need the
+  Evergreen Runtime installed first. The app makes no network requests itself.
+  Testing was performed on Windows 11 only; Windows 10 and clean-machine
+  behavior are untested.
 - Accessibility is a baseline pass, not a certified audit. High-contrast themes
   and full screen-reader coverage are not implemented. English and Russian are
   the only interface languages; audit records are not translated.

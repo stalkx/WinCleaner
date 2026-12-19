@@ -1,8 +1,22 @@
 # Build output
 /target/
+/src-tauri/target/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/coverage/
+/frontend/*.tsbuildinfo
+/frontend/vite.config.ts.timestamp-*
+/src-tauri/gen/
+
+# Local environment
+.env
+.env.*
+!.env.example
 
 # ClearWin portable runtime data (never commit users' local data)
 /clearwin.toml
+/clearwin.toml.tmp
+/clearwin.toml.invalid
 /data/
 /logs/
 *.log
@@ -10,13 +24,28 @@
 # IDE
 /.idea/
 /.vscode/
+/.fleet/
+/.zed/
 *.user
+*.swp
+*.swo
 
 # Local AI tooling state (per-machine, never shared)
 /.agents/
+/.claude/
+/.codex/
 /.opencode/
 /skills-lock.json
 
+# User-provided prompt briefs (local only, not project docs)
+/ClearWin_Prompt.md
+/ClearWin_Tauri_UI_Migration_Prompt.md
+
+# Unused mobile icon sets (Windows desktop build only)
+/src-tauri/icons/android/
+/src-tauri/icons/ios/
+
 # OS
+.DS_Store
 Thumbs.db
 desktop.ini

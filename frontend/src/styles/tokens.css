@@ -1,0 +1,136 @@
+/*
+ * ClearWin design tokens — Direction A, "Instrument Ledger".
+ * Graphite/paper neutrals, one steel-blue ink accent, hairlines, square geometry.
+ * No gradients, no glass, no decorative shadows.
+ */
+
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+
+  /* Type scale — desktop density */
+  --text-micro: 10px;
+  --text-caption: 11px;
+  --text-small: 12px;
+  --text-body: 13px;
+  --text-lead: 14px;
+  --text-section: 15px;
+  --text-title: 24px;
+  --text-metric: 25px;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+
+  /* Geometry */
+  --radius: 2px;
+  --radius-tile: 3px;
+  --control-h: 30px;
+  --control-h-sm: 26px;
+  --control-h-lg: 34px;
+  --icon-btn: 28px;
+  --side-col: 248px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 90ms;
+  --dur: 130ms;
+
+  /* Shared light/dark-independent defaults (overridden below) */
+  --shadow: none;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f1f0eb;
+  --surface: #f9f8f4;
+  --surface-2: #ffffff;
+  --surface-hover: #e9e7e0;
+  --surface-inset: #efede7;
+  --track: rgba(23, 27, 31, 0.09);
+
+  --line: rgba(23, 27, 31, 0.14);
+  --line-soft: rgba(23, 27, 31, 0.08);
+  --line-strong: rgba(23, 27, 31, 0.3);
+
+  --ink: #171a1e;
+  --ink-2: #47505a;
+  --ink-3: #606972;
+  --ink-inverse: #f8f7f3;
+
+  --accent: #2e5d7c;
+  --accent-strong: #234a63;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(46, 93, 124, 0.11);
+
+  --danger: #a43e39;
+  --danger-strong: #88322e;
+  --danger-ink: #ffffff;
+  --danger-soft: rgba(164, 62, 57, 0.09);
+  --danger-line: rgba(164, 62, 57, 0.32);
+
+  --warning: #7d5d18;
+  --warning-soft: rgba(125, 93, 24, 0.11);
+  --warning-line: rgba(125, 93, 24, 0.3);
+
+  --info: #2f6387;
+  --info-soft: rgba(47, 99, 135, 0.1);
+  --info-line: rgba(47, 99, 135, 0.28);
+
+  --ring: #2e5d7c;
+  --selection-bg: rgba(46, 93, 124, 0.18);
+  --scroll-thumb: rgba(23, 27, 31, 0.28);
+  --scroll-thumb-hover: rgba(23, 27, 31, 0.42);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d1115;
+  --surface: #12171c;
+  --surface-2: #171d23;
+  --surface-hover: #1d242b;
+  --surface-inset: #0f1418;
+  --track: rgba(233, 237, 241, 0.09);
+
+  --line: rgba(233, 237, 241, 0.11);
+  --line-soft: rgba(233, 237, 241, 0.065);
+  --line-strong: rgba(233, 237, 241, 0.24);
+
+  --ink: #e9edf1;
+  --ink-2: #b6c0c9;
+  --ink-3: #7e8a95;
+  --ink-inverse: #0d1115;
+
+  --accent: #8bb3d0;
+  --accent-strong: #a9c8dd;
+  --accent-ink: #0c141a;
+  --accent-soft: rgba(139, 179, 208, 0.15);
+
+  --danger: #e08c86;
+  --danger-strong: #eea6a0;
+  --danger-ink: #1b0d0c;
+  --danger-soft: rgba(224, 140, 134, 0.13);
+  --danger-line: rgba(224, 140, 134, 0.34);
+
+  --warning: #d7ad66;
+  --warning-soft: rgba(215, 173, 102, 0.14);
+  --warning-line: rgba(215, 173, 102, 0.32);
+
+  --info: #8fb9da;
+  --info-soft: rgba(143, 185, 218, 0.14);
+  --info-line: rgba(143, 185, 218, 0.3);
+
+  --ring: #9cc0d9;
+  --selection-bg: rgba(139, 179, 208, 0.24);
+  --scroll-thumb: rgba(233, 237, 241, 0.24);
+  --scroll-thumb-hover: rgba(233, 237, 241, 0.4);
+}
