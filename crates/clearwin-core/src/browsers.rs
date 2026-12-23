@@ -217,7 +217,13 @@ pub fn cleanup_categories(installs: &[BrowserInstall]) -> Vec<CleanupCategory> {
         .collect()
 }
 
-/// Lower-cased process names currently visible to the operating system.
+/// Lower-cased process names that currently own a visible top-level window.
+///
+/// Chromium-based browsers such as Microsoft Edge keep background processes
+/// alive after the last window is closed (Startup Boost and background apps).
+/// Those processes must not make the browser look open in the interface, so a
+/// browser counts as running only while it has a visible window. On platforms
+/// without a window enumeration helper every process is treated as visible.
 ///
 /// A process-list failure yields an empty set: the interface then reports the
 /// browser as not running rather than inventing a state. Cleanup still refuses
@@ -231,12 +237,61 @@ pub fn running_processes() -> HashSet<String> {
         }
     };
     system.refresh_processes(ProcessesToUpdate::All, true);
-    system
-        .processes()
-        .values()
-        .filter_map(|process| process.name().to_str())
-        .map(|name| name.to_ascii_lowercase())
+    #[cfg(windows)]
+    let visible_pids = visible_window_pids();
+    #[cfg(not(windows))]
+    let visible_pids: HashSet<u32> = system.processes().keys().map(|pid| pid.as_u32()).collect();
+    select_open_processes(
+        system.processes().values().map(|process| {
+            (
+                process.pid().as_u32(),
+                process.name().to_string_lossy().to_string(),
+            )
+        }),
+        &visible_pids,
+    )
+}
+
+fn select_open_processes<I>(processes: I, visible_pids: &HashSet<u32>) -> HashSet<String>
+where
+    I: IntoIterator<Item = (u32, String)>,
+{
+    processes
+        .into_iter()
+        .filter(|(pid, _)| visible_pids.contains(pid))
+        .map(|(_, name)| name.to_ascii_lowercase())
         .collect()
+}
+
+#[cfg(windows)]
+fn visible_window_pids() -> HashSet<u32> {
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetWindowTextLengthW, GetWindowThreadProcessId, IsWindowVisible,
+    };
+
+    unsafe extern "system" fn collect(hwnd: HWND, lparam: isize) -> i32 {
+        // SAFETY: `lparam` points to the `HashSet<u32>` owned by
+        // `visible_window_pids` for the whole duration of `EnumWindows`.
+        unsafe {
+            if IsWindowVisible(hwnd) != 0 && GetWindowTextLengthW(hwnd) > 0 {
+                let mut pid = 0u32;
+                GetWindowThreadProcessId(hwnd, &mut pid);
+                if pid != 0 {
+                    let pids = &mut *(lparam as *mut HashSet<u32>);
+                    pids.insert(pid);
+                }
+            }
+        }
+        1
+    }
+
+    let mut pids = HashSet::new();
+    // SAFETY: the callback only writes into `pids`, which outlives the call.
+    unsafe {
+        EnumWindows(Some(collect), &mut pids as *mut HashSet<u32> as isize);
+    }
+    pids
 }
 
 fn detect_chromium(
@@ -592,6 +647,27 @@ mod tests {
         assert_eq!(browsers.len(), 3);
         assert!(browsers.iter().all(|browser| !browser.installed));
         assert!(browsers.iter().all(|browser| browser.profiles.is_empty()));
+    }
+
+    #[test]
+    fn background_process_without_a_window_does_not_mark_a_browser_running() {
+        let processes = vec![
+            (100u32, "msedge.exe".to_string()),
+            (200u32, "msedge.exe".to_string()),
+            (300u32, "chrome.exe".to_string()),
+        ];
+        // Only PID 200 owns a visible window: the other Edge process is a
+        // Startup Boost/background worker and must not count as open.
+        let visible = HashSet::from([200u32, 300u32]);
+        let running = select_open_processes(processes, &visible);
+        assert!(running.contains("msedge.exe"));
+        assert!(running.contains("chrome.exe"));
+
+        let background_only = select_open_processes(
+            vec![(100u32, "msedge.exe".to_string())],
+            &HashSet::from([200u32]),
+        );
+        assert!(background_only.is_empty());
     }
 
     #[test]

@@ -4,8 +4,6 @@
 //! `clearwin-core`. This crate owns only the desktop shell, typed IPC, managed
 //! state, and worker orchestration.
 
-pub mod analyzer;
-pub mod apps;
 pub mod browsers;
 pub mod cleanup;
 pub mod commands;
@@ -107,34 +105,6 @@ pub fn run() -> anyhow::Result<()> {
             browsers::browser_confirm,
             browsers::browser_cancel_confirm,
             browsers::browser_cancel,
-            apps::app_refresh,
-            apps::app_measure,
-            apps::app_cancel_measure,
-            apps::app_toggle,
-            apps::app_preview,
-            apps::app_cancel_preview,
-            apps::app_request_confirm,
-            apps::app_confirm,
-            apps::app_cancel_confirm,
-            apps::app_cancel,
-            apps::catalog_search_changed,
-            apps::catalog_filter_changed,
-            apps::catalog_sort_changed,
-            apps::catalog_select,
-            apps::catalog_close,
-            apps::catalog_open_folder,
-            apps::catalog_uninstall_request,
-            apps::catalog_uninstall_cancel,
-            apps::catalog_uninstall_confirm,
-            apps::leftovers_scan,
-            apps::leftovers_cancel,
-            apps::leftovers_open,
-            analyzer::analyzer_start,
-            analyzer::analyzer_open,
-            analyzer::analyzer_up,
-            analyzer::analyzer_refresh,
-            analyzer::analyzer_cancel,
-            analyzer::analyzer_reveal,
             startup::startup_refresh,
             startup::startup_toggle,
             startup::startup_confirm,

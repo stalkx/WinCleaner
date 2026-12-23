@@ -19,8 +19,6 @@ import {
   commands,
   errorMessage,
   listenAll,
-  onAnalyzerUpdated,
-  onAppsUpdated,
   onBrowsersUpdated,
   onCleanupUpdated,
   onDashboardUpdated,
@@ -30,25 +28,17 @@ import {
   onStatusUpdated,
 } from "./lib/ipc";
 import type {
-  AnalyzerView,
-  AppsView,
   Bootstrap,
   BrowserView,
   CleanupView,
   DashboardView,
+  InterfaceLanguage,
   ReportsView,
   SettingsView,
   StartupView,
   StatusView,
+  TranslationCatalog,
 } from "./lib/types";
-import { AnalyzerPage } from "./pages/AnalyzerPage";
-import {
-  ApplicationsPage,
-  type CatalogFilter,
-  type CatalogLayout,
-  type CatalogSort,
-} from "./pages/ApplicationsPage";
-import { BrowsersPage } from "./pages/BrowsersPage";
 import { CleanupPage } from "./pages/CleanupPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ReportsPage } from "./pages/ReportsPage";
@@ -57,30 +47,19 @@ import { StartupPage } from "./pages/StartupPage";
 import { TooltipLayer } from "./components/TooltipLayer";
 import { Badge } from "./components/ui";
 
-const PAGE_KEYS = [
-  "Dashboard",
-  "Cleanup",
-  "Browsers",
-  "Applications",
-  "Disk Analyzer",
-  "Startup",
-  "Reports",
-  "Settings",
-] as const;
+const PAGE_KEYS = ["Dashboard", "Cleanup", "Startup", "Reports", "Settings"] as const;
 
 const PAGE_HINTS: Record<(typeof PAGE_KEYS)[number], string> = {
   Dashboard: "Overview of disks, system information, and recent local activity.",
-  Cleanup: "Scan approved temporary folders and caches, review a preview, then clean.",
-  Browsers: "Clean rebuildable cache folders for Chrome, Edge, and Firefox profiles.",
-  Applications:
-    "Browse installed applications, review cache cleanup, uninstall officially, and scan leftovers.",
-  "Disk Analyzer": "Read-only folder-by-folder view of what uses disk space.",
+  Cleanup:
+    "Scan approved temporary folders and caches, and clean browser cache profiles after reviewing a preview.",
   Startup: "Inspect startup entries and enable or disable them with confirmation.",
   Reports: "Generate and open local Markdown or HTML audit reports.",
   Settings: "Appearance, language, safety preferences, logs, and data locations.",
 };
 
-const PAGE_SEPARATORS_BEFORE = new Set([4, 7]);
+const PAGE_SEPARATORS_BEFORE = new Set([2, 4]);
+const LANGUAGES: readonly InterfaceLanguage[] = ["en", "ru", "uk"];
 
 function isEditable(target: EventTarget | null): boolean {
   return (
@@ -89,10 +68,14 @@ function isEditable(target: EventTarget | null): boolean {
   );
 }
 
-function makeTranslator(language: "en" | "ru", dictionary: Record<string, string>): Translator {
-  if (language !== "ru") {
+function makeTranslator(
+  language: InterfaceLanguage,
+  dictionaries: Partial<TranslationCatalog> | undefined,
+): Translator {
+  if (language === "en") {
     return (english) => english;
   }
+  const dictionary = dictionaries?.[language] ?? {};
   return (english) => dictionary[normalizeKey(english)] ?? english;
 }
 
@@ -103,14 +86,8 @@ export function App() {
   const [dashboard, setDashboard] = useState<DashboardView | null>(null);
   const [cleanup, setCleanup] = useState<CleanupView | null>(null);
   const [browsers, setBrowsers] = useState<BrowserView | null>(null);
-  const [apps, setApps] = useState<AppsView | null>(null);
-  const [analyzer, setAnalyzer] = useState<AnalyzerView | null>(null);
   const [startup, setStartup] = useState<StartupView | null>(null);
   const [reports, setReports] = useState<ReportsView | null>(null);
-  const [catalogSearch, setCatalogSearch] = useState("");
-  const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>("all");
-  const [catalogSort, setCatalogSort] = useState<CatalogSort>("name");
-  const [catalogView, setCatalogView] = useState<CatalogLayout>("list");
   const [fatal, setFatal] = useState<string | null>(null);
   const [page, setPage] = useState(0);
 
@@ -136,17 +113,18 @@ export function App() {
         setDashboard(value.dashboard);
         setCleanup(value.cleanup);
         setBrowsers(value.browsers);
-        setApps(value.apps);
-        setAnalyzer(value.analyzer);
         setStartup(value.startup);
         setReports(value.reports);
-        void commands.showMainWindow().catch(() => {});
 
+        // Register every event listener before revealing the window or starting
+        // background workers, so no update can be emitted into a gap.
         const stopListening = await listenAll([
           async (add) =>
             add(
               await onStatusUpdated((next) => {
-                if (!disposed) setStatus(next);
+                if (!disposed) {
+                  setStatus((prev) => (!prev || next.revision >= prev.revision ? next : prev));
+                }
               }),
             ),
           async (add) =>
@@ -158,43 +136,43 @@ export function App() {
           async (add) =>
             add(
               await onDashboardUpdated((next) => {
-                if (!disposed) setDashboard(next);
+                if (!disposed) {
+                  setDashboard((prev) =>
+                    !prev || next.revision >= prev.revision ? next : prev,
+                  );
+                }
               }),
             ),
           async (add) =>
             add(
               await onCleanupUpdated((next) => {
-                if (!disposed) setCleanup(next);
+                if (!disposed) {
+                  setCleanup((prev) => (!prev || next.revision >= prev.revision ? next : prev));
+                }
               }),
             ),
           async (add) =>
             add(
               await onBrowsersUpdated((next) => {
-                if (!disposed) setBrowsers(next);
-              }),
-            ),
-          async (add) =>
-            add(
-              await onAppsUpdated((next) => {
-                if (!disposed) setApps(next);
-              }),
-            ),
-          async (add) =>
-            add(
-              await onAnalyzerUpdated((next) => {
-                if (!disposed) setAnalyzer(next);
+                if (!disposed) {
+                  setBrowsers((prev) => (!prev || next.revision >= prev.revision ? next : prev));
+                }
               }),
             ),
           async (add) =>
             add(
               await onStartupUpdated((next) => {
-                if (!disposed) setStartup(next);
+                if (!disposed) {
+                  setStartup((prev) => (!prev || next.revision >= prev.revision ? next : prev));
+                }
               }),
             ),
           async (add) =>
             add(
               await onReportsUpdated((next) => {
-                if (!disposed) setReports(next);
+                if (!disposed) {
+                  setReports((prev) => (!prev || next.revision >= prev.revision ? next : prev));
+                }
               }),
             ),
         ]);
@@ -204,6 +182,7 @@ export function App() {
         }
         cleanups.push(stopListening);
 
+        await commands.showMainWindow().catch(() => {});
         // Only start workers after every listener is registered.
         if (disposed) return;
         await commands.startBackgroundTasks();
@@ -226,7 +205,7 @@ export function App() {
 
   const language = settings?.language ?? "en";
   const translator = useMemo<Translator>(
-    () => makeTranslator(language, boot?.translations ?? {}),
+    () => makeTranslator(language, boot?.translations),
     [language, boot],
   );
 
@@ -291,9 +270,7 @@ export function App() {
   }, []);
 
   const runCommand = useCallback(
-    (action: () => Promise<unknown>) => {
-      void action().catch(reportIpcError);
-    },
+    (action: () => Promise<unknown>) => action().catch(reportIpcError),
     [reportIpcError],
   );
 
@@ -317,7 +294,7 @@ export function App() {
         return;
       }
 
-      if (ctrlOnly && !event.shiftKey && /^[1-8]$/.test(event.key)) {
+      if (ctrlOnly && !event.shiftKey && /^[1-5]$/.test(event.key)) {
         event.preventDefault();
         setPage(Number(event.key) - 1);
         return;
@@ -366,7 +343,7 @@ export function App() {
   // Startup confirmation scrolls the page to the top so the pending action is
   // visible next to the status hero.
   useEffect(() => {
-    if (page === 5 && startup?.confirming) {
+    if (page === 2 && startup?.confirming) {
       const scroller = scrollerRef.current;
       if (scroller) scroller.scrollTop = 0;
     }
@@ -386,7 +363,7 @@ export function App() {
   );
 
   const setLanguage = useCallback(
-    (next: "en" | "ru") => {
+    (next: InterfaceLanguage) => {
       if (!settings || settings.language === next) return;
       runCommand(() => commands.setLanguage(next));
     },
@@ -402,7 +379,10 @@ export function App() {
     if (!settings) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    setLanguage(settings.language === "en" ? "ru" : "en");
+    const index = LANGUAGES.indexOf(settings.language);
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const next = LANGUAGES[(index + step + LANGUAGES.length) % LANGUAGES.length];
+    if (next) setLanguage(next);
   };
 
   const onTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -437,8 +417,6 @@ export function App() {
     !dashboard ||
     !cleanup ||
     !browsers ||
-    !apps ||
-    !analyzer ||
     !startup ||
     !reports
   ) {
@@ -453,7 +431,10 @@ export function App() {
   }
 
   const hasStatus = status.message.trim() !== "";
-  const statusClass = ["status-rail", status.isError ? "is-error" : "", hasStatus ? "is-success" : ""]
+  const statusClass = [
+    "status-rail",
+    status.isError ? "is-error" : hasStatus ? "is-success" : "",
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -509,6 +490,18 @@ export function App() {
                   onClick={() => setLanguage("ru")}
                 >
                   RU
+                </button>
+                <button
+                  type="button"
+                  className="segmented-option"
+                  role="radio"
+                  aria-checked={settings.language === "uk"}
+                  aria-label={translator("Українська")}
+                  aria-description={translator("Switch the interface language to Ukrainian.")}
+                  data-tooltip={translator("Switch the interface language to Ukrainian.")}
+                  onClick={() => setLanguage("uk")}
+                >
+                  UK
                 </button>
               </div>
               <button
@@ -581,88 +574,33 @@ export function App() {
                 />
               ) : page === 1 ? (
                 <CleanupPage
-                  view={cleanup}
-                  onStartScan={() => runCommand(commands.startScan)}
-                  onCancelScan={() => runCommand(commands.cancelScan)}
-                  onToggle={(id) => runCommand(() => commands.cleanupToggle(id))}
-                  onPreview={() => runCommand(commands.cleanupPreview)}
-                  onCancelPreview={() => runCommand(commands.cleanupCancelPreview)}
-                  onRequestConfirm={() => runCommand(commands.cleanupRequestConfirm)}
-                  onConfirm={() => runCommand(commands.cleanupConfirm)}
-                  onCancelConfirm={() => runCommand(commands.cleanupCancelConfirm)}
-                  onCancelCleanup={() => runCommand(commands.cleanupCancel)}
+                  cleanup={cleanup}
+                  browsers={browsers}
+                  systemActions={{
+                    onStartScan: () => runCommand(commands.startScan),
+                    onCancelScan: () => runCommand(commands.cancelScan),
+                    onToggle: (id) => runCommand(() => commands.cleanupToggle(id)),
+                    onPreview: () => runCommand(commands.cleanupPreview),
+                    onCancelPreview: () => runCommand(commands.cleanupCancelPreview),
+                    onRequestConfirm: () => runCommand(commands.cleanupRequestConfirm),
+                    onConfirm: () => runCommand(commands.cleanupConfirm),
+                    onCancelConfirm: () => runCommand(commands.cleanupCancelConfirm),
+                    onCancelCleanup: () => runCommand(commands.cleanupCancel),
+                  }}
+                  browserActions={{
+                    onRefresh: () => runCommand(commands.browserRefresh),
+                    onMeasure: () => runCommand(commands.browserMeasure),
+                    onCancelMeasure: () => runCommand(commands.browserCancelMeasure),
+                    onToggle: (id) => runCommand(() => commands.browserToggle(id)),
+                    onPreview: () => runCommand(commands.browserPreview),
+                    onCancelPreview: () => runCommand(commands.browserCancelPreview),
+                    onRequestConfirm: () => runCommand(commands.browserRequestConfirm),
+                    onConfirm: () => runCommand(commands.browserConfirm),
+                    onCancelConfirm: () => runCommand(commands.browserCancelConfirm),
+                    onCancelCleanup: () => runCommand(commands.browserCancel),
+                  }}
                 />
               ) : page === 2 ? (
-                <BrowsersPage
-                  view={browsers}
-                  onRefresh={() => runCommand(commands.browserRefresh)}
-                  onMeasure={() => runCommand(commands.browserMeasure)}
-                  onCancelMeasure={() => runCommand(commands.browserCancelMeasure)}
-                  onToggle={(id) => runCommand(() => commands.browserToggle(id))}
-                  onPreview={() => runCommand(commands.browserPreview)}
-                  onCancelPreview={() => runCommand(commands.browserCancelPreview)}
-                  onRequestConfirm={() => runCommand(commands.browserRequestConfirm)}
-                  onConfirm={() => runCommand(commands.browserConfirm)}
-                  onCancelConfirm={() => runCommand(commands.browserCancelConfirm)}
-                  onCancelCleanup={() => runCommand(commands.browserCancel)}
-                />
-              ) : page === 3 ? (
-                <ApplicationsPage
-                  view={apps}
-                  catalogSearch={catalogSearch}
-                  catalogFilter={catalogFilter}
-                  catalogSort={catalogSort}
-                  catalogView={catalogView}
-                  onCatalogSearch={(value) => {
-                    setCatalogSearch(value);
-                    runCommand(() => commands.catalogSearchChanged(value));
-                  }}
-                  onCatalogFilter={(value) => {
-                    setCatalogFilter(value);
-                    runCommand(() => commands.catalogFilterChanged(value));
-                  }}
-                  onCatalogSort={(value) => {
-                    setCatalogSort(value);
-                    runCommand(() => commands.catalogSortChanged(value));
-                  }}
-                  onCatalogView={setCatalogView}
-                  onRefresh={() => runCommand(commands.appRefresh)}
-                  onMeasure={() => runCommand(commands.appMeasure)}
-                  onCancelMeasure={() => runCommand(commands.appCancelMeasure)}
-                  onToggle={(id) => runCommand(() => commands.appToggle(id))}
-                  onPreview={() => runCommand(commands.appPreview)}
-                  onCancelPreview={() => runCommand(commands.appCancelPreview)}
-                  onRequestConfirm={() => runCommand(commands.appRequestConfirm)}
-                  onConfirm={() => runCommand(commands.appConfirm)}
-                  onCancelConfirm={() => runCommand(commands.appCancelConfirm)}
-                  onCancelCleanup={() => runCommand(commands.appCancel)}
-                  onCatalogSelect={(id) => runCommand(() => commands.catalogSelect(id))}
-                  onCatalogClose={() => runCommand(commands.catalogClose)}
-                  onCatalogOpenFolder={(path) =>
-                    runCommand(() => commands.catalogOpenFolder(path))
-                  }
-                  onCatalogUninstallRequest={(id) =>
-                    runCommand(() => commands.catalogUninstallRequest(id))
-                  }
-                  onCatalogUninstallConfirm={() => runCommand(commands.catalogUninstallConfirm)}
-                  onCatalogUninstallCancel={() => runCommand(commands.catalogUninstallCancel)}
-                  onLeftoversScan={(id) => runCommand(() => commands.leftoversScan(id))}
-                  onLeftoversCancel={() => runCommand(commands.leftoversCancel)}
-                  onLeftoversOpen={(path) => runCommand(() => commands.leftoversOpen(path))}
-                />
-              ) : page === 4 ? (
-                <AnalyzerPage
-                  view={analyzer}
-                  volumes={dashboard.disks}
-                  onAnalyze={(key) => runCommand(() => commands.analyzerStart(key))}
-                  onOpen={(path) => runCommand(() => commands.analyzerOpen(path))}
-                  onUp={() => runCommand(commands.analyzerUp)}
-                  onRefresh={() => runCommand(commands.analyzerRefresh)}
-                  onCancel={() => runCommand(commands.analyzerCancel)}
-                  onReveal={(path) => runCommand(() => commands.analyzerReveal(path))}
-                  onDashboard={() => navigate(0)}
-                />
-              ) : page === 5 ? (
                 <StartupPage
                   view={startup}
                   onRefresh={() => runCommand(commands.startupRefresh)}
@@ -671,7 +609,7 @@ export function App() {
                   onCancelConfirm={() => runCommand(commands.startupCancelConfirm)}
                   onDashboard={() => navigate(0)}
                 />
-              ) : page === 6 ? (
+              ) : page === 3 ? (
                 <ReportsPage
                   view={reports}
                   onGenerate={() => runCommand(commands.reportGenerate)}
@@ -683,7 +621,7 @@ export function App() {
                   onOpen={(path) => runCommand(() => commands.reportOpen(path))}
                   onDashboard={() => navigate(0)}
                 />
-              ) : page === 7 ? (
+              ) : page === 4 ? (
                 <SettingsPage
                   settings={settings}
                   status={status}

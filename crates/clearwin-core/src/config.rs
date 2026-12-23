@@ -48,6 +48,8 @@ pub enum Language {
     English,
     #[serde(rename = "ru", alias = "russian")]
     Russian,
+    #[serde(rename = "uk", alias = "ukrainian")]
+    Ukrainian,
 }
 
 impl Language {
@@ -56,6 +58,7 @@ impl Language {
         match self {
             Self::English => "en",
             Self::Russian => "ru",
+            Self::Ukrainian => "uk",
         }
     }
 
@@ -63,6 +66,7 @@ impl Language {
         match self {
             Self::English => "en",
             Self::Russian => "ru",
+            Self::Ukrainian => "uk",
         }
     }
 
@@ -70,6 +74,7 @@ impl Language {
         match value.trim().to_ascii_lowercase().as_str() {
             "en" | "english" => Some(Self::English),
             "ru" | "russian" => Some(Self::Russian),
+            "uk" | "ukrainian" => Some(Self::Ukrainian),
             _ => None,
         }
     }
@@ -269,6 +274,8 @@ mod tests {
         assert_eq!(settings.appearance.language, Language::Russian);
         let settings = Settings::from_toml("[appearance]\nlanguage = \"english\"\n").unwrap();
         assert_eq!(settings.appearance.language, Language::English);
+        let settings = Settings::from_toml("[appearance]\nlanguage = \"ukrainian\"\n").unwrap();
+        assert_eq!(settings.appearance.language, Language::Ukrainian);
     }
 
     #[test]
@@ -276,9 +283,12 @@ mod tests {
         assert_eq!(Language::parse("ru"), Some(Language::Russian));
         assert_eq!(Language::parse("RUSSIAN"), Some(Language::Russian));
         assert_eq!(Language::parse("en"), Some(Language::English));
+        assert_eq!(Language::parse("uk"), Some(Language::Ukrainian));
+        assert_eq!(Language::parse("Ukrainian"), Some(Language::Ukrainian));
         assert_eq!(Language::parse("nope"), None);
         assert_eq!(Language::Russian.locale(), "ru");
         assert_eq!(Language::English.locale(), "en");
+        assert_eq!(Language::Ukrainian.locale(), "uk");
     }
 
     #[test]

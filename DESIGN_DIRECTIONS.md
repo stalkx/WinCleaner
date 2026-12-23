@@ -39,7 +39,7 @@ rounded cards.
 **Structure.**
 - Native Windows title bar (system-controlled).
 - 48px command strip: squared shield mark + wordmark; eight indexed tabs in two
-  groups separated by hairlines; right side `Local only`, EN/RU segmented
+  groups separated by hairlines; right side `Local only`, EN/RU/UK segmented
   switch and theme toggle. Selected tab has an ink underline and no pill.
 - Page region is the only scroller (fixed shell, fixed status rail).
 - 28px bottom status rail: local-by-design note on the left, or the latest

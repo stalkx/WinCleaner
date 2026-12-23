@@ -228,10 +228,17 @@ pub fn spawn_startup_detect(app: AppHandle, state: SharedState) {
         if guard.startup_loading || guard.startup_busy {
             return;
         }
+        guard.startup_generation = guard.startup_generation.wrapping_add(1);
         guard.startup_loading = true;
+        guard.startup_pending = None;
         {
             let view = &mut guard.startup;
             view.loading = true;
+            view.busy = false;
+            view.confirming = false;
+            view.pending_title = String::new();
+            view.pending_detail = String::new();
+            view.pending_action = "Disable".into();
             view.status = "READING".into();
             view.headline = "Reading startup entries".into();
             view.detail =
@@ -241,16 +248,53 @@ pub fn spawn_startup_detect(app: AppHandle, state: SharedState) {
         guard.localized_startup()
     };
     emit(&app, "startup-updated", &view);
+    spawn_startup_detect_worker(app, state);
+}
 
+fn spawn_startup_detect_worker(app: AppHandle, state: SharedState) {
+    let generation = {
+        let guard = lock_state(&state);
+        guard.startup_generation
+    };
     thread::spawn(move || {
-        let report = startup::detect();
-        finish_startup_detect(&app, &state, report);
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let report = startup::detect();
+            finish_startup_detect(&app, &state, report, generation);
+        }));
+        if outcome.is_err() {
+            finish_startup_detect_panic(&app, &state, generation);
+        }
     });
 }
 
-fn finish_startup_detect(app: &AppHandle, state: &SharedState, report: StartupReport) {
+fn finish_startup_detect_panic(app: &AppHandle, state: &SharedState, generation: u64) {
     let (view, status) = {
         let mut guard = lock_state(state);
+        if guard.startup_generation != generation {
+            return;
+        }
+        guard.startup_loading = false;
+        guard.startup.loading = false;
+        let message = guard.tr("Startup inspection failed. Try refreshing again.");
+        guard.bump_status(message, true);
+        bump_startup_revision(&mut guard);
+        (guard.localized_startup(), guard.status.clone())
+    };
+    emit(app, "startup-updated", &view);
+    emit(app, "status-updated", &status);
+}
+
+fn finish_startup_detect(
+    app: &AppHandle,
+    state: &SharedState,
+    report: StartupReport,
+    generation: u64,
+) {
+    let (view, status) = {
+        let mut guard = lock_state(state);
+        if guard.startup_generation != generation || guard.startup_busy {
+            return;
+        }
         guard.startup_loading = false;
         guard.startup_entries = report.entries.clone();
         guard.startup_warnings = report.warnings.clone();
@@ -294,7 +338,7 @@ fn finish_startup_detect(app: &AppHandle, state: &SharedState, report: StartupRe
 // ---------------------------------------------------------------------------
 
 fn request_startup_toggle(app: &AppHandle, state: &SharedState, id: &str) {
-    let prepared = {
+    let emitted = {
         let mut guard = lock_state(state);
         if guard.startup_loading || guard.startup_busy {
             return;
@@ -304,124 +348,217 @@ fn request_startup_toggle(app: &AppHandle, state: &SharedState, id: &str) {
             .iter()
             .find(|entry| entry.id == id)
             .cloned();
-        let Some(entry) = entry else {
-            report_error(
-                app,
-                &mut guard,
-                "That startup entry is no longer available. Refresh the list.",
-            );
-            return;
-        };
-        guard.startup_pending = Some(entry.id.clone());
-
-        let action = if entry.enabled { "Disable" } else { "Enable" };
-        let pending_detail = if entry.source.scope() == "MACHINE" {
-            "This is a machine-wide entry, so Windows may require administrator permission. ClearWin writes only the StartupApproved status that Windows Task Manager uses. The startup entry itself is not removed. The change takes effect the next time you sign in."
-        } else {
-            "ClearWin writes only the StartupApproved status that Windows Task Manager uses. The startup entry itself is not removed. The change takes effect the next time you sign in."
-        };
-        {
-            let view = &mut guard.startup;
-            view.confirming = true;
-            view.pending_title = format!("{action} “{}”?", entry.name);
-            view.pending_action = action.into();
-            view.pending_detail = pending_detail.into();
+        match entry {
+            None => {
+                guard.startup_pending = None;
+                {
+                    let view = &mut guard.startup;
+                    view.confirming = false;
+                    view.pending_title = String::new();
+                    view.pending_detail = String::new();
+                    view.pending_action = "Disable".into();
+                }
+                report_error(
+                    app,
+                    &mut guard,
+                    "That startup entry is no longer available. Refresh the list.",
+                );
+                bump_startup_revision(&mut guard);
+                Some((guard.localized_startup(), guard.status.clone()))
+            }
+            Some(entry) => {
+                guard.startup_pending = Some(entry.id.clone());
+                let action = if entry.enabled { "Disable" } else { "Enable" };
+                let pending_detail = if entry.source.scope() == "MACHINE" {
+                    "This is a machine-wide entry, so Windows may require administrator permission. ClearWin writes only the StartupApproved status that Windows Task Manager uses. The startup entry itself is not removed. The change takes effect the next time you sign in."
+                } else {
+                    "ClearWin writes only the StartupApproved status that Windows Task Manager uses. The startup entry itself is not removed. The change takes effect the next time you sign in."
+                };
+                {
+                    let view = &mut guard.startup;
+                    view.confirming = true;
+                    view.pending_title = format!("{action} “{}”?", entry.name);
+                    view.pending_action = action.into();
+                    view.pending_detail = pending_detail.into();
+                }
+                let message = guard
+                    .tr("Review the startup change. Nothing is modified until you approve it.");
+                guard.bump_status(message, false);
+                bump_startup_revision(&mut guard);
+                Some((guard.localized_startup(), guard.status.clone()))
+            }
         }
-        let message =
-            guard.tr("Review the startup change. Nothing is modified until you approve it.");
-        guard.bump_status(message, false);
-        bump_startup_revision(&mut guard);
-        (guard.localized_startup(), guard.status.clone())
     };
-    let (view, status) = prepared;
-    emit(app, "startup-updated", &view);
-    emit(app, "status-updated", &status);
+    if let Some((view, status)) = emitted {
+        emit(app, "startup-updated", &view);
+        emit(app, "status-updated", &status);
+    }
 }
 
 fn start_startup_change(app: &AppHandle, state: &SharedState) {
-    let prepared = {
-        let mut guard = lock_state(state);
-        if guard.startup_busy {
-            return;
-        }
-        let Some(id) = guard.startup_pending.clone() else {
-            report_error(app, &mut guard, "Choose a startup entry to change first.");
-            return;
-        };
-        let entry = guard
-            .startup_entries
-            .iter()
-            .find(|entry| entry.id == id)
-            .cloned();
-        let Some(entry) = entry else {
-            report_error(
-                app,
-                &mut guard,
-                "That startup entry is no longer available. Refresh the list.",
-            );
-            return;
-        };
-        guard.startup_busy = true;
+    enum Outcome {
+        None,
+        Emit(StartupView, crate::dto::StatusView),
+        Start(Box<StartupView>, crate::dto::StatusView, StartupEntry, u64),
+    }
 
-        let action = if entry.enabled {
-            "Disabling"
+    let outcome = {
+        let mut guard = lock_state(state);
+        if guard.startup_loading || guard.startup_busy {
+            Outcome::None
+        } else if !guard.startup.confirming || guard.startup_pending.is_none() {
+            // A confirmation must be shown and approved; ignore stray confirm calls.
+            if guard.startup_pending.is_none() {
+                report_error(app, &mut guard, "Choose a startup entry to change first.");
+                Outcome::Emit(guard.localized_startup(), guard.status.clone())
+            } else {
+                Outcome::None
+            }
         } else {
-            "Enabling"
-        };
-        {
-            let view = &mut guard.startup;
-            view.busy = true;
-            view.confirming = false;
-            view.status = "APPLYING".into();
-            view.headline = format!("{action} “{}”…", entry.name);
-            view.detail =
-                "Writing only the StartupApproved status, then reading it back to confirm.".into();
+            let id = guard
+                .startup_pending
+                .clone()
+                .expect("pending checked immediately above");
+            let entry = guard
+                .startup_entries
+                .iter()
+                .find(|entry| entry.id == id)
+                .cloned();
+            match entry {
+                None => {
+                    guard.startup_pending = None;
+                    {
+                        let view = &mut guard.startup;
+                        view.confirming = false;
+                        view.pending_title = String::new();
+                        view.pending_detail = String::new();
+                        view.pending_action = "Disable".into();
+                    }
+                    report_error(
+                        app,
+                        &mut guard,
+                        "That startup entry is no longer available. Refresh the list.",
+                    );
+                    bump_startup_revision(&mut guard);
+                    Outcome::Emit(guard.localized_startup(), guard.status.clone())
+                }
+                Some(entry) => {
+                    guard.startup_busy = true;
+                    guard.startup_generation = guard.startup_generation.wrapping_add(1);
+                    let generation = guard.startup_generation;
+                    let action = if entry.enabled {
+                        "Disabling"
+                    } else {
+                        "Enabling"
+                    };
+                    {
+                        let view = &mut guard.startup;
+                        view.busy = true;
+                        view.confirming = false;
+                        view.status = "APPLYING".into();
+                        view.headline = format!("{action} “{}”…", entry.name);
+                        view.detail =
+                            "Writing only the StartupApproved status, then reading it back to confirm."
+                                .into();
+                    }
+                    let message =
+                        guard.tr("Applying the startup change. No startup entry is being removed.");
+                    guard.bump_status(message, false);
+                    bump_startup_revision(&mut guard);
+                    Outcome::Start(
+                        Box::new(guard.localized_startup()),
+                        guard.status.clone(),
+                        entry,
+                        generation,
+                    )
+                }
+            }
         }
-        let message = guard.tr("Applying the startup change. No startup entry is being removed.");
-        guard.bump_status(message, false);
-        bump_startup_revision(&mut guard);
-        (guard.localized_startup(), guard.status.clone(), entry)
     };
-    let (view, status, entry) = prepared;
-    emit(app, "startup-updated", &view);
-    emit(app, "status-updated", &status);
-    spawn_startup_change(app.clone(), Arc::clone(state), entry);
+
+    match outcome {
+        Outcome::None => {}
+        Outcome::Emit(view, status) => {
+            emit(app, "startup-updated", &view);
+            emit(app, "status-updated", &status);
+        }
+        Outcome::Start(view, status, entry, generation) => {
+            emit(app, "startup-updated", &view);
+            emit(app, "status-updated", &status);
+            spawn_startup_change(app.clone(), Arc::clone(state), entry, generation);
+        }
+    }
 }
 
-fn spawn_startup_change(app: AppHandle, state: SharedState, entry: StartupEntry) {
+fn spawn_startup_change(app: AppHandle, state: SharedState, entry: StartupEntry, generation: u64) {
     thread::spawn(move || {
-        let enable = !entry.enabled;
-        let outcome = startup::set_enabled(&entry, enable).map_err(|error| error.to_string());
-        let report = startup::detect();
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let enable = !entry.enabled;
+            let outcome = startup::set_enabled(&entry, enable).map_err(|error| error.to_string());
+            let report = startup::detect();
 
-        let history_file = {
-            let guard = lock_state(&state);
-            guard.paths.history_file.clone()
-        };
+            let history_file = {
+                let guard = lock_state(&state);
+                guard.paths.history_file.clone()
+            };
 
-        let detail = match &outcome {
-            Ok(()) => format!("{} · {}", entry.name, entry.source.label()),
-            Err(error) => format!("{} · {} · {error}", entry.name, entry.source.label()),
-        };
-        let mut record = OperationRecord::new(
-            OperationKind::StartupChange,
-            if enable {
-                "Startup entry enabled"
-            } else {
-                "Startup entry disabled"
-            },
-            detail,
-            0,
-            0,
-            outcome.is_ok(),
-        );
-        record.cancelled = false;
-        if let Err(error) = HistoryStore::new(history_file).append(&record) {
-            warn!(%error, "could not append the startup change journal entry");
+            let detail = match &outcome {
+                Ok(()) => format!("{} · {}", entry.name, entry.source.label()),
+                Err(error) => format!("{} · {} · {error}", entry.name, entry.source.label()),
+            };
+            let mut record = OperationRecord::new(
+                OperationKind::StartupChange,
+                if enable {
+                    "Startup entry enabled"
+                } else {
+                    "Startup entry disabled"
+                },
+                detail,
+                0,
+                0,
+                outcome.is_ok(),
+            );
+            record.cancelled = false;
+            if let Err(error) = HistoryStore::new(history_file).append(&record) {
+                warn!(%error, "could not append the startup change journal entry");
+            }
+
+            finish_startup_change(&app, &state, &entry, enable, outcome, report, generation);
+        }));
+        if outcome.is_err() {
+            finish_startup_change_panic(&app, &state, generation);
         }
-
-        finish_startup_change(&app, &state, &entry, enable, outcome, report);
     });
+}
+
+fn finish_startup_change_panic(app: &AppHandle, state: &SharedState, generation: u64) {
+    let (view, status, dashboard) = {
+        let mut guard = lock_state(state);
+        if guard.startup_generation != generation {
+            return;
+        }
+        guard.startup_busy = false;
+        guard.startup_pending = None;
+        {
+            let view = &mut guard.startup;
+            view.busy = false;
+            view.confirming = false;
+            view.pending_title = String::new();
+            view.pending_detail = String::new();
+            view.pending_action = "Disable".into();
+        }
+        let message = guard.tr("The startup change stopped unexpectedly. Refresh and try again.");
+        guard.bump_status(message, true);
+        bump_startup_revision(&mut guard);
+        (
+            guard.localized_startup(),
+            guard.status.clone(),
+            guard.dashboard.clone(),
+        )
+    };
+    emit(app, "startup-updated", &view);
+    emit(app, "status-updated", &status);
+    emit(app, "dashboard-updated", &dashboard);
 }
 
 fn finish_startup_change(
@@ -431,9 +568,13 @@ fn finish_startup_change(
     enabled: bool,
     outcome: std::result::Result<(), String>,
     report: StartupReport,
+    generation: u64,
 ) {
     let (view, dashboard, status) = {
         let mut guard = lock_state(state);
+        if guard.startup_generation != generation {
+            return;
+        }
         guard.startup_busy = false;
         guard.startup_pending = None;
         guard.startup_entries = report.entries.clone();
@@ -518,20 +659,38 @@ pub fn startup_refresh(
     app: AppHandle,
     state: State<'_, SharedState>,
 ) -> Result<CommandAck, ApiError> {
-    let message = {
-        let guard = lock_state(&state);
-        if guard.startup_loading || guard.startup_busy {
+    let started = {
+        let mut guard = lock_state(&state);
+        if guard.startup_loading || guard.startup_busy || guard.startup.confirming {
             return ack();
         }
-        guard.tr("Reading startup entries from Windows…")
-    };
-    let status = {
-        let mut guard = lock_state(&state);
+        guard.startup_generation = guard.startup_generation.wrapping_add(1);
+        guard.startup_loading = true;
+        guard.startup_pending = None;
+        {
+            let view = &mut guard.startup;
+            view.loading = true;
+            view.busy = false;
+            view.confirming = false;
+            view.pending_title = String::new();
+            view.pending_detail = String::new();
+            view.pending_action = "Disable".into();
+            view.status = "READING".into();
+            view.headline = "Reading startup entries".into();
+            view.detail =
+                "Reading both Run keys and both Startup folders. Nothing is changed.".into();
+        }
+        let message = guard.tr("Reading startup entries from Windows…");
         guard.bump_status(message, false);
-        guard.status.clone()
+        bump_startup_revision(&mut guard);
+        Some((guard.localized_startup(), guard.status.clone()))
     };
+    let Some((view, status)) = started else {
+        return ack();
+    };
+    emit(&app, "startup-updated", &view);
     emit(&app, "status-updated", &status);
-    spawn_startup_detect(app, Arc::clone(state.inner()));
+    spawn_startup_detect_worker(app, Arc::clone(state.inner()));
     ack()
 }
 
@@ -561,6 +720,9 @@ pub fn startup_cancel_confirm(
 ) -> Result<CommandAck, ApiError> {
     let (view, status) = {
         let mut guard = lock_state(&state);
+        if guard.startup_busy || guard.startup_loading || !guard.startup.confirming {
+            return ack();
+        }
         guard.startup_pending = None;
         {
             let view = &mut guard.startup;

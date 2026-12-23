@@ -6,6 +6,10 @@ export interface ApiError {
   message: string;
 }
 
+export type InterfaceLanguage = "en" | "ru" | "uk";
+
+export type TranslationCatalog = Record<"ru" | "uk", Record<string, string>>;
+
 export interface CommandAck {
   ok: boolean;
 }
@@ -18,10 +22,10 @@ export interface StatusView {
 
 export interface SettingsView {
   theme: "dark" | "light";
-  language: "en" | "ru";
+  language: InterfaceLanguage;
   confirmBeforeDelete: boolean;
   dryRunDefault: boolean;
-  logLevel: "error" | "warn" | "info" | "debug";
+  logLevel: "off" | "error" | "warn" | "info" | "debug" | "trace";
   portable: boolean;
   configFile: string;
   dataDir: string;
@@ -77,61 +81,12 @@ export interface Bootstrap {
   logDir: string;
   settings: SettingsView;
   status: StatusView;
-  translations: Record<string, string>;
+  translations: TranslationCatalog;
   dashboard: DashboardView;
   cleanup: CleanupView;
   browsers: BrowserView;
-  apps: AppsView;
-  analyzer: AnalyzerView;
   startup: StartupView;
   reports: ReportsView;
-}
-
-export interface AnalyzerShortcutView {
-  key: string;
-  label: string;
-  path: string;
-  available: boolean;
-}
-
-export interface AnalyzerFolderView {
-  name: string;
-  path: string;
-  size: string;
-  files: string;
-  share: number;
-  shareText: string;
-}
-
-export interface AnalyzerFileView {
-  path: string;
-  name: string;
-  folder: string;
-  size: string;
-  modified: string;
-}
-
-export interface AnalyzerView {
-  running: boolean;
-  hasReport: boolean;
-  cancelled: boolean;
-  canUp: boolean;
-  status: string;
-  headline: string;
-  detail: string;
-  rootPath: string;
-  currentPath: string;
-  total: string;
-  fileTotal: string;
-  skipped: string;
-  duration: string;
-  looseText: string;
-  folderNote: string;
-  skippedText: string;
-  shortcuts: AnalyzerShortcutView[];
-  folders: AnalyzerFolderView[];
-  files: AnalyzerFileView[];
-  revision: number;
 }
 
 export interface StartupRowView {
@@ -197,140 +152,6 @@ export interface ReportsView {
   hasReports: boolean;
   rows: ReportRowView[];
   revision: number;
-}
-
-export interface AppRowView {
-  id: string;
-  name: string;
-  status: string;
-  detail: string;
-  installed: boolean;
-  running: boolean;
-  selected: boolean;
-  measured: boolean;
-  size: string;
-  files: string;
-}
-
-export interface ApplicationRowView {
-  id: string;
-  name: string;
-  publisher: string;
-  version: string;
-  kind: string;
-  size: string;
-  installDate: string;
-  location: string;
-  status: string;
-  statusNote: string;
-  source: string;
-  architecture: string;
-  running: boolean;
-  cleanup: boolean;
-  cleanupId: string;
-  cleanupSize: string;
-  supported: boolean;
-  selected: boolean;
-  iconDataUrl: string;
-  hasIcon: boolean;
-}
-
-export interface ApplicationDetailView {
-  id: string;
-  name: string;
-  publisher: string;
-  version: string;
-  kind: string;
-  scope: string;
-  architecture: string;
-  installLocation: string;
-  installDate: string;
-  size: string;
-  source: string;
-  status: string;
-  statusNote: string;
-  uninstallKind: string;
-  uninstallCommand: string;
-  uninstallEnabled: boolean;
-  cleanupSupported: boolean;
-  cleanupFolders: string;
-  cleanupSize: string;
-  running: boolean;
-  address: string;
-  hasAddress: boolean;
-  iconDataUrl: string;
-  hasIcon: boolean;
-}
-
-export interface AppLeftoverRowView {
-  id: string;
-  name: string;
-  path: string;
-  origin: string;
-  size: string;
-  files: string;
-  confidence: string;
-  note: string;
-}
-
-export interface CatalogView {
-  ready: boolean;
-  detecting: boolean;
-  status: string;
-  detail: string;
-  count: number;
-  countText: string;
-  rows: ApplicationRowView[];
-  selected: ApplicationDetailView;
-  detailOpen: boolean;
-  uninstallConfirming: boolean;
-  uninstallRunning: boolean;
-  uninstallStatus: string;
-  leftoversScanning: boolean;
-  leftoversReady: boolean;
-  leftoversStatus: string;
-  leftoversSummary: string;
-  leftoversRows: AppLeftoverRowView[];
-}
-
-export interface AppsView {
-  detecting: boolean;
-  measuring: boolean;
-  measured: boolean;
-  measuringCancelled: boolean;
-  planning: boolean;
-  executing: boolean;
-  hasPlan: boolean;
-  confirming: boolean;
-  hasReport: boolean;
-  lastCancelled: boolean;
-  dryRun: boolean;
-  canRemove: boolean;
-  progress: number;
-  status: string;
-  headline: string;
-  detail: string;
-  currentPath: string;
-  categoryProgress: string;
-  total: string;
-  files: string;
-  totalLabel: string;
-  filesLabel: string;
-  duration: string;
-  selection: string;
-  selectedCount: number;
-  cacheAppCount: number;
-  runningNote: string;
-  skippedText: string;
-  sampleCaption: string;
-  confirmSideText: string;
-  apps: AppRowView[];
-  summary: CleanupSummaryRowView[];
-  samples: string[];
-  confirmBeforeDelete: boolean;
-  dryRunDefault: boolean;
-  revision: number;
-  catalog: CatalogView;
 }
 
 export interface BrowserRowView {

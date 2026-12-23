@@ -8,8 +8,7 @@ import type {
 } from "../lib/types";
 import { Badge, Bar, Button, Sheet } from "../components/ui";
 
-export interface BrowsersPageProps {
-  view: BrowserView;
+export interface BrowserCleanupActionHandlers {
   onRefresh: () => void;
   onMeasure: () => void;
   onCancelMeasure: () => void;
@@ -123,33 +122,126 @@ function SummaryRow({ row }: { row: CleanupSummaryRowView }) {
   );
 }
 
-export function BrowsersPage({
+export function BrowserCleanupActions({
   view: v,
-  onRefresh,
-  onMeasure,
-  onCancelMeasure,
-  onToggle,
-  onPreview,
-  onCancelPreview,
-  onRequestConfirm,
-  onConfirm,
-  onCancelConfirm,
-  onCancelCleanup,
-}: BrowsersPageProps) {
+  actions,
+}: {
+  view: BrowserView;
+  actions: BrowserCleanupActionHandlers;
+}) {
+  const t = useT();
+  const idleActions = !v.executing && !v.planning && !v.measuring;
+
+  return (
+    <>
+      {v.executing ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onCancelCleanup}
+          hint={t("Stop cleanup after the current file. Files already removed stay removed.")}
+        >
+          {t("Cancel cleanup")}
+        </Button>
+      ) : null}
+      {v.planning ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onCancelPreview}
+          hint={t("Stop building the preview. Nothing is deleted.")}
+        >
+          {t("Cancel preview")}
+        </Button>
+      ) : null}
+      {v.measuring ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onCancelMeasure}
+          hint={t("Stop measuring cache folders. Measurements already taken are kept.")}
+        >
+          {t("Cancel measuring")}
+        </Button>
+      ) : null}
+      {idleActions ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onRefresh}
+          disabled={v.detecting || v.confirming}
+          hint={t("Detect Chrome, Edge, and Firefox installations and profiles again.")}
+          icon={<RefreshCw aria-hidden="true" />}
+        >
+          {t("Refresh")}
+        </Button>
+      ) : null}
+      {idleActions ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onMeasure}
+          disabled={v.detecting || v.confirming || v.profiles.length === 0}
+          hint={t("Measure cache folder sizes. Read-only; only cache folders are read.")}
+          icon={<HardDrive aria-hidden="true" />}
+        >
+          {v.detecting
+            ? t("Detecting…")
+            : v.measured
+              ? t("Measure again")
+              : t("Measure caches")}
+        </Button>
+      ) : null}
+      {idleActions && v.hasPlan ? (
+        <Button
+          variant="secondary"
+          onClick={() => {
+            if (v.confirming) actions.onCancelConfirm();
+            else actions.onCancelPreview();
+          }}
+          hint={
+            v.confirming
+              ? t("Return to the preview without deleting anything.")
+              : t("Close this preview without deleting anything.")
+          }
+        >
+          {v.confirming ? t("Back to preview") : t("Discard preview")}
+        </Button>
+      ) : null}
+      {idleActions && !v.hasPlan ? (
+        <Button
+          variant="primary"
+          onClick={actions.onPreview}
+          disabled={v.detecting || v.confirming || v.selectedCount <= 0}
+          hint={t("Check the selected cache folders and build a preview. Nothing is deleted yet.")}
+        >
+          {v.hasReport ? t("Preview again") : t("Build preview")}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+export function BrowserCleanupPanel({
+  view: v,
+  actions,
+}: {
+  view: BrowserView;
+  actions: BrowserCleanupActionHandlers;
+}) {
   const t = useT();
 
-  const idleActions = !v.executing && !v.planning && !v.measuring;
   const dryBadge = v.dryRun || (v.hasPlan && v.dryRunDefault);
   const statusTone = v.lastCancelled
     ? "is-warning"
-    : v.confirming || (v.hasReport && !v.dryRun)
+    : v.confirming || v.executing
       ? "is-danger"
-      : v.planning || v.executing || v.hasPlan || v.measuring || v.detecting
+      : v.planning || v.hasPlan || v.hasReport || v.measuring || v.detecting
         ? "is-accent"
         : "is-muted";
   const progressVisible = v.measuring || v.planning || v.executing;
   const profileSelectable = (row: BrowserProfileRowView) =>
-    !row.running && !v.detecting && !v.measuring && !v.planning && !v.executing;
+    !row.running &&
+    !v.confirming &&
+    !v.detecting &&
+    !v.measuring &&
+    !v.planning &&
+    !v.executing;
 
   const cacheOnlyNote = t(
     "Only cache folders are selected. Cookies, history, passwords, bookmarks, sign-in data, and extensions are never touched.",
@@ -164,103 +256,7 @@ export function BrowsersPage({
       : t("Pressing the button starts permanent deletion. The preview is always required.");
 
   return (
-    <div className="page browsers-page">
-      <header className="page-header">
-        <div className="page-heading">
-          <div className="eyebrow">{t("BROWSERS")}</div>
-          <h1
-            className="page-title"
-            data-tooltip={t("Rebuildable Chrome, Edge, and Firefox caches. Never credentials.")}
-          >
-            {t("Browser Cleaner")}
-            <span className="sr-only">
-              . {t("Rebuildable Chrome, Edge, and Firefox caches. Never credentials.")}
-            </span>
-          </h1>
-        </div>
-        <div className="page-actions">
-          {v.executing ? (
-            <Button
-              variant="secondary"
-              onClick={onCancelCleanup}
-              hint={t("Stop cleanup after the current file. Files already removed stay removed.")}
-            >
-              {t("Cancel cleanup")}
-            </Button>
-          ) : null}
-          {v.planning ? (
-            <Button
-              variant="secondary"
-              onClick={onCancelPreview}
-              hint={t("Stop building the preview. Nothing is deleted.")}
-            >
-              {t("Cancel preview")}
-            </Button>
-          ) : null}
-          {v.measuring ? (
-            <Button
-              variant="secondary"
-              onClick={onCancelMeasure}
-              hint={t("Stop measuring cache folders. Measurements already taken are kept.")}
-            >
-              {t("Cancel measuring")}
-            </Button>
-          ) : null}
-          {idleActions ? (
-            <Button
-              variant="secondary"
-              onClick={onRefresh}
-              disabled={v.detecting}
-              hint={t("Detect Chrome, Edge, and Firefox installations and profiles again.")}
-              icon={<RefreshCw aria-hidden="true" />}
-            >
-              {t("Refresh")}
-            </Button>
-          ) : null}
-          {idleActions ? (
-            <Button
-              variant="secondary"
-              onClick={onMeasure}
-              disabled={v.detecting || v.profiles.length === 0}
-              hint={t("Measure cache folder sizes. Read-only; only cache folders are read.")}
-              icon={<HardDrive aria-hidden="true" />}
-            >
-              {v.detecting
-                ? t("Detecting…")
-                : v.measured
-                  ? t("Measure again")
-                  : t("Measure caches")}
-            </Button>
-          ) : null}
-          {idleActions && v.hasPlan ? (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                if (v.confirming) onCancelConfirm();
-                else onCancelPreview();
-              }}
-              hint={
-                v.confirming
-                  ? t("Return to the preview without deleting anything.")
-                  : t("Close this preview without deleting anything.")
-              }
-            >
-              {v.confirming ? t("Back to preview") : t("Discard preview")}
-            </Button>
-          ) : null}
-          {idleActions && !v.hasPlan ? (
-            <Button
-              variant="primary"
-              onClick={onPreview}
-              disabled={v.detecting || v.selectedCount <= 0}
-              hint={t("Check the selected cache folders and build a preview. Nothing is deleted yet.")}
-            >
-              {v.hasReport ? t("Preview again") : t("Build preview")}
-            </Button>
-          ) : null}
-        </div>
-      </header>
-
+    <>
       <section
         className={`sheet browser-hero${v.confirming ? "" : " is-single"}`}
         aria-live="polite"
@@ -355,14 +351,14 @@ export function BrowsersPage({
           </div>
           <Button
             variant="secondary"
-            onClick={onCancelConfirm}
+            onClick={actions.onCancelConfirm}
             hint={t("Cancel the deletion. Nothing is changed.")}
           >
             {t("Cancel")}
           </Button>
           <Button
             variant="danger"
-            onClick={onConfirm}
+            onClick={actions.onConfirm}
             hint={t("Permanently delete the validated cache files now. This cannot be undone.")}
           >
             {t("Delete cache")}
@@ -414,7 +410,7 @@ export function BrowsersPage({
                 key={row.id}
                 row={row}
                 selectable={profileSelectable(row)}
-                onToggle={() => onToggle(row.id)}
+                onToggle={() => actions.onToggle(row.id)}
               />
             ))}
           </div>
@@ -462,7 +458,7 @@ export function BrowsersPage({
               </div>
               <Button
                 variant="secondary"
-                onClick={onCancelPreview}
+                onClick={actions.onCancelPreview}
                 hint={t("Close this preview without deleting anything.")}
               >
                 {t("Discard")}
@@ -470,7 +466,7 @@ export function BrowsersPage({
               {v.dryRunDefault ? (
                 <Button
                   variant="primary"
-                  onClick={onRequestConfirm}
+                  onClick={actions.onRequestConfirm}
                   disabled={!v.canRemove || v.detecting}
                   hint={t("Validate every planned cache file and report what would be removed. Nothing is deleted.")}
                 >
@@ -479,7 +475,7 @@ export function BrowsersPage({
               ) : (
                 <Button
                   variant="danger"
-                  onClick={onRequestConfirm}
+                  onClick={actions.onRequestConfirm}
                   disabled={!v.canRemove || v.detecting}
                   hint={t("Permanently delete the planned cache files. A final confirmation is shown when enabled.")}
                 >
@@ -493,7 +489,8 @@ export function BrowsersPage({
             <div className="report-next-row">
               <Button
                 variant="secondary"
-                onClick={onMeasure}
+                onClick={actions.onMeasure}
+                disabled={v.confirming}
                 hint={t("Measure cache folder sizes again. Read-only; only cache folders are read.")}
                 icon={<RefreshCw aria-hidden="true" />}
               >
@@ -501,7 +498,8 @@ export function BrowsersPage({
               </Button>
               <Button
                 variant="primary"
-                onClick={onPreview}
+                onClick={actions.onPreview}
+                disabled={v.confirming}
                 hint={t("Rebuild the cache preview from the current selection.")}
               >
                 {t("Preview again")}
@@ -526,6 +524,6 @@ export function BrowsersPage({
           <ShieldCheck size={14} aria-hidden="true" />
         </span>
       </footer>
-    </div>
+    </>
   );
 }

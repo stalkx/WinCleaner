@@ -33,7 +33,7 @@ telemetry, no accounts, no network access, and no background service.
 | --- | --- | --- |
 | Application shell & navigation | **Functional** | Eight-page Instrument Ledger shell, shared theme, keyboard shortcuts (`Ctrl+1`–`Ctrl+8` pages, `F5` refresh), and keyboard focus rings |
 | Dashboard | **Functional** | Real hostname, OS version, CPU, cores, memory, uptime, and volume capacity from Windows; no invented numbers |
-| Settings | **Functional** | Theme, interface language (English/Russian), confirmation preference, preview preference, log level; saved to TOML next to the EXE |
+| Settings | **Functional** | Theme, interface language (English/Russian/Ukrainian), confirmation preference, preview preference, log level; saved to TOML next to the EXE |
 | Portable data model | **Functional** | Config/logs/history stay beside the EXE when writable; per-user fallback otherwise |
 | Safety policy engine | **Functional** | Deny-by-default path validation with reparse-point and protected-root rejection (tested) |
 | Cleanup workspace | **Functional** | One page combines a cancellable read-only scan of approved temp/cache roots with category selection, validated preview, dry run, and permanent handle-checked removal; bytes, file counts, explanations, skip reasons, and the selected total stay in place |
@@ -47,7 +47,7 @@ telemetry, no accounts, no network access, and no background service.
 | Local logging | **Functional** | Rotating file log with configurable level |
 | Reports | **Functional** | Markdown and HTML audit reports generated locally from the real journal and last cleanup; existing reports are never overwritten |
 | Accessibility | **Functional (baseline)** | Semantic roles/labels on primary controls, visible keyboard focus rings, Space/Return activation, radio-group language switch, hover/focus tooltips on controls and standalone hint icons, and page shortcuts |
-| Interface | **English / Russian** | Live switch in the command strip or Settings; all static and Rust-generated view text and tooltips translated from one shared catalog |
+| Interface | **English / Russian / Ukrainian** | Live switch in the command strip or Settings; all static and Rust-generated view text and tooltips translated from shared catalogs |
 
 The dashboard shows `—` and `Never` where no measurement exists. It will never
 display a made-up "GB cleaned" figure or a simulated progress bar. Scan progress
@@ -110,13 +110,14 @@ backup or rollback journal.
 
 ## Languages
 
-The interface is available in English and Russian. Choose the language with the
-compact EN/RU switch in the top strip, or in **Settings → Language**; the change
-applies immediately and is saved to `clearwin.toml`. All pages, buttons, hints,
-live status messages, and confirmation text are translated. The single catalog
-is `crates/clearwin-i18n/translations/ru.txt`, shared by the Rust adapter and
-the React frontend. Operating-system and application names (browsers,
-applications, volumes, paths) are shown as Windows reports them.
+The interface is available in English, Russian, and Ukrainian. Choose the
+language with the compact EN/RU/UK switch in the top strip, or in
+**Settings → Language**; the change applies immediately and is saved to
+`clearwin.toml`. All pages, buttons, hints, live status messages, and
+confirmation text are translated. The catalogs are
+`crates/clearwin-i18n/translations/ru.txt` and `uk.txt`, shared by the Rust
+adapter and the React frontend. Operating-system and application names
+(browsers, applications, volumes, paths) are shown as Windows reports them.
 
 The operation journal and generated reports are audit records: they keep the
 language they were written in and are not rewritten when the interface language
@@ -330,7 +331,7 @@ preserved as `clearwin.toml.invalid` while the app starts with safe defaults.
 ```toml
 [appearance]
 theme = "dark"              # "dark" or "light"
-language = "en"             # "en" or "ru"
+language = "en"             # "en", "ru", or "uk"
 
 [behavior]
 confirm_before_delete = true
@@ -366,9 +367,10 @@ crates/
     src/report.rs              Markdown/HTML report rendering and report store
     src/logging.rs             Local file logging
     src/format.rs              Byte / percent / uptime formatting
-  clearwin-i18n/               Shared EN->RU catalog and translator
+  clearwin-i18n/               Shared EN->RU/UK catalogs and translator
     src/lib.rs                 Exact/template lookup, reverse matching, plurals
     translations/ru.txt        English ||| Russian interface catalog
+    translations/uk.txt        English ||| Ukrainian interface catalog
 src-tauri/                     Tauri 2 adapter, package/binary `clearwin`
   Cargo.toml                   Package `clearwin`, library `clearwin_app`
   tauri.conf.json              Window, CSP, bundle, frontendDist/devUrl config
@@ -394,7 +396,7 @@ frontend/                      React 19 + strict TypeScript + Vite
   src/lib/types.ts             DTO types mirroring Rust DTOs
   src/i18n.tsx                 Catalog lookup context for static UI keys
   src/styles/                  Instrument Ledger tokens, themes, page CSS
-scripts/check-i18n.mjs         Verifies static frontend keys against ru.txt
+scripts/check-i18n.mjs         Verifies static frontend keys against both catalogs
 docs/ARCHITECTURE.md           Deeper design notes
 MIGRATION_PLAN.md              Slint -> Tauri migration plan and completion record
 FEATURE_INVENTORY.md           Verified feature checklist
@@ -427,9 +429,9 @@ DESIGN_DIRECTIONS.md           Design exploration and selected Instrument Ledger
    generated from the real operation journal and last cleanup, a dedicated
    Reports page, and a baseline accessibility pass (roles, labels, focus rings,
    keyboard activation, and page shortcuts).
-8. **Stage 8 — Localization (done):** English and Russian interfaces with a live
-   language switch in Settings, a shared runtime translation layer, translated
-   static and live status text, and English-only audit records.
+8. **Stage 8 — Localization (done):** English, Russian, and Ukrainian interfaces
+   with a live language switch in Settings, a shared runtime translation layer,
+   translated static and live status text, and English-only audit records.
 9. **Stage 9 — Tauri UI migration (done):** replaced the Slint interface with
    Tauri 2 + React + TypeScript, preserved the Rust engine and safety behavior,
    moved localization to `clearwin-i18n`, verified all eight pages, and removed

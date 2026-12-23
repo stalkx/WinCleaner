@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { InterfaceLanguage } from "./lib/types";
 
 /**
  * Match the Rust catalog's normalization so display typography (ellipsis,
@@ -32,7 +33,7 @@ export function normalizeKey(text: string): string {
 export type Translator = (english: string) => string;
 
 export interface I18nValue {
-  language: "en" | "ru";
+  language: InterfaceLanguage;
   t: Translator;
 }
 
@@ -45,6 +46,6 @@ export function useT(): Translator {
   return useContext(I18nContext).t;
 }
 
-export function useLanguage(): "en" | "ru" {
+export function useLanguage(): InterfaceLanguage {
   return useContext(I18nContext).language;
 }

@@ -1,0 +1,1169 @@
+Could not start ClearWin ||| Не вдалося запустити ClearWin
+This section is being migrated. ||| Розділ ще не перенесли.
+Local only ||| Тільки локально
+Toggle theme ||| Змінити тему
+{} physical ||| {} фізичних
+ClearWin inspects approved temporary folders and caches only. ||| ClearWin перевіряє лише схвалені тимчасові папки та кеші.
+Safe Windows cleanup ||| Безпечне очищення Windows
+MAIN ||| ОСНОВНЕ
+CLEANUP ||| ОЧИЩЕННЯ
+TOOLS ||| ІНСТРУМЕНТИ
+Dashboard ||| Огляд
+Smart Scan ||| Розумне сканування
+Cleaner ||| Очищення
+Browsers ||| Браузери
+Applications ||| Програми
+Disk Analyzer ||| Аналіз диска
+Startup ||| Автозавантаження
+Reports ||| Звіти
+Settings ||| Налаштування
+Local by design ||| Локально за замовчуванням
+No telemetry, accounts, or background service. ||| Без телеметрії, облікових записів та фонової служби.
+PORTABLE ||| ПОРТАТИВНО
+INSTALLED ||| ВСТАНОВЛЕНО
+USER PROFILE ||| ПРОФІЛЬ КОРИСТУВАЧА
+MACHINE ||| КОМП'ЮТЕР
+Refresh ||| Оновити
+Refreshing... ||| Оновлення...
+Cancel ||| Скасувати
+Open ||| Відкрити
+Open folder ||| Відкрити папку
+Open logs ||| Відкрити журнали
+Reset settings ||| Скинути налаштування
+Discard ||| Відхилити
+Discard preview ||| Відхилити попередній перегляд
+Back to preview ||| Назад до попереднього перегляду
+Preview again ||| Повторити попередній перегляд
+Build preview ||| Побудувати попередній перегляд
+Measure again ||| Виміряти знову
+Measure caches ||| Виміряти кеші
+Detecting... ||| Виявлення...
+Generating... ||| Створення...
+Reading... ||| Читання...
+READY ||| ГОТОВО
+READING ||| ЧИТАННЯ
+SCANNING ||| СКАНУВАННЯ
+CANCELLING ||| СКАСУВАННЯ
+CANCELLING PREVIEW ||| СКАСУВАННЯ ПОПЕРЕДНЬОГО ПЕРЕГЛЯДУ
+CANCELLING MEASUREMENT ||| СКАСУВАННЯ ВИМІРЮВАННЯ
+BUILDING PREVIEW ||| ПОБУДОВА ПОПЕРЕДНЬОГО ПЕРЕГЛЯДУ
+PREVIEW READY ||| ПОПЕРЕДНІЙ ПЕРЕГЛЯД ГОТОВИЙ
+PREVIEW CANCELLED ||| ПОПЕРЕДНІЙ ПЕРЕГЛЯД СКАСОВАНО
+CONFIRM ||| ПІДТВЕРДИТИ
+MEASURING ||| ВИМІРЮВАННЯ
+DETECTING ||| ВИЯВЛЕННЯ
+DRY RUN ||| ПРОБНИЙ ЗАПУСК
+PERMANENT ||| БЕЗПОВОРОТНЕ
+NOT MEASURED ||| НЕ ВИМІРЯНО
+NOT FOUND ||| НЕ ЗНАЙДЕНО
+SENSITIVE ||| ЧУТЛИВЕ
+READ ONLY ||| ТІЛЬКИ ЧИТАННЯ
+UNAVAILABLE ||| НЕДОСТУПНО
+CLOSE APP ||| ЗАКРИТИ ДОДАТОК
+CLOSE BROWSER ||| ЗАКРИТИ БРАУЗЕР
+APPLYING CHANGE ||| ЗАСТОСУВАННЯ ЗМІНИ
+APPLYING ||| ЗАСТОСУВАННЯ
+CHANGE FAILED ||| ЗМІНА НЕ ВДАЛОСЯ
+LOCAL ONLY ||| ТІЛЬКИ ЛОКАЛЬНО
+WRITING ||| ЗАПИС
+REMOVABLE ||| ЗЙОМНИЙ
+ERROR ||| ПОМИЛКА
+GENERATING ||| СТВОРЕННЯ
+REMOVING ||| ВИДАЛЕННЯ
+NOTHING TO REMOVE ||| НІЧОГО ВИДАЛЯТИ
+CLEANUP CANCELLED ||| ОЧИЩЕННЯ СКАСУВАНО
+CLEANUP COMPLETE ||| ОЧИЩЕННЯ ЗАВЕРШЕНО
+DRY RUN COMPLETE ||| ПРОБНИЙ ЗАПУСК ЗАВЕРШЕН
+MEASUREMENT CANCELLED ||| ВИМІР СКАСУВАНО
+SCAN CANCELLED ||| СКАНУВАННЯ СКАСУВАНО
+SCAN COMPLETE ||| СКАНУВАННЯ ЗАВЕРШЕНО
+NO CACHE FOLDERS ||| НЕМАЄ ПАПОК КЕШУ
+Selected ||| Вибрано
+Files ||| Файли
+Measured ||| Виміряно
+Cache files ||| Файли кешу
+Duration ||| Тривалість
+Entries ||| Записи
+Enabled ||| Увімкнено
+Disabled ||| Вимкнено
+Skipped ||| Пропущено
+Recorded operations ||| Записані операції
+Scans ||| Сканування
+Removed by last cleanup ||| Видалено останнім очищенням
+Saved reports ||| Збережені звіти
+None yet ||| Поки що немає
+Format ||| Формат
+Generate report ||| Створити звіт
+Version ||| Версія
+Build ||| Збірка
+License ||| Ліцензія
+Network access ||| Доступ до мережі
+Telemetry ||| Телеметрія
+None ||| Немає
+None required ||| Не потрібно
+Dark ||| Темна
+Light ||| Світла
+Errors ||| Помилки
+Warnings ||| Попередження
+Normal ||| Звичайний
+Verbose ||| Докладний
+Never ||| Ніколи
+Unknown filesystem ||| Невідома файлова система
+Running low on space ||| Мало місця
+Healthy capacity ||| Ємність у нормі
+All fixed volumes ||| Усі фіксовані томи
+Unavailable ||| Недоступно
+Not installed ||| Не встановлено
+Not on this PC ||| Немає на цьому ПК
+No cache files ||| Немає файлів кешу
+No cache files were deleted ||| Файли кешу не видалялися
+No cache files were removed ||| Файли кешу не видалялися
+No files were removed ||| Файли не видалялися
+Nothing has been removed ||| Нічого не видалено
+Nothing was deleted ||| Нічого не видалено
+Would reclaim ||| Можна звільнити
+Would remove ||| Буде видалено
+Would remove so far ||| Поки що буде видалено
+Ready to remove ||| Готово до видалення
+Ready to scan ||| Готово до сканування
+Rescan needed ||| Потрібне повторне сканування
+Validating without deleting ||| Перевірка без видалення
+Validating cache without deleting ||| Перевірка кешу без видалення
+Removing reviewed files ||| Видалення перевірених файлів
+Removing reviewed cache files ||| Видалення перевірених файлів кешу
+Files found ||| Знайдено файлів
+Files so far ||| Поки що файлів
+Files in preview ||| Файлів у попередньому перегляді
+Files removed ||| Видалено файлів
+Validated so far ||| Поки що перевірено
+Measured so far ||| Поки що виміряно
+Measured before cancel ||| Виміряно до скасування
+Cache sizes measured ||| Розміри кешу виміряно
+CACHES MEASURED ||| КЕШІ ВИМІРЕНО
+Partial cache sizes kept ||| Часткові розміри кешу збережено
+Opened {} ||| Відкрито {}
+Analyzing a folder. Nothing is being modified. ||| Аналіз папки. Нічого не змінюється.
+Analysis failed ||| Аналіз не вдався
+Measuring {} ||| Вимірювання {}
+Disable ||| Вимкнути
+Enable ||| Увімкнути
+Apply ||| Застосувати
+Start scan ||| Почати сканування
+Scan again ||| Сканувати знову
+Cancel scan ||| Скасувати сканування
+Cancel cleanup ||| Скасувати очищення
+Cancel preview ||| Скасувати попередній перегляд
+Cancel measuring ||| Скасувати вимірювання
+Cancel analysis ||| Скасувати аналіз
+Up one folder ||| На рівень вищий
+Analyze again ||| Аналізувати знову
+Confirm deletion ||| Підтвердити видалення
+Delete permanently ||| Видалити безповоротно
+Remove permanently ||| Видалити безповоротно
+Run dry run ||| Запустити пробний запуск
+Run Smart Scan ||| Запустити розумне сканування
+Remove cache ||| Видалити кеш
+Delete cache ||| Видалити кеш
+Go back ||| Назад
+Open Smart Scan ||| Відкрити розумне сканування
+Review cleaner ||| Перейти до очищення
+OVERVIEW ||| ОГЛЯД
+A factual overview of this PC. Nothing changes without your approval. ||| Фактичний огляд цього ПК. Нічого не змінюється без вашої згоди.
+SMART SCAN ||| РОЗУМНЕ СКАНУВАННЯ
+See what can be safely reclaimed ||| Подивіться, що можна безпечно звільнити
+Scan approved temporary locations and caches, measure recoverable space, then review every item before anything is removed. ||| Скануйте схвалені тимчасові розташування та кеші, вимірюйте місце, яке можна звільнити, а потім перегляньте кожен елемент, перш ніж щось буде видалено.
+Recoverable ||| Можна звільнити
+Last scan ||| Останнє сканування
+Safety first ||| Безпека насамперед
+Policies enforced by the core engine - not just the interface. ||| Правила застосовує ядро, а не лише інтерфейс.
+Only approved cleanup locations ||| Тільки схвалені місця очищення
+No registry cleaning, ever ||| Жодного очищення реєстру
+Preview and confirm before delete ||| Попередній перегляд і підтвердження перед видаленням
+Personal folders are protected ||| Особисті папки захищені
+Storage ||| Сховище
+Live capacity of every detected volume ||| Поточна ємність кожного виявленого тому
+No volumes detected ||| Тома не виявлено
+ClearWin could not read volume information. Try Refresh. ||| ClearWin не вдалося прочитати відомості про томи. Спробуйте оновити.
+Removable drives are listed above but excluded from this summary. ClearWin reads capacity only - it does not index personal files here. ||| Знімні диски показані вище, але не входять до цього зведення. ClearWin читає лише ємність і не індексує тут особисті файли.
+This system ||| Ця система
+Reported by Windows at capture time ||| За даними Windows на момент знімка
+Operating system ||| Операційна система
+OS version ||| Версія ОС
+Computer ||| Комп'ютер
+Processor ||| Процесор
+Cores ||| Ядра
+Memory ||| Пам'ять
+Uptime ||| Час роботи
+Values refresh on demand ||| Значення оновлюються за запитом
+Recent activity ||| Недавня активність
+A local journal of scans and cleanups. Never uploaded. ||| Локальний журнал сканувань та очищень. Ніколи не надсилається.
+No activity yet ||| Активності поки що немає
+Completed scans and cleanups appear here. Removal always starts from a reviewed preview. ||| Завершені сканування та очищення з'являться тут. Видалення завжди починається з перевіреного попереднього перегляду.
+ClearWin inspects only approved temporary locations. Windows, Program Files, and personal folders are protected by policy. ||| ClearWin перевіряє лише схвалені тимчасові папки. Windows, Program Files та особисті папки захищені правилами.
+No volumes were reported by Windows. ||| Windows не повідомила про жодні томи.
+No standard user folders were found. Use a drive below. ||| Стандартних папок користувача не знайдено. Використовуйте диск нижче.
+CLEANUP PREVIEW ||| ПОПЕРЕДНІЙ ПЕРЕГЛЯД ОЧИЩЕННЯ
+Measure disposable files in approved locations. Nothing is removed. ||| Вимірює тимчасові файли у схвалених місцях. Нічого не видаляється.
+Measured categories ||| Виміряні категорії
+Approved folders only. Every size is read from file metadata. ||| Тільки схвалені папки. Кожен розмір читається з метаданих файлів.
+User temporary files ||| Тимчасові файли користувача
+Windows temporary files ||| Тимчасові файли Windows
+Thumbnail & icon cache ||| Кеш ескізів і значків
+Crash dumps (sensitive) ||| Аварійні дампи (чутливо)
+Categories reviewed ||| Перевірені категорії
+No estimates. No simulated results. Sizes reflect the files present at scan time. ||| Без оцінок та симуляцій. Розміри відображають файли на момент сканування.
+Scanning approved locations ||| Сканування схвалених місць
+Results appear here as each category finishes. You can cancel at any time without changing anything on disk. ||| Результати з'являються при завершенні категорій. Можна скасувати будь-якої миті, нічого не змінюючи на диску.
+No measurements yet ||| Вимірювань поки немає
+Start a Smart Scan to measure temporary files and caches. ClearWin only reads metadata from approved locations. ||| Запустіть розумне сканування, щоб виміряти тимчасові файли та кеші. ClearWin читає лише метадані у схвалених місцях.
+What this scan does - and does not do ||| Що робить це сканування, а що ні
+This scan is read-only. Cleanup previews and removes only files from these four approved categories. ||| Це сканування лише для читання. Очищення створює попередній перегляд і видаляє файли лише з цих чотирьох схвалених категорій.
+Every root is re-validated by the safety policy before it is walked. ||| Кожна коренева папка повторно перевіряється політикою безпеки перед обходом.
+Reparse points, junctions, and symbolic links are never followed. ||| За точками повторної обробки, з'єднаннями та символічними посиланнями ніколи не переходять.
+Windows, Program Files, and personal folders are excluded by policy. ||| Windows, Program Files та особисті папки виключені правилами.
+Unreadable files are counted and reported, never silently included. ||| Нечитабельні файли підраховуються й показуються, а не додаються мовчки.
+This page is read-only. Cancelling a scan only stops the traversal; it never changes files. ||| Ця сторінка доступна лише для читання. Скасування сканування лише зупиняє обхід; файли при цьому не змінюються.
+The Cleaner page builds a preview from your selection and rechecks every file through an open handle before deletion. This scan covers system temp and cache categories only; browser caches are measured on the Browsers page, and application caches on the Applications page. ||| Сторінка очищення будує попередній перегляд із вибраних категорій і повторно перевіряє кожен файл через відкритий дескриптор перед видаленням. Це сканування охоплює лише системні тимчасові файли та кеш; кеші браузерів вимірюються на сторінці «Браузери», а кеші програм — на сторінці «Програми».
+Review validated files, then decide. Every removal is permanent. ||| Перегляньте перевірені файли та прийміть рішення. Кожне видалення безповоротне.
+Locked, read-only, moved, or changed files are skipped automatically. ||| Заблоковані, доступні лише для читання, переміщені або змінені файли пропускаються автоматично.
+Every file is checked against approved cleanup roots, then rechecked through an open handle immediately before removal. ||| Кожен файл звіряється зі схваленими кореневими папками очищення, а потім безпосередньо перед видаленням повторно перевіряється через відкритий дескриптор.
+No system or personal folders ||| Без системних і особистих папок
+No links or junctions followed ||| За посиланнями та з'єднаннями не переходять
+No registry changes ||| Без змін реєстру
+No silent removal ||| Без мовчазного видалення
+This action cannot be undone ||| Цю дію не можна скасувати
+Approve only if the preview list above is what you expect. Files are removed permanently. ||| Підтверджуйте, лише якщо список попереднього перегляду вище відповідає очікуванням. Файли видаляються безповоротно.
+Cleanup categories ||| Категорії очищення
+Sizes come from the last Smart Scan. The preview always measures the current files again. ||| Розміри беруться з останнього розумного сканування. Попередній перегляд завжди вимірює поточні файли знову.
+No cleanup categories are available on this PC. ||| На цьому ПК немає доступних категорій очищення.
+A Smart Scan is running. Wait for it to finish before building a cleanup preview. ||| Виконується розумне сканування. Дочекайтеся його завершення, перш ніж будувати попередній перегляд очищення.
+These four system categories live here. Recycle Bin and installer leftovers are not touched. Browser caches are handled on the Browsers page and application caches on the Applications page. ||| Тут розташовані ці чотири системні категорії. Кошик і залишки інсталяторів не зачіпаються. Кеші браузерів обробляються на сторінці «Браузери», а кеші програм — на сторінці «Програми».
+Cleanup result ||| Результат очищення
+Preview breakdown ||| Склад попереднього перегляду
+Persisted locally in data\last_cleanup.json. No file list is uploaded or retained in the report. ||| Зберігається локально в data\last_cleanup.json. Список файлів не надсилається і не зберігається у звіті.
+These files passed the safety checks. Nothing has been removed yet. ||| Ці файли пройшли перевірку безпеки. Поки що нічого не видалено.
+Preview mode is on ||| Режим попереднього перегляду ввімкнено
+Permanent deletion ||| Безповоротне видалення
+The next step validates every file and deletes nothing. Turn off preview mode in Settings to clean for real. ||| Наступний крок перевірить кожен файл і нічого не видалить. Вимкніть режим попереднього перегляду в налаштуваннях, щоб очищати по-справжньому.
+You will see one final confirmation before any file is removed. ||| Перед видаленням будь-якого файлу з'явиться остаточне підтвердження.
+Pressing the button starts permanent deletion. The preview itself is always required. ||| Натискання кнопки запускає безповоротне видалення. Попередній перегляд обов'язковий завжди.
+Pressing the button starts permanent deletion. The preview is always required. ||| Натискання кнопки запускає безповоротне видалення. Попередній перегляд обов'язковий завжди.
+How cleanup works ||| Як працює очищення
+Three explicit steps. A scan never removes anything. ||| Три явні кроки. Сканування ніколи не видаляє.
+Select the categories you want to review. Safe categories are selected by default; sensitive categories start off. ||| Виберіть категорії для перегляду. Безпечні категорії вибрано за замовчуванням, чутливі — вимкнені.
+Build a preview. ClearWin opens every candidate with delete access and records its identity, size, and final path without deleting it. ||| Побудуйте перегляд. ClearWin відкриває кожен кандидат із правом видалення та записує його ідентичність, розмір та підсумковий шлях, нічого не видаляючи.
+Approve removal. Each file is rechecked through an open handle first; locked, changed, moved, and read-only files are skipped with a reason. ||| Підтвердьте видалення. Кожен файл спочатку перевіряється через відкритий дескриптор; заблоковані, змінені, переміщені та доступні лише для читання файли пропускаються із зазначенням причини.
+Preview mode in Settings simulates the final step. The Recycle Bin is not used: approved removal is permanent. ||| Режим попереднього перегляду в налаштуваннях імітує останній крок. Кошик не використовується: схвалене видалення безповоротне.
+Cleanup is deny-by-default: approved roots only, no reparse traversal, and no removal without an explicit preview and approval. ||| Очищення заборонено за замовчуванням: лише схвалені кореневі папки, без обходу точок повторної обробки та без видалення без явного попереднього перегляду й підтвердження.
+REPORTS ||| ЗВІТИ
+Audit what ClearWin has measured and removed, entirely on this computer. ||| Перевірте, що ClearWin виміряв і видалив, повністю на цьому комп'ютері.
+Local activity reports ||| Локальні звіти про активність
+Generate a Markdown or HTML report from the operation journal stored on this computer. Nothing is uploaded. ||| Створіть звіт Markdown або HTML із журналу операцій, що зберігається на цьому комп'ютері. Нічого не надсилається.
+Straight from the journal ||| Безпосередньо з журналу
+Reports contain only operations ClearWin actually recorded. Missing or malformed journal lines are skipped, never invented. ||| Звіти містять лише операції, які ClearWin справді записав. Відсутні або пошкоджені рядки журналу пропускаються й ніколи не вигадуються.
+No scripts or remote resources ||| Без скриптів та віддалених ресурсів
+Existing reports are never overwritten ||| Існуючі звіти ніколи не перезаписуються
+Nothing leaves this computer ||| Нічого не залишає цей комп'ютер
+Create a report ||| Створити звіт
+Choose a format, then write a dated file into the reports folder. ||| Виберіть формат і запишіть датований файл до папки звітів.
+Newest first. Only files written by ClearWin are listed. ||| Спочатку нові. Показано лише файли, створені ClearWin.
+No reports yet ||| Звітів поки що немає
+Generate a report to keep a dated Markdown or HTML copy of the operation journal. ||| Створіть звіт, щоб зберегти датовану копію журналу операцій у Markdown або HTML.
+What a report contains ||| Що містить звіт
+Everything is derived from files ClearWin already stores locally. ||| Усе береться з файлів, які ClearWin уже зберігає локально.
+Every valid line in the operation journal, newest first. ||| Кожен коректний рядок журналу операцій, спочатку нові.
+Summary counts for scans, cleanups, dry runs, startup changes, and failures. ||| Зведені лічильники сканувань, очищень, пробних запусків, змін автозавантаження та збоїв.
+The last cleanup report, including per-category totals and skip reasons. ||| Останній звіт про очищення, включно з підсумками за категоріями та причинами пропуску.
+A clear notice when only the most recent operations fit in one report. ||| Чітке попередження, коли до одного звіту вміщуються лише останні операції.
+A report is an audit record, not a backup or rollback journal. It cannot restore removed files, and it never includes file contents. ||| Звіт — це аудиторський запис, а не резервна копія чи журнал відкату. Він не відновлює видалені файли й ніколи не містить їхнього вмісту.
+Reports are generated locally and written only to the ClearWin data folder. No network request is made. ||| Звіти створюються локально й записуються лише до папки даних ClearWin. Мережеві запити не виконуються.
+PREFERENCES ||| НАЛАШТУВАННЯ
+Local preferences, stored in a plain TOML file you can inspect and move. ||| Локальні налаштування у звичайному файлі TOML, який можна переглянути та перенести.
+Appearance ||| Зовнішній вигляд
+ClearWin uses its own theme and never changes your Windows theme. ||| ClearWin використовує власну тему й ніколи не змінює тему Windows.
+Language ||| Мова
+English ||| English
+Русский ||| Русский
+Interface language. The journal and reports keep the language they were recorded in. ||| Мова інтерфейсу. Журнал та звіти зберігають мову, якою були записані.
+Safety & confirmations ||| Безпека та підтвердження
+Cleanup always requires a preview that you build and review first. ||| Очищення завжди вимагає попереднього перегляду, який ви спочатку будуєте й перевіряєте.
+Confirm before deleting ||| Підтверджувати перед видаленням
+Add a final approval card after the preview. When off, choosing Remove permanently starts deletion immediately. ||| Додає остаточне підтвердження після перегляду. Якщо вимкнено, вибір "Видалити безповоротно" відразу запускає видалення.
+Start cleanups in preview mode ||| Запускати очищення в режимі попереднього перегляду
+Recheck every planned file through an open handle and report what would be removed, without deleting anything. ||| Повторно перевіряє кожен запланований файл через відкритий дескриптор і повідомляє, що буде видалено, нічого не видаляючи.
+A preview is always required. Approved files are deleted permanently; the Recycle Bin is never used. ||| Попередній перегляд обов'язковий завжди. Схвалені файли видаляються безповоротно; Кошик ніколи не використовується.
+Diagnostics ||| Діагностика
+Local logs help diagnose filesystem permission and locked-file issues. ||| Локальні журнали допомагають діагностувати проблеми з правами доступу та заблокованими файлами.
+Log level ||| Рівень логування
+Changes take effect after restarting ClearWin. ||| Зміни набувають чинності після перезапуску ClearWin.
+Log folder ||| Папка журналів
+Data & portability ||| Дані та портативність
+Everything ClearWin stores stays on this computer. ||| Усе, що зберігає ClearWin, залишається на цьому комп'ютері.
+Configuration file ||| Файл конфігурації
+History, reports, and logs ||| Історія, звіти та журнали
+Portable mode is active: ClearWin writes settings and logs next to the executable, so the whole folder can move to a USB drive. ||| Активний портативний режим: ClearWin записує налаштування та журнали поруч із виконуваним файлом, тому всю папку можна перенести на USB-накопичувач.
+The executable folder is read-only, so ClearWin stores settings in your roaming profile and data in your local profile. ||| Папка з виконуваним файлом доступна лише для читання, тому ClearWin зберігає налаштування в переміщуваному профілі, а дані — у локальному.
+About ClearWin ||| Про ClearWin
+A safety-first, portable Windows cleaner ||| Портативна програма для безпечного очищення Windows
+Reset returns every preference to its safe default. No files or logs are deleted. ||| Скидання повертає усі налаштування до безпечних значень за замовчуванням. Файли та журнали не видаляються.
+STARTUP ||| АВТОЗАВАНТАЖЕННЯ
+Inspect what starts with Windows and change its status safely. ||| Переглядайте, що запускається разом із Windows, і безпечно змінюйте його стан.
+Review what starts with Windows. ClearWin never removes an entry. ||| Переглядайте, що запускається разом із Windows. ClearWin ніколи не видаляє записи.
+Reading startup entries ||| Читання записів автозавантаження
+Never removed ||| Ніколи не видаляється
+Disabling uses the same StartupApproved status as Windows Task Manager. The startup entry itself is kept. ||| Вимкнення використовує той самий статус StartupApproved, що й Диспетчер завдань Windows. Сам запис автозавантаження зберігається.
+Explicit confirmation for every change ||| Чітке підтвердження кожної зміни
+Applies at the next sign-in ||| Застосовується під час наступного входу
+No registry cleaning ||| Без очищення реєстру
+Startup entries ||| Записи автозавантаження
+Per-user and machine Run keys plus both Startup folders. Scheduled tasks and services are not shown. ||| Ключі Run поточного користувача та для всіх користувачів, а також обидві папки автозавантаження. Заплановані завдання та служби не відображаються.
+Reading startup entries from Windows. ||| Читання записів автозавантаження з Windows.
+No startup entries found ||| Записів автозавантаження не знайдено
+Windows reported no entries in the Run keys or Startup folders. ||| Windows не повідомила про жодні записи в ключах Run або папках автозавантаження.
+Publisher unavailable ||| Видавець недоступний
+What this page does not change ||| Що ця сторінка не змінює
+Only the documented startup locations are inspected. ||| Перевіряються лише документовані місця автозавантаження.
+Startup entries are never deleted or removed from their Run key. ||| Записи автозавантаження ніколи не видаляються з ключа Run.
+Disabling writes only the StartupApproved status used by Task Manager. ||| Вимкнення записує лише статус StartupApproved, який використовує Диспетчер завдань.
+Scheduled tasks, services, drivers, and logon scripts are out of scope. ||| Заплановані завдання, служби, драйвери та сценарії входу не входять до області.
+Machine-wide changes may require administrator permission; failures are reported, not hidden. ||| Загальносистемні зміни можуть потребувати прав адміністратора; про збої повідомляється, вони не приховуються.
+A change takes effect the next time you sign in. Already running applications are not stopped. Publisher and description are read from the version resource of the executable when present. ||| Зміна набуває чинності під час наступного входу. Уже запущені програми не зупиняються. Видавець і опис читаються з ресурсу версії виконуваного файлу, якщо він є.
+Startup inspection is local-only. ClearWin never removes an entry automatically and never edits the Run keys themselves. ||| Перевірка автозавантаження виконується лише локально. ClearWin ніколи не видаляє записи автоматично й не редагує самі ключі Run.
+STORAGE ||| Сховище
+Understand where storage is used, folder by folder. Read-only. ||| Зрозумійте, де використовується місце, папка за папкою. Лише читання.
+No percentage is shown while walking because the total is measured, not estimated. You can cancel at any time. ||| Відсотки під час обходу не показуються, бо підсумок вимірюється, а не оцінюється. Скасувати можна будь-коли.
+Read-only by design ||| Лише читання за задумом
+The analyzer only reads metadata. It cannot delete, move, or rename a file, and it does not follow junctions or symbolic links. ||| Аналізатор читає лише метадані. Він не може видаляти, переміщувати чи перейменовувати файли й не переходить за з'єднаннями та символічними посиланнями.
+Real sizes from readable files only ||| Реальні розміри лише з прочитаних файлів
+Unreadable items are counted, not guessed ||| Нечитабельні елементи підраховуються, а не вгадуються
+Start here ||| Почніть тут
+Only folders that exist on this computer are listed. Every measurement is read-only. ||| Показано лише папки, що існують на цьому комп'ютері. Усі вимірювання лише для читання.
+Storage overview ||| Огляд сховища
+Reported by Windows. Click a drive to analyze its root folder. ||| За даними Windows. Натисніть диск, щоб проаналізувати його кореневу папку.
+Current location ||| Поточне розташування
+The folder that produced the results below. ||| Папка, для якої отримано результати нижче.
+Folders in this location ||| Папки у цьому розташуванні
+Largest first. Click a folder to analyze it. Sizes include everything below that folder. ||| Спочатку найбільші. Натисніть папку, щоб проаналізувати її. Розміри включають усе, що в ній міститься.
+No subfolders here ||| Тут немає підпапок
+This folder may contain only files. Large files are listed separately below. ||| У цій папці можуть бути лише файли. Великі файли наведені окремо нижче.
+Largest files ||| Найбільші файли
+Across this folder and everything below it, largest first. Click a file to open its containing folder. ||| У цій папці та в усьому, що в ній міститься, спочатку найбільші. Натисніть файл, щоб відкрити папку з ним.
+No files found ||| Файлів не знайдено
+No readable regular files were found in this location. ||| У цьому розташуванні не знайдено прочитаних звичайних файлів.
+What this page does not do ||| Що ця сторінка не робить
+The analyzer is intentionally separate from cleanup. ||| Аналізатор навмисно відокремлений від очищення.
+It never deletes, moves, compresses, or renames a file. ||| Він ніколи не видаляє, не переміщує, не стискає й не перейменовує файли.
+It never follows junctions, symbolic links, or other reparse points. ||| Він ніколи не переходить за з'єднаннями, символічними посиланнями та іншими точками повторної обробки.
+It does not estimate unreadable folders. They are counted as skipped. ||| Він не оцінює нечитабельні папки. Вони вважаються пропущеними.
+It does not upload paths, sizes, or file names anywhere. ||| Він нікуди не надсилає шляхи, розміри чи імена файлів.
+Cleanup remains on the Cleaner, Browser, and Applications pages, where every file is revalidated by handle and removal requires an explicit preview and approval. ||| Очищення залишається на сторінках «Очищення», «Браузери» та «Програми», де кожен файл повторно перевіряється через дескриптор, а видалення вимагає явного попереднього перегляду та підтвердження.
+Disk analysis is local-only and read-only. ClearWin keeps no background index and performs no network access. ||| Аналіз диска виконується лише локально й лише для читання. ClearWin не веде фоновий індекс і не звертається до мережі.
+See what is using your disk ||| Подивіться, що займає диск
+Choose a starting folder. ClearWin measures real file sizes and never changes anything. ||| Виберіть початкову папку. ClearWin вимірює реальні розміри файлів і нічого не змінює.
+This is already a drive root. ||| Це вже корінь диска.
+That folder is not available on this computer. ||| Ця папка недоступна на цьому комп'ютері.
+The selected folder is unavailable. ||| Вибрана папка недоступна.
+Choose a folder to analyze first. ||| Спочатку виберіть папку для аналізу.
+Analyze a folder before going up. ||| Перш ніж перейти вище, проаналізуйте папку.
+No data in the standard location. ||| У стандартному розташуванні немає даних.
+Home folder ||| Домашня папка
+Local application data ||| Локальні дані додатків
+Program Files ||| Program Files
+BROWSERS ||| Браузери
+Browser Cleaner ||| Очищення браузерів
+Rebuildable Chrome, Edge, and Firefox caches. Never credentials. ||| Відновлювані кеші Chrome, Edge та Firefox. Без облікових даних.
+Cache only ||| Тільки кеш
+Only cache folders are selected. Sign-in data, cookies, history, passwords, bookmarks, local storage, sessions, and extensions are outside this feature by design. ||| Вибрано лише папки кешу. Дані входу, файли cookie, історія, паролі, закладки, локальне сховище, сеанси та розширення навмисно не входять до цієї функції.
+Detects running browsers first ||| Спочатку виявляє запущені браузери
+Revalidates every file by handle ||| Повторно перевіряє кожен файл через дескриптор
+No Recycle Bin, no registry ||| Без Кошика та реєстру
+Only browser cache files are affected. Approve only if the preview matches what you expect. ||| Змінюються лише файли кешу браузера. Підтверджуйте, лише якщо попередній перегляд відповідає очікуванням.
+Detected browsers ||| Виявлені браузери
+Profile folders are read from the standard per-user locations. Running browsers are never touched. ||| Папки профілів читаються зі стандартних розташувань користувача. Запущені браузери ніколи не зачіпаються.
+Looking for Chrome, Edge, and Firefox. ||| Пошук Chrome, Edge та Firefox.
+No supported browsers were detected. ||| Підтримуваних браузерів не виявлено.
+Cache profiles ||| Профілі кешу
+Select individual profiles. Sizes appear after measuring and are revalidated by the preview. ||| Виберіть окремі профілі. Розміри з'являються після вимірювання та повторно перевіряються попереднім переглядом.
+No browser profiles with supported cache folders were found. Open a browser once, then refresh. ||| Не знайдено профілів браузера з підтримуваними папками кешу. Відкрийте браузер один раз, потім оновіть.
+Detection has not finished yet. ||| Виявлення ще не завершено.
+Cache sizes are not measured yet. Measuring is read-only and only reads cache folders. ||| Розміри кешу ще не виміряно. Вимірювання лише для читання й читає лише папки кешу.
+Browser cleanup result ||| Результат очищення браузера
+Cache preview ||| Попередній перегляд кешу
+Recorded locally in the activity journal. No cache file list is uploaded. ||| Записано локально до журналу активності. Список файлів кешу не надсилається.
+These cache files passed the safety checks. Nothing has been removed yet. ||| Ці файли кешу пройшли перевірку безпеки. Поки що нічого не видалено.
+The next step validates every cache file and deletes nothing. Turn off preview mode in Settings to clean for real. ||| Наступний крок перевірить кожен файл кешу й нічого не видалить. Вимкніть режим попереднього перегляду в налаштуваннях, щоб очищати по-справжньому.
+You will see one final confirmation before any cache file is removed. ||| Перш ніж видалити будь-який файл кешу, з'явиться остаточне підтвердження.
+Never touched by this page ||| Ніколи не змінюється цією сторінкою
+Browser data that is personal, security-sensitive, or required to stay signed in. ||| Дані браузера, які є особистими, чутливими або необхідні для збереження входу.
+Cookies, site storage, IndexedDB, and service-worker data ||| Файли cookie, сховище сайтів, IndexedDB та дані service worker
+Browsing history, downloads, and session restore files ||| Історія переглядів, завантаження та файли відновлення сеансу
+Saved passwords, passkeys, autofill, and sign-in tokens ||| Збережені паролі, ключі доступу, автозаповнення та токени входу
+Bookmarks, extensions, and browser profile settings ||| Закладки, розширення та налаштування профілю браузера
+Only Chrome, Edge, and Firefox are supported. Other browsers are reported honestly and never guessed. No cache folder is deleted while its browser is running. ||| Підтримуються лише Chrome, Edge та Firefox. Інші браузери показуються чесно й ніколи не вгадуються. Папки кешу не видаляються, поки відповідний браузер запущено.
+Browser cleanup uses the same deny-by-default policy as the Cleaner: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очищення браузерів використовує ту саму політику заборони за замовчуванням, що й очищення: лише виявлені кореневі папки кешу, повторна перевірка через дескриптор і жодного видалення без явного попереднього перегляду та підтвердження.
+Application Cleaner ||| Очищення програм
+Rebuildable caches for common desktop apps. Never personal data. ||| Відновлювані кеші поширених настільних програм. Без особистих даних.
+Only known cache folders are selected. Messages, accounts, settings, saves, installed games, and session data are outside this feature by design. ||| Вибрано лише відомі папки кешу. Повідомлення, облікові записи, налаштування, збереження, встановлені ігри та дані сеансів навмисно не входять до цієї функції.
+Detects running applications first ||| Спочатку виявляє запущені програми
+Only application cache files are affected. Approve only if the preview matches what you expect. ||| Змінюються лише файли кешу додатків. Підтверджуйте, лише якщо попередній перегляд відповідає очікуванням.
+Detected applications ||| Виявлені програми
+Only standard per-user and program-files locations are checked. Running applications are never modified or cleaned. ||| Перевіряються лише стандартні розташування користувача та Program Files. Запущені програми ніколи не змінюються й не очищаються.
+Looking for supported applications. ||| Пошук підтримуваних програм.
+No supported applications were detected. ||| Підтримуваних програм не виявлено.
+Application cleanup result ||| Результат очищення програм
+Recorded locally in the activity journal. No file list is uploaded. ||| Записано локально до журналу активності. Список файлів не надсилається.
+Application data that is personal, security-sensitive, or required to keep working. ||| Дані програм, які є особистими, чутливими або потрібні для роботи.
+Messages, chats, attachments, and cached media you saved ||| Повідомлення, чати, вкладення та збережені кешовані медіафайли
+Accounts, sign-in state, tokens, and session files ||| Облікові записи, стан входу, токени та файли сеансів
+Settings, local databases, and user profiles ||| Налаштування, локальні бази даних та профілі користувачів
+Installed games, game saves, workshop content, and cloud saves ||| Встановлені ігри, збереження ігор, вміст майстерні та хмарні збереження
+Editor settings, extensions, workspace storage, and local history ||| Налаштування редактора, розширення, сховище робочих областей та локальна історія
+Only Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, and Telegram Desktop are supported. Other applications are reported honestly and never guessed. No cache folder is deleted while its application is running. ||| Підтримуються лише Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher та Telegram Desktop. Інші програми показуються чесно й ніколи не вгадуються. Папки кешу не видаляються, поки відповідну програму запущено.
+Application cleanup uses the same deny-by-default policy as the Cleaner: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очищення програм використовує ту саму політику заборони за замовчуванням, що й очищення: лише виявлені кореневі папки кешу, повторна перевірка через дескриптор і жодного видалення без явного попереднього перегляду та підтвердження.
+Choose application caches to review ||| Виберіть кеші програм для перегляду
+Choose cache folders to review ||| Виберіть папки кешу для перегляду
+No application caches selected ||| Кеші програм не вибрані
+No application cache folders detected ||| Папки кешу програм не виявлено
+No application cache folders were detected. ||| Папки кешу програм не виявлено.
+No eligible cache files found ||| Відповідних файлів кешу не знайдено
+No eligible files found ||| Відповідних файлів не знайдено
+No eligible cache files were found in the preview. ||| У попередньому перегляді не знайдено відповідних файлів кешу.
+No eligible files were found in the preview. ||| У попередньому перегляді не знайдено відповідних файлів.
+No files in the selected applications passed the safety checks. Nothing will be removed. ||| Жоден файл у вибраних програмах не пройшов перевірки безпеки. Нічого не буде видалено.
+No files in the selected browser profiles passed the safety checks. Nothing will be removed. ||| Жоден файл у вибраних профілях браузера не пройшов перевірки безпеки. Нічого не буде видалено.
+No files in the selected categories passed the safety checks. Nothing will be removed. ||| Жоден файл у вибраних категоріях не пройшов перевірки безпеки. Нічого не буде видалено.
+Select at least one application with cache folders. ||| Виберіть хоча б одну програму з папками кешу.
+Build an application cache preview first. ||| Спочатку побудуйте перегляд кешу програм.
+An application cleanup is already running. ||| Очищення програм уже виконується.
+Application preview cancelled. Nothing was removed. ||| Перегляд програм скасовано. Нічого не видалено.
+Application preview discarded. Nothing was removed. ||| Перегляд програм скасовано. Нічого не видалено.
+Application deletion cancelled. Nothing was removed. ||| Видалення програм скасовано. Нічого не видалено.
+Application preview stopped ||| Перегляд додатків зупинено
+Application cleanup stopped ||| Очищення програм зупинено
+Application cache removed ||| Кеш програм видалено
+Application cache scan ||| Сканування кешу додатків
+Application cache cleanup ||| Очищення кешу додатків
+Application cache dry run ||| Пробний запуск кешу додатків
+Application dry run ||| Пробний запуск програм
+Cache sizes are not measured yet. Measuring is read-only and only reads known cache folders. ||| Розміри кешу ще не виміряно. Вимірювання тільки читає відомі папки кешу.
+Cache folders ||| Папки кешу
+No cache folders selected ||| Папки кешу не вибрано
+No cache profiles ||| Немає профілів кешу
+No cache ||| Ні кешу
+No cache folders ||| Немає папок кешу
+No browser cache folders were detected. ||| Папок кешу браузерів не виявлено.
+No browser cache profiles detected ||| Профілі кешу браузерів не виявлено
+No supported browser data found ||| Підтримувані дані браузерів не знайдено
+No supported application data found ||| Підтримувані дані програм не знайдені
+No profile data in the standard per-user location. ||| У стандартному розташуванні користувача немає даних профілю.
+BROWSERS FOUND ||| Браузери знайдено
+NO BROWSERS FOUND ||| Браузери не знайдено
+Browsers found, but no cache folders ||| Браузери знайдено, але папок кешу немає
+APPLICATIONS FOUND ||| ДОДАТКИ ЗНАЙДЕНІ
+NO APPLICATIONS FOUND ||| ДОДАТКИ НЕ ЗНАЙДЕНІ
+Applications found, but no cache folders ||| Програми знайдені, але папок кешу немає
+BROWSER RUNNING ||| Браузер запущений
+APPLICATION RUNNING ||| ДОДАТОК ЗАПУЩЕНО
+Close it before removing cache files. ||| Закрийте його, перш ніж видалити файли кешу.
+Close the browser first ||| Спочатку закрийте браузер
+Close the application first ||| Спочатку закрийте програму
+Close app to clean ||| Закрийте програму для очищення
+{} physical - {} logical ||| {} фізичних - {} логічних
+{} logical ||| {} логічних
+{} of {} used ||| Використано {} з {}
+{} free of {} ||| {} вільно з {}
+{} files - {} - {} ||| {} файлів - {} - {}
+0 of {} categories finished ||| Завершено 0 з {} категорій
+0 of {} candidates processed ||| Опрацьовано 0 з {} кандидатів
+{} of {} categories finished ||| Завершено {} з {} категорій
+{} of {} categories checked ||| Перевірено {} з {} категорій
+{} of {} categories present ||| Є {} з {} категорій
+{} of {} categories selected ||| Вибрано {} з {} категорій
+{} of {} profiles checked ||| Перевірено {} з {} профілів
+{} of {} cache profiles finished ||| Завершено {} з {} профілів кешу
+{} of {} application caches finished ||| Завершено {} з {} кешів додатків
+{} of {} application caches checked ||| Перевірено {} з {} кешів додатків
+{} of {} candidates processed ||| Опрацьовано {} з {} кандидатів
+Remove {} files permanently? ||| Видалити {} файлів безповоротно?
+Remove {} cache files permanently? ||| Видалити {} файлів кешу безповоротно?
+{} from {} categories. This cannot be undone and files are not moved to the Recycle Bin. ||| {} з {} категорій. Це не можна скасувати, і файли не переміщуються в Кошик.
+{} from {}. Cookies, history, passwords, and sign-in data are not part of this preview. Files are not moved to the Recycle Bin. ||| {} з {}. Файли cookie, історія, паролі та дані входу не входять до цього попереднього перегляду. Файли не переміщуються в Кошик.
+{} from {}. Messages, accounts, settings, saves, and installed games are not part of this preview. Files are not moved to the Recycle Bin. ||| {} з {}. Повідомлення, облікові записи, налаштування, збереження та встановлені ігри не входять до цього перегляду. Файли не переміщуються в Кошик.
+Measured {} of {} categories ||| Виміряно {} з {} категорій
+Scan cancelled. Kept {} in {} files already measured. ||| Сканування скасовано. Збережено {} у {} вже виміряних файлах.
+Scan complete: {} in {} files across {} categories. ||| Сканування завершено: {} у {} файлах за {} категоріями.
+{} items skipped so far; they are left untouched. ||| Пропущено елементів: {}. Вони не змінюються.
+{} files ({}) passed every safety check. Nothing has been removed yet. Review the sample below, then decide. ||| {} файлів ({}) пройшли всі перевірки безпеки. Поки що нічого не видалено. Перегляньте приклад нижче й прийміть рішення.
+Preview ready: {} files, {}. Nothing has been removed. ||| Попередній перегляд готовий: {} файлів, {}. Нічого не видалено.
+Browser preview ready: {} files, {}. Nothing has been removed. ||| Попередній перегляд браузера готовий: {} файлів, {}. Нічого не видалено.
+Application preview ready: {} files, {}. Nothing has been removed. ||| Попередній перегляд програм готовий: {} файлів, {}. Нічого не видалено.
+Dry run: validated {} files ({}); nothing was deleted ||| Пробний запуск: перевірено {} файлів ({}); нічого не видалено
+Dry run: validated {} browser cache files ({}); nothing was deleted ||| Пробний запуск: перевірено {} файлів кешу браузера ({}); нічого не видалено
+Dry run: validated {} application cache files ({}); nothing was deleted ||| Пробний запуск: перевірено {} файлів кешу додатків ({}); нічого не видалено
+Cancelled by the user after removing {} files ({}) ||| Скасовано користувачем після видалення {} файлів ({})
+Cancelled by the user after removing {} browser cache files ({}) ||| Скасовано користувачем після видалення {} файлів кешу браузера ({})
+Cancelled by the user after removing {} application cache files ({}) ||| Скасовано користувачем після видалення {} файлів кешу додатків ({})
+Permanently removed files from {} categories; {} skipped ||| Файли безповоротно видалено з {} категорій; пропущено {}
+Permanently removed browser cache from {}; {} skipped ||| Кеш браузера безповоротно видалено з {}; пропущено {}
+Permanently removed application cache from {}; {} skipped ||| Кеш додатків безповоротно видалено з {}; пропущено {}
+Stopped after validating {} of {} files. This was a dry run; nothing was deleted. ||| Зупинено після перевірки {} із {} файлів. Це був пробний запуск; нічого не видалено.
+Stopped after validating {} of {} cache files. This was a dry run; nothing was deleted. ||| Зупинено після перевірки {} з {} файлів кешу. Це був пробний запуск; нічого не видалено.
+Stopped after permanently removing {} files ({}). {} of {} planned files were processed; the rest were not touched. ||| Зупинено після безповоротного видалення {} файлів ({}). Оброблено {} з {} запланованих файлів; решту не змінено.
+Stopped after permanently removing {} cache files ({}). {} of {} planned files were processed; the rest were not touched. ||| Зупинено після безповоротного видалення {} файлів кешу ({}). Оброблено {} з {} запланованих файлів; решту не змінено.
+Stopped after removing {} cache files ({}). Files already removed stay removed. ||| Зупинено після видалення {} файлів кешу ({}). Вже видалені файли залишаються віддаленими.
+Dry run cancelled after validating {} files. Nothing was deleted. ||| Пробний запуск скасовано після перевірки {} файлів. Нічого не видалено.
+Browser dry run cancelled after validating {} files. Nothing was deleted. ||| Пробний запуск браузера скасовано після перевірки {} файлів. Нічого не видалено.
+Application dry run cancelled after validating {} files. Nothing was deleted. ||| Пробний запуск програм скасовано після перевірки {} файлів. Нічого не видалено.
+Cleanup cancelled after removing {} files ({}). ||| Очищення скасовано після видалення {} файлів ({}).
+Browser cleanup cancelled after removing {} files ({}). ||| Очищення браузера скасовано після видалення {} файлів ({}).
+Application cleanup cancelled after removing {} files ({}). ||| Очищення програм скасовано після видалення {} файлів ({}).
+Validated {} files ({}) that would be removed from {} categories. This was preview mode; every file is untouched. ||| Перевірено {} файлів ({}) для видалення з {} категорій. Це був режим попереднього перегляду; жоден файл не змінено.
+Validated {} cache files ({}) that would be removed from {}. This was preview mode; every file is untouched. ||| Перевірено {} файлів кешу ({}) для видалення з {}. Це був режим попереднього перегляду; жоден файл не змінено.
+Dry run complete: {} files ({}) would be removed. Nothing was deleted. ||| Пробний запуск завершено: було б видалено {} файлів ({}). Нічого не видалено.
+Browser dry run complete: {} files ({}) would be removed. Nothing was deleted. ||| Пробний запуск браузера завершено: було б видалено {} файлів ({}). Нічого не видалено.
+Application dry run complete: {} files ({}) would be removed. Nothing was deleted. ||| Пробний запуск програм завершено: було б видалено {} файлів ({}). Нічого не видалено.
+Permanently removed {} files ({}) from {} categories. The Recycle Bin was not used. ||| Безповоротно видалено {} файлів ({}) з {} категорій. Кошик не використовувався.
+Permanently removed {} cache files ({}) from {}. Cookies, history, passwords, bookmarks, and sign-in data were not touched. ||| Безповоротно видалено {} файлів кешу ({}) з {}. Файли cookie, історія, паролі, закладки та дані входу не змінювалися.
+Permanently removed {} cache files ({}) from {}. Messages, accounts, settings, saves, and installed games were not touched. ||| Безповоротно видалено {} файлів кешу ({}) з {}. Повідомлення, облікові записи, налаштування, збереження та встановлені ігри не зачіпалися.
+Cleanup complete: removed {} files ({}); {} skipped. ||| Очищення завершено: видалено {} файлів ({}); пропущено {}.
+Browser cleanup complete: removed {} files ({}); {} skipped. ||| Очищення браузера завершено: видалено {} файлів ({}); пропущено {}.
+Application cleanup complete: removed {} files ({}); {} skipped. ||| Очищення програм завершено: видалено {} файлів ({}); пропущено {}.
+Cleanup complete: removed {} files ({}). ||| Очищення завершено: видалено {} файлів ({}).
+Browser cleanup complete: removed {} files ({}). ||| Очищення браузера завершено: видалено {} файлів ({}).
+Application cleanup complete: removed {} files ({}). ||| Очищення програм завершено: видалено {} файлів ({}).
+{} with cache folders across {}. Cache only: cookies, history, passwords, bookmarks, and sign-in data are never selected. ||| {} з папками кешу в {}. Лише кеш: файли cookie, історія, паролі, закладки та дані входу ніколи не вибираються.
+{} is running, so its profiles stay unselectable. ||| {} запущено, тому його профілі залишаються недоступними для вибору.
+Measured {} browser cache {} ||| Виміряно кеш браузера: {} {}
+Measured {} application cache {} ||| Виміряно кеш додатків: {} {}
+Stopped after measuring {} cache files ({}). Nothing was deleted. ||| Зупинено після вимірювання {} файлів кешу ({}). Нічого не видалено.
+Browser cache measurement cancelled. Kept {} files already measured. ||| Вимірювання кешу браузера скасовано. Збережено {} уже виміряних файлів.
+Application cache measurement cancelled. Kept {} files already measured. ||| Вимірювання кешу програм скасовано. Збережено {} вже виміряних файлів.
+{} across {} cache files in {} profiles. Select the folders you want to review, then build a preview. ||| {} у {} файлах кешу в {} профілях. Виберіть папки для перегляду, потім побудуйте попередній перегляд.
+{} across {} cache files in {}. Select the applications you want to review, then build a preview. ||| {} у {} файлах кешу в {}. Виберіть програми для перегляду та побудуйте перегляд.
+Measured {} of browser cache. Nothing was deleted. ||| Виміряно {} кешу браузера. Нічого не видалено.
+Measured {} of application cache. Nothing was deleted. ||| Виміряно {} кешу додатків. Нічого не видалено.
+{} is running. Cache files are locked and must not be changed while the browser is open. Close it, refresh detection, then build the preview again. ||| {} запущено. Файли кешу заблоковані та не повинні змінюватися, доки браузер відкритий. Закрийте його, оновіть виявлення і знову побудуйте попередній перегляд.
+{} is running. Nothing was previewed or removed. ||| {} запущено. Нічого не перевірялося й не видалялося.
+{} cache files ({}) passed every safety check. Cookies, history, passwords, bookmarks, and sign-in data are not in this preview. Nothing has been removed yet. ||| {} файлів кешу ({}) пройшли всі перевірки безпеки. Файли cookie, історія, паролі, закладки та дані входу не входять до цього попереднього перегляду. Поки що нічого не видалено.
+{} is running. Cache files must not be changed while the browser is open. Close it, refresh detection, then build the preview again. ||| {} запущено. Файли кешу не можна змінювати, поки браузер відкритий. Закрийте його, оновіть виявлення і знову побудуйте попередній перегляд.
+{} is running. Nothing was removed; the preview is still available. ||| {} запущено. Нічого не видалено; попередній перегляд досі доступний.
+Skipped items (showing {} of {}): ||| Пропущені елементи (показано {} з {}):
+{} with supported cache folders. Cache only: messages, accounts, settings, saves, and installed games are never selected. ||| {} з підтримуваними папками кешу. Тільки кеш: повідомлення, облікові записи, налаштування, збереження та встановлені ігри ніколи не вибираються.
+{} is running, so its cache stays unselectable. ||| {} запущено, тому його кеш залишається недоступним для вибору.
+{} is running. Cache files are locked and must not be changed while the application is open. Close it, refresh detection, then build the preview again. ||| {} запущено. Файли кешу заблоковані та не повинні змінюватися, поки програма відкрита. Закрийте її, оновіть виявлення і знову побудуйте попередній перегляд.
+{} cache files ({}) passed every safety check. Messages, accounts, settings, saves, and installed games are not in this preview. Nothing has been removed yet. ||| {} файлів кешу ({}) пройшли всі перевірки безпеки. Повідомлення, облікові записи, налаштування, збереження та встановлені ігри не входять до цього попереднього перегляду. Поки що нічого не видалено.
+{} started while the cleanup was about to run. Cache files must not be changed while the application is open. Close it, refresh detection, then build the preview again. ||| {} було запущено, коли очищення мало розпочатися. Файли кешу не можна змінювати, поки програма відкрита. Закрийте її, оновіть виявлення і знову побудуйте попередній перегляд.
+{} is running. Nothing was removed. ||| {} запущено. Нічого не видалено.
+Running now: {}. Their profiles stay unselectable until the browser is closed. ||| Зараз запущено: {}. Їхні профілі залишаються недоступними, поки браузер не закриють.
+Running now: {}. {} cache stays unselectable until the application is closed. ||| Зараз запущено: {}. Кеш {} залишається недоступним для вибору, доки програма не буде закрита.
+{} of {} detected profiles selected - cache only ||| Вибрано {} з {} виявлених профілів - тільки кеш
+{} of {} detected applications selected - cache only ||| Вибрано {} з {} виявлених програм - тільки кеш
+{} - {} cache folders ||| {} - {} папок кешу
+{} profiles ||| {} профілів
+{} cache folders ||| {} папок кешу
+{} applications ||| {} додатків
+{} browsers ||| {} браузерів
+{} files ||| {} файлів
+{} startup entries found ||| Знайдено {} записів автозавантаження
+{} skipped ||| Пропущено {}
+{} skipped {} items: {}. ||| {}: пропущено {} елементів: {}.
+All {} in this preview: ||| Усі {} у цьому попередньому перегляді:
+Showing {} of {} files in this preview: ||| Показано {} з {} файлів у цьому попередньому перегляді:
+Includes sensitive categories: {}. They can contain private data; review them separately. ||| Містить чутливі категорії: {}. Вони можуть містити приватні дані; переглядайте їх окремо.
+Measured {} categories at {}. Review the breakdown below. ||| Виміряно {} з {} категорій. Перегляньте склад нижче.
+{} items could not be read and are excluded from the total. ||| {} елементів не вдалося прочитати; їх виключено із підсумку.
+{} items could not be read and are excluded from the totals. They were left untouched. ||| {} елементів не вдалося прочитати; їх виключено із підсумків. Їх не змінено.
+{} directly in this folder ||| {} безпосередньо в цій папці
+Showing the largest {} of {} folders. Analyze a folder to see its own contents. ||| Показано найбільші {} з {} папок. Проаналізуйте папку, щоб побачити її вміст.
+{}% of measured ||| {}% від виміряного
+{} enabled and {} disabled. Changes take effect the next time you sign in. ||| Увімкнено {} та вимкнено {}. Зміни набудуть чинності за наступного входу.
+Startup inspection complete: {} entries. ||| Перевірка автозавантаження завершена: {} записів.
+{} enabled - {} disabled - Run keys and Startup folders only ||| Увімкнено {} - вимкнено {} - тільки ключі Run та папки автозавантаження
+Startup entries loaded with warnings. See the Startup page. ||| Записи автозавантаження завантажені із попередженнями. Див. сторінку «Автозавантаження».
+Disable "{}"? ||| Вимкнути "{}"?
+Enable "{}"? ||| Увімкнути "{}"?
+Disable "{}". ||| Вимкнути "{}".
+Enable "{}". ||| Увімкнути "{}".
+"{}" was {}. The change takes effect the next time you sign in. ||| "{}" був {}. Зміна набуде чинності за наступного входу.
+Startup entry {}: {} ||| Запис автозавантаження {}: {}
+Analysis stopped after {} ||| Аналіз зупинено після {}
+{} measured ||| Виміряно {}
+Analysis cancelled. Kept {} from {} files. ||| Аналіз скасовано. Збережено {} з {} файлів.
+Analysis complete: {} in {} files. ||| Аналіз завершено: {} у {} файлах.
+Saved {} ({}). ||| Збережено {} ({}).
+Report saved to {} ||| Звіт збережений у {}
+Report list refreshed. ||| Список звітів оновлено.
+{} report selected. ||| Вибрано звіт {}.
+Unknown log level: {} ||| Невідомий рівень логування: {}
+Unknown report format: {} ||| Невідомий формат звіту: {}
+Could not save settings: {} ||| Не вдалося зберегти налаштування: {}
+Folder is unavailable: {} ||| Папка недоступна: {}
+Could not open {}: {} ||| Не вдалося відкрити {}: {}
+Could not generate the report: {} ||| Не вдалося створити звіт: {}
+Reports folder is unavailable: {} ||| Папка звітів недоступна: {}
+Could not open the report: {} ||| Не вдалося відкрити звіт: {}
+Measuring approved locations ||| Вимірювання схвалених місць
+Stopping the scan. ||| Зупинення сканування.
+Checking every selected file ||| Перевірка кожного вибраного файлу
+Stopping the preview. ||| Зупинка попереднього перегляду.
+Preview discarded. Nothing was removed. ||| Попередній перегляд відхилено. Нічого не видалено.
+Stopping cleanup. ||| Зупинка очищення.
+Deletion cancelled. Nothing was removed. ||| Видалення скасовано. Нічого не видалено.
+Looking for supported browsers ||| Пошук підтримуваних браузерів
+Measuring cache folders ||| Вимірювання папок кешу
+Measuring browser caches. Nothing is being deleted. ||| Вимірювання кешу браузерів. Нічого не видаляється.
+Stopping the measurement. ||| Зупинення виміру.
+Checking every cache file ||| Перевірка кожного файлу кешу
+Browser preview discarded. Nothing was removed. ||| Попередній перегляд браузера відхилено. Нічого не видалено.
+Browser deletion cancelled. Nothing was removed. ||| Видалення браузера скасовано. Нічого не видалено.
+Stopping browser cleanup. ||| Зупинка очищення браузера.
+Looking for supported applications ||| Пошук підтримуваних програм
+Measuring application caches ||| Вимірювання кешу додатків
+Measuring application caches. Nothing is being deleted. ||| Вимірювання кешу додатків. Нічого не видаляється.
+Finishing the current file. Nothing is being deleted. ||| Завершення поточного файлу. Нічого не видаляється.
+Finishing the current file. Nothing has been removed. ||| Завершення поточного файлу. Нічого не видалено.
+Stopping application cleanup. ||| Зупинка очищення програм.
+Startup change cancelled. Nothing was modified. ||| Зміна автозавантаження скасована. Нічого не змінено.
+A report is already being generated. ||| Звіт уже створюється.
+Generating a local report. ||| Створення локального звіту.
+A report is still being generated. ||| Звіт усе ще створюється.
+Preview stopped ||| Попередній перегляд зупинено
+Preview cancelled. Nothing was removed. ||| Попередній перегляд скасовано. Нічого не видалено.
+Review, then remove ||| Перегляньте, потім видаліть
+Preview finished. No eligible files were found. ||| Попередній перегляд завершено. Відповідних файлів не знайдено.
+Cleanup stopped ||| Очищення зупинено
+Browser preview stopped ||| Попередній перегляд браузера зупинено
+Browser preview cancelled. Nothing was removed. ||| Попередній перегляд браузера скасовано. Нічого не видалено.
+Review, then remove cache ||| Перегляньте, потім видаліть кеш
+Application cleanup finished. No files were removed. ||| Очищення програм завершено. Файли не видалялися.
+Browser cleanup finished. No files were removed. ||| Очищення браузера завершено. Файли не видалялися.
+Cleanup finished. No files were removed. ||| Очищення завершено. Файли не видалялися.
+Applying the startup change. No startup entry is being removed. ||| Застосування зміни автозавантаження. Жоден запис автозавантаження не видаляється.
+Stopping the analysis. ||| Зупинення аналізу.
+Close {} before selecting its cache for cleanup. ||| Закрийте {}, перш ніж вибрати кеш для очищення.
+Last cleanup: ||| Останнє очищення:
+Last completed scan: ||| Останнє завершене сканування:
+free ||| вільно
+This permanently removes {} files ({}). Files are not moved to the Recycle Bin. ||| Безповоротно видаляє {} файлів ({}). Файли не переміщуються в Кошик.
+This permanently removes {} cache files ({}). Files are not moved to the Recycle Bin. ||| Безповоротно видаляє {} файлів кешу ({}). Файли не переміщуються в Кошик.
+Looking for Chrome, Edge, and Firefox… ||| Пошук Chrome, Edge та Firefox…
+Looking for supported applications… ||| Пошук підтримуваних програм...
+Reading startup entries from Windows… ||| Читання записів автозавантаження з Windows…
+Your temporary files ||| Ваші тимчасові файли
+Scratch files that applications leave behind in your temporary folder. ||| Тимчасові файли, які програми залишають у вашій тимчасовій папці.
+Only the folders reported by TEMP, TMP, and LocalAppData\Temp are read. Personal folders are never scanned. ||| Читаються лише папки, зазначені у TEMP, TMP та LocalAppData\Temp. Особисті папки ніколи не скануються.
+Application crash dumps ||| Аварійні дампи додатків
+Memory dumps written when an application stops responding or crashes. ||| Дампи пам'яті, що створюються при зависанні або збої програми.
+Only .dmp files in LocalAppData\CrashDumps are measured. They can contain private memory contents, so they are marked sensitive. ||| Вимірюються лише файли .dmp у LocalAppData\CrashDumps. Вони можуть містити особисті дані з пам'яті, тому позначені як чутливі.
+Installer, servicing, and setup leftovers in the Windows temp folders. ||| Залишки інсталяторів, обслуговування та налаштування у тимчасових папках Windows.
+Restricted to Windows\Temp and Windows\SystemTemp. No other Windows directory is touched. ||| Тільки Windows\Temp та Windows\SystemTemp. Інші каталоги Windows не зачіпаються.
+Rebuildable image previews and Explorer icon cache entries. ||| Ескізи зображень, що відновлюються, та елементи кешу значків Провідника.
+Only thumbcache_*.db and iconcache_*.db files are measured. Explorer rebuilds them on demand. ||| Вимірюються лише файли thumbcache_*.db та iconcache_*.db. Провідник відновлює їх за потреби.
+SAFE ||| БЕЗПЕЧНО
+HDD ||| HDD
+SSD ||| SSD
+Disk ||| Диск
+Current user · Run key ||| Поточний користувач · ключ Run
+Current user · 32-bit Run key ||| Поточний користувач · 32-бітний ключ Run
+All users · Run key ||| Усі користувачі · ключ Run
+All users · 32-bit Run key ||| Усі користувачі · 32-бітний ключ Run
+Current user · Startup folder ||| Поточний користувач · папка автозавантаження
+All users · Startup folder ||| Усі користувачі · папка автозавантаження
+USER ||| КОРИСТУВАЧ
+unreadable ||| не вдалося прочитати
+link or junction ||| посилання або з'єднання
+directory ||| папка
+read-only ||| тільки для читання
+in use by another app ||| використовується іншим додатком
+access denied ||| доступ заборонено
+already gone ||| вже відсутня
+changed since preview ||| змінено після попереднього перегляду
+moved since preview ||| переміщено після перегляду
+outside approved folders ||| поза схваленими папками
+deletion failed ||| не вдалося видалити
+other error ||| інша помилка
+Rebuildable {} cache for this profile. ||| Відновлюваний кеш {} для цього профілю.
+Cache-only. Cookies, history, saved passwords, bookmarks, local storage, IndexedDB, sessions, extensions, and sign-in data are never included. ||| Лише кеш. Файли cookie, історія, збережені паролі, закладки, локальне сховище, IndexedDB, сеанси, розширення та дані входу ніколи не включаються.
+Rebuildable Discord web and GPU cache. ||| Відновлюваний веб-кеш та кеш GPU Discord.
+Rebuildable Slack web and GPU cache. ||| Відновлюваний веб-кеш та кеш GPU Slack.
+Rebuildable editor and extension-host cache. ||| Відновлюваний кеш редактора та хоста розширень.
+Rebuildable launcher, library, and shader cache. ||| Кеш лаунчера, бібліотеки та шейдерів, що відновлюється.
+Rebuildable launcher web cache. ||| Веб-кеш лаунчера, що відновлюється.
+Rebuildable cached media. ||| Кешовані медіафайли, що відновлюються.
+Cache-only. Messages, attachments, account data, settings, and local databases are never included. ||| Лише кеш. Повідомлення, вкладення, дані облікового запису, налаштування та локальні бази даних ніколи не зачіпаються.
+Cache-only. Messages, files, workspace data, and sign-in state are never included. ||| Лише кеш. Повідомлення, файли, дані робочої області та стан входу ніколи не зачіпаються.
+Cache-only. Settings, extensions, workspace storage, and local history are never included. ||| Лише кеш. Налаштування, розширення, сховище робочих областей та локальна історія ніколи не зачіпаються.
+Cache-only. Installed games, saves, account data, and workshop content are never included. ||| Лише кеш. Встановлені ігри, збереження, дані облікового запису та вміст майстерні ніколи не зачіпаються.
+Cache-only. Installed games, account data, and cloud saves are never included. ||| Лише кеш. Встановлені ігри, дані облікового запису та хмарні збереження ніколи не зачіпаються.
+Cached media only. Chats, account data, session files, and saved downloads are never included. ||| Лише кешовані медіафайли. Чати, дані облікового запису, файли сеансів та збережені завантаження ніколи не зачіпаються.
+Just now ||| Щойно
+less than a minute ||| менше хвилини
+{}m ago ||| {} хв тому
+{}h ago ||| {} год назад
+{}d ago ||| {} дн. тому
+{}mo ago ||| {} міс. тому
+{}d {}h ||| {} д {} год
+{}h {}m ||| {} год {} хв
+{}m ||| {} хв
+{} ms ||| {} мс
+{} s ||| {} с
+{}m {}s ||| {} хв {} с
+{} physical · {} logical ||| {} фізичних · {} логічних
+{} files · {} · {} ||| {} файлів · {} · {}
+completed ||| завершено
+cancelled ||| скасовано
+failed ||| збій
+Theme saved. ||| Тему збережено.
+Language saved. ||| Мова збережена.
+Confirmation preference saved. ||| Налаштування підтвердження збережено.
+Preview preference saved. ||| Налаштування попереднього перегляду збережено.
+Log level saved. Restart to apply. ||| Рівень логування збережено. Перезапустіть програму.
+Settings reset to safe defaults. ||| Налаштування скинуто до безпечних значень за замовчуванням.
+Configuration folder is unavailable. ||| Конфігураційна папка недоступна.
+Unknown language: {} ||| Невідома мова: {}
+Stopping the scan… ||| Зупинка сканування…
+Finishing the current file, then keeping every measurement taken so far. ||| Завершення поточного файлу із збереженням усіх уже знятих вимірювань.
+Stopping the preview… ||| Зупинка попереднього перегляду…
+Stopping cleanup… ||| Зупинка очищення…
+Finishing the current file. Files already removed stay removed. ||| Завершення поточного файлу. Уже видалені файли залишаються видаленими.
+Stopping the measurement… ||| Зупинка вимірювання…
+Stopping browser cleanup… ||| Зупинка очищення браузера…
+Finishing the current file. Cache files already removed stay removed. ||| Завершення поточного файлу. Уже видалені файли кешу залишаються видаленими.
+Stopping application cleanup… ||| Зупинка очищення програм.
+Stopping the analysis… ||| Зупинення аналізу…
+Finishing the current file, then keeping every measurement already taken. ||| Завершує поточний файл із збереженням усіх вже знятих вимірювань.
+Finish or cancel the cleanup preview before starting a scan. ||| Завершіть або скасуйте попередній перегляд очищення перед запуском сканування.
+Only approved temporary folders and caches are read. You can cancel at any time. ||| Читаються лише схвалені тимчасові папки та кеші. Скасувати можна будь-якої миті.
+Wait for the current preview or cleanup to finish. ||| Дочекайтеся завершення поточного попереднього перегляду або очищення.
+Category selection changed. Build a new preview before removing anything. ||| Вибір категорій змінено. Побудуйте новий попередній перегляд перед видаленням.
+A cleanup is already running. ||| Очищення вже виконується.
+Wait for the Smart Scan to finish before building a preview. ||| Дочекайтеся завершення розумного сканування перед побудовою перегляду.
+Select at least one cleanup category first. ||| Спочатку оберіть хоча б одну категорію очищення.
+Each candidate is validated with delete access. Nothing is removed during a preview. ||| Кожен кандидат перевіряється із правом видалення. Під час попереднього перегляду нічого не видаляється.
+Building a cleanup preview. No files are being deleted. ||| Побудова попереднього перегляду очищення. Файли не видаляються.
+Wait for the current operation to finish. ||| Дочекайтеся завершення поточної операції.
+Build a cleanup preview first. ||| Спочатку побудуйте попередній перегляд очищення.
+Review the confirmation. Nothing is removed until you approve it. ||| Перегляньте підтвердження. Нічого не видаляється до вашого схвалення.
+Reading profile folders and checking for running browser processes. This is read-only. ||| Читання папок профілів та перевірка запущених процесів браузерів. Лише читання.
+Only cache folders are read. Cookies, history, passwords, bookmarks, and sign-in data are never opened. ||| Читаються лише папки кешу. Файли cookie, історія, паролі, закладки та дані входу ніколи не відкриваються.
+Browser selection changed. Build a new preview before removing anything. ||| Вибір браузерів змінено. Побудуйте новий попередній перегляд перед видаленням.
+A browser cleanup is already running. ||| Очищення браузерів вже виконується.
+Wait for browser detection or measurement to finish. ||| Дочекайтеся завершення виявлення або вимірювання браузерів.
+Select at least one browser profile with cache folders. ||| Виберіть хоча б один профіль браузера з папками кешу.
+Building a browser cache preview. No files are being deleted. ||| Побудова попереднього перегляду кешу браузера. Файли не видаляються.
+Build a browser cache preview first. ||| Спочатку побудуйте попередній перегляд кешу браузера.
+Review the browser cache confirmation. Nothing is removed until you approve it. ||| Перегляньте підтвердження очищення кешу браузера. Нічого не видаляється до вашого схвалення.
+Reading the standard per-user and program-files folders and checking for running processes. This is read-only. ||| Читання стандартних папок користувача та Program Files, перевірка запущених процесів. Лише читання.
+Only cache folders are read. Messages, accounts, settings, saves, and installed games are never opened. ||| Читаються лише папки кешу. Повідомлення, облікові записи, налаштування, збереження та встановлені ігри ніколи не відкриваються.
+Application selection changed. Build a new preview before removing anything. ||| Вибір додатків змінено. Побудуйте новий перегляд перед видаленням.
+Wait for application detection or measurement to finish. ||| Дочекайтеся завершення виявлення або вимірювання програм.
+Building an application cache preview. No files are being deleted. ||| Побудова попереднього перегляду кешу додатків. Файли не видаляються.
+Review the application cache confirmation. Nothing is removed until you approve it. ||| Перегляньте підтвердження очищення кешу програм. Нічого не видаляється до вашого схвалення.
+You cancelled the preview. No files were removed; every measurement kept is real. ||| Ви скасували попередній перегляд. Файли не видалено; усі збережені виміри реальні.
+The preview reached its file limit; narrow the selection to review the rest. ||| Попередній перегляд досяг ліміту файлів; звузьте вибір, щоб переглянути решту.
+Every file is rechecked through an open handle. This is a dry run: nothing will be deleted. ||| Кожен файл знову перевіряється через відкритий дескриптор. Це пробний запуск: нічого не буде видалено.
+Every file is rechecked through an open handle immediately before permanent deletion. Locked or changed files are skipped. ||| Кожен файл знову перевіряється через відкритий дескриптор безпосередньо перед безповоротним видаленням. Заблоковані або змінені файли пропускаються.
+Dry run started. Files are validated but not deleted. ||| Пробний запуск розпочато. Файли перевіряються, але не видаляються.
+Cleanup started. Files that changed or are in use are skipped. ||| Очищення розпочато. Змінені або зайняті файли пропускаються.
+Removed so far ||| Видалено поки
+Actually removed ||| Фактично видалено
+Removed ||| Видалено
+Stopped before any file was removed. Nothing changed. ||| Зупинено до видалення будь-яких файлів. Нічого не змінено.
+Every planned file was skipped by the final safety checks. Nothing changed. ||| Усі заплановані файли пропущені фінальними перевірками безпеки. Нічого не змінено.
+ClearWin looked for Chrome, Edge, and Firefox profile folders in the standard per-user locations. Nothing is invented when a browser is missing. ||| ClearWin шукав папки профілів Chrome, Edge та Firefox у стандартних розташуваннях користувача. Якщо браузер відсутній, нічого не вигадується.
+The browser data folder exists, but none of the supported cache folders were present. Open the browser once, then refresh. ||| Папка даних браузера існує, але підтримуваних папок кешу не знайдено. Відкрийте браузер один раз, потім оновіть.
+You cancelled the preview. No cache files were removed; every measurement kept is real. ||| Ви скасували попередній перегляд. Файли кешу не видалено; усі збережені виміри реальні.
+Browser preview finished. No eligible cache files were found. ||| Попередній перегляд браузера завершено. Відповідних файлів кешу не знайдено.
+Every cache file is rechecked through an open handle. This is a dry run: nothing will be deleted. ||| Кожен файл кешу повторно перевіряється через відкритий дескриптор. Це пробний запуск: нічого не буде видалено.
+Every cache file is rechecked through an open handle immediately before permanent deletion. Locked or changed files are skipped. ||| Кожен файл кешу перевіряється через відкритий дескриптор безпосередньо перед безповоротним видаленням. Заблоковані або змінені файли пропускаються.
+Browser cache dry run started. Files are validated but not deleted. ||| Пробний запуск кешу браузера розпочато. Файли перевіряються, але не видаляються.
+Browser cache cleanup started. Cookies and sign-in data are not included. ||| Очищення кешу браузера розпочато. Файли cookie та дані входу не зачіпаються.
+Browser cleanup stopped ||| Очищення браузера зупинено
+Stopped before any cache file was removed. Nothing changed. ||| Зупинено до видалення будь-яких файлів кешу. Нічого не змінено.
+Every planned cache file was skipped by the final safety checks. Nothing changed. ||| Усі заплановані файли кешу пропущені фінальними перевірками безпеки. Нічого не змінено.
+Browser cache removed ||| Кеш браузера видалено
+0 files ||| 0 файлів
+Measure to see size ||| Виміряйте, щоб побачити розмір
+RUNNING ||| ЗАПУЩЕНО
+NO CACHE ||| БЕЗ КЕШУ
+No supported cache folders were found. ||| Підтримуваних папок кешу не знайдено.
+{} · {} cache folders ||| {} · {} папок кешу
+1 profile ||| 1 профіль
+{} of {} detected profiles selected · cache only ||| Вибрано {} з {} виявлених профілів · лише кеш
+Cache-only cleanup for Chrome, Edge, and Firefox. Cookies, history, passwords, bookmarks, and sign-in data are never part of a preview. ||| Очищає лише кеш для Chrome, Edge та Firefox. Файли cookie, історія, паролі, закладки та дані входу ніколи не входять у перегляд.
+ClearWin looked for Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher, and Telegram in their standard locations. Nothing is invented when an application is missing. ||| ClearWin шукав Discord, Slack, Visual Studio Code, Steam, Epic Games Launcher та Telegram у стандартних розташуваннях. Якщо програма відсутня, це не вигадується.
+The application data folder exists, but none of the supported cache folders were present. Open the application once, then refresh. ||| Папка даних програми існує, але папки кешу, що підтримуються, не знайдені. Відкрийте програму один раз і оновіть.
+Application preview finished. No eligible cache files were found. ||| Перегляд програм завершено. Відповідні файли кешу не знайдено.
+Application cache dry run started. Files are validated but not deleted. ||| Пробний запуск кешу програм розпочато. Файли перевіряються, але не видаляються.
+Application cache cleanup started. Messages, accounts, and saves are not included. ||| Очищення кешу програм розпочато. Повідомлення, облікові записи та збереження не зачіпаються.
+Cache-only cleanup for supported desktop applications. Messages, accounts, settings, saves, and installed games are never part of a preview. ||| Очищає лише кеш для підтримуваних програм. Повідомлення, облікові записи, налаштування, збереження та встановлені ігри ніколи не входять до попереднього перегляду.
+Its ||| Його
+Their ||| Їх
+1 cache folder ||| 1 папка кешу
+1 application ||| 1 додаток
+{} of {} detected applications selected · cache only ||| Вибрано {} з {} виявлених програм · тільки кеш
+1 browser ||| 1 браузер
+1 file ||| 1 файл
+{} - {} ||| {} - {}
+{} · {} ||| {} · {}
+Preview ||| Попередній перегляд
+Cleanup ||| Очищення
+Desktop ||| Робочий стіл
+Documents ||| Документи
+Downloads ||| Завантаження
+Toggle ||| Перемикач
+ClearWin ||| ClearWin
+HTML ||| HTML
+Markdown ||| Markdown
+That file's folder is unavailable. ||| Папка цього файлу недоступна.
+Read-only traversal. Junctions and symbolic links are not followed. You can cancel at any time. ||| Обхід лише для читання. З'єднання та символічні посилання не обходяться. Скасувати можна будь-якої миті.
+CANCELLED ||| СКАСУВАНО
+COMPLETE ||| ЗАВЕРШЕНО
+The partial result below contains only files that were actually measured. Nothing was modified. ||| Частковий результат нижче містить лише фактично виміряні файли. Нічого не змінено.
+Every value came from readable files. Click a folder to analyze it, or a large file to open its containing folder. ||| Усі значення отримані з файлів, що читаються. Натисніть папку, щоб проаналізувати її, або на великий файл, щоб відкрити папку, що містить.
+1 item could not be read and is excluded from the totals. It was left untouched. ||| 1 елемент не вдалося прочитати; його виключено із підсумків. Його не змінено.
+Wait for the current scan, preview, or cleanup to finish before analyzing a folder. ||| Дочекайтеся завершення поточного сканування, попереднього перегляду або очищення перед аналізом папки.
+Select categories and build a preview. ClearWin validates every file before asking for approval. ||| Виберіть категорії та побудуйте попередній перегляд. ClearWin перевіряє кожен файл перед запитом на підтвердження.
+Cleanup changed files on disk. Run a new scan to measure the current recoverable space. ||| Очищення змінило файли на диску. Запустіть нове сканування, щоб виміряти поточне місце, яке можна звільнити.
+Reading the operation journal and writing the report… ||| Читання журналу операцій та запис звіту…
+Generating a local report… ||| Створення локального звіту…
+That report is no longer available. Refresh the list. ||| Цей звіт недоступний. Оновіть список.
+That file is not a ClearWin report. ||| Цей файл не є звітом ClearWin.
+Scan cancelled ||| Сканування скасовано
+You stopped this scan. Every measurement already taken is shown and saved. ||| Ви зупинили це сканування. Усі вже зняті виміри показані та збережені.
+The last scan was cancelled before it finished. Run it again for a complete preview. ||| Останнє сканування було скасовано до завершення. Запустіть його знову для повного попереднього перегляду.
+Scan complete ||| Сканування завершено
+Last scan complete ||| Останнє сканування завершено
+Cancelled ||| Скасовано
+Preview measures live ||| Попередній перегляд вимірює наживо
+No categories selected ||| Категорії не вибрано
+· last scan was cancelled; the preview measures live ||| · Останнє сканування скасовано; перегляд вимірює наживо
+· {} measured in the last scan ||| · {} виміряно в останньому скануванні
+· the preview measures current files live ||| · попередній перегляд вимірює поточні файли наживо
+{} of {} categories selected · last scan was cancelled; the preview measures live ||| Вибрано {} з {} категорій · останнє сканування скасовано; попередній перегляд вимірює наживо
+{} of {} categories selected · {} measured in the last scan ||| Вибрано {} з {} категорій · {} виміряно в останньому скануванні
+{} of {} categories selected · the preview measures current files live ||| Вибрано {} з {} категорій · попередній перегляд вимірює поточні файли наживо
+Reading both Run keys and both Startup folders. Nothing is changed. ||| Читання обох ключів Run та обох папок автозавантаження. Нічого не змінюється.
+{} enabled · {} disabled · Run keys and Startup folders only ||| Увімкнено {} · вимкнено {} · тільки ключі Run та папки автозавантаження
+1 startup entry found ||| Знайдено 1 запис автозавантаження
+ENABLED ||| УВІМКНЕНО
+DISABLED ||| ВИМКНЕНО
+enabled ||| увімкнено
+disabled ||| вимкнено
+That startup entry is no longer available. Refresh the list. ||| Цей запис автозавантаження недоступний. Оновіть список.
+This is a machine-wide entry, so Windows may require administrator permission. ||| Це загальний запис, тому Windows може вимагати права адміністратора.
+ClearWin writes only the StartupApproved status that Windows Task Manager uses. The startup entry itself is not removed. The change takes effect the next time you sign in. ||| ClearWin записує лише статус StartupApproved, який використовує Диспетчер завдань Windows. Сам запис автозавантаження не видаляється. Зміна набуде чинності за наступного входу.
+This is a machine-wide entry, so Windows may require administrator permission. ClearWin writes only the StartupApproved status that Windows Task Manager uses. The startup entry itself is not removed. The change takes effect the next time you sign in. ||| Це загальний запис, тому Windows може вимагати права адміністратора. ClearWin записує лише статус StartupApproved, який використовує Диспетчер завдань Windows. Сам запис автозавантаження не видаляється. Зміна набуде чинності за наступного входу.
+Review the startup change. Nothing is modified until you approve it. ||| Перегляньте зміну автозавантаження. Нічого не змінюється до вашого схвалення.
+Choose a startup entry to change first. ||| Спочатку виберіть запис автозавантаження, щоб змінити.
+Disabling ||| Вимкнення
+Enabling ||| Увімкнення
+Disabling "{}"… ||| Вимкнення «{}»…
+Enabling "{}"… ||| Увімкнення «{}»…
+Writing only the StartupApproved status, then reading it back to confirm. ||| Записує лише статус StartupApproved з подальшою перевіркою.
+Startup entry enabled ||| Запис автозавантаження увімкнено
+Startup entry disabled ||| Запис автозавантаження вимкнено
+The startup status was not changed. The list below was read again from Windows. ||| Статус автозавантаження не змінено. Список нижче повторно прочитано з Windows.
+No operations have been recorded yet. ||| Операції поки що не записані.
+Showing the most recent {} of {} recorded operations. The summary covers the listed operations. ||| Показано останні {} з {} записаних операцій. Зведення охоплює перелічені операції.
+All {} recorded operations are included. ||| Усі {} записані операції включено.
+Unknown processor ||| Невідомий процесор
+Unknown ||| Невідомо
+{} files ({}) passed every safety check. Nothing has been removed yet. Review the sample below, then decide. The preview reached its file limit; narrow the selection to review the rest. ||| {} файлів ({}) пройшли всі перевірки безпеки. Поки що нічого не видалено. Перегляньте приклад нижче й прийміть рішення. Попередній перегляд досяг ліміту файлів; звузьте вибір, щоб переглянути решту.
+{} cache files ({}) passed every safety check. Cookies, history, passwords, bookmarks, and sign-in data are not in this preview. Nothing has been removed yet. The preview reached its file limit; narrow the selection to review the rest. ||| {} файлів кешу ({}) пройшли всі перевірки безпеки. Файли cookie, історія, паролі, закладки та дані входу не входять до цього попереднього перегляду. Поки що нічого не видалено. Попередній перегляд досяг ліміту файлів; звузьте вибір, щоб переглянути решту.
+{} cache files ({}) passed every safety check. Messages, accounts, settings, saves, and installed games are not in this preview. Nothing has been removed yet. The preview reached its file limit; narrow the selection to review the rest. ||| {} файлів кешу ({}) пройшли всі перевірки безпеки. Повідомлення, облікові записи, налаштування, збереження та встановлені ігри не входять до цього попереднього перегляду. Поки що нічого не видалено. Попередній перегляд досяг ліміту файлів; звузьте вибір, щоб переглянути решту.
+{} with cache folders across {}. Cache only: cookies, history, passwords, bookmarks, and sign-in data are never selected. {} is running, so its profiles stay unselectable. ||| {} з папками кешу в {}. Лише кеш: файли cookie, історія, паролі, закладки та дані входу ніколи не вибираються. {} запущено, тому його профілі залишаються недоступними для вибору.
+{} with supported cache folders. Cache only: messages, accounts, settings, saves, and installed games are never selected. {} is running, so its cache stays unselectable. ||| {} з підтримуваними папками кешу. Тільки кеш: повідомлення, облікові записи, налаштування, збереження та встановлені ігри ніколи не вибираються. {} запущено, тому його кеш залишається недоступним для вибору.
+Scan, review, and clean in one place. Nothing is removed without your approval. ||| Скануйте, перевіряйте та очищайте в одному місці. Нічого не видаляється без вашого схвалення.
+Preview result ||| Результат попереднього перегляду
+The next step starts permanent deletion. The preview itself is always required. ||| Наступний крок запускає безповоротне видалення. Сам попередній перегляд обов'язковий завжди.
+Scan results ||| Результати сканування
+Categories ||| Категорії
+Select the categories to clean. Safe categories start selected; sensitive categories start off. ||| Виберіть категорії для очищення. Безпечні категорії вибрано за замовчуванням, чутливі – ні.
+ClearWin measures these approved locations only. ||| ClearWin вимірює лише ці схвалені розташування.
+Clean selected ||| Очистити обране
+Sensitive categories can contain private data and are never selected automatically. ||| Чутливі категорії можуть містити особисті дані та ніколи не вибираються автоматично.
+Only approved temporary locations are measured. Every file is checked again before removal. ||| Вимірюються лише схвалені тимчасові розташування. Перед видаленням кожен файл перевіряється повторно.
+Files are removed permanently and are not moved to the Recycle Bin. ||| Файли видаляються безповоротно і не переміщуються в Кошик.
+Run a new scan to measure what remains. ||| Запустіть нове сканування, щоб виміряти місце, що залишилося.
+Open cleanup ||| Відкрити очищення
+Wait for the scan to finish before building a preview. ||| Дочекайтеся завершення сканування перед побудовою попереднього перегляду.
+Cleanup scan ||| Сканування для очищення
+Select categories, then review and clean. Nothing is removed without your approval. ||| Виберіть категорії, потім перевірте та очистіть. Нічого не видаляється без вашого схвалення.
+Cleanup lives on the Cleanup page; browser and application caches are handled on their own pages. Every file is revalidated by handle, and removal requires an explicit preview and approval. ||| Очищення знаходиться на сторінці "Очищення"; кеші браузерів та програм обробляються на окремих сторінках. Кожен файл повторно перевіряється за дескриптором, а для видалення потрібен явний перегляд та підтвердження.
+Browser cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очищення браузерів використовує ту саму політику заборони за замовчуванням, що й сторінка «Очищення»: лише виявлені папки кешу, повторна перевірка по дескриптору та жодного видалення без явного попереднього перегляду та підтвердження.
+Application cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очищення додатків використовує ту ж політику заборони за замовчуванням, що й сторінка «Очищення»: лише виявлені папки кешу, повторна перевірка по дескриптору та видалення без явного попереднього перегляду та підтвердження.
+Installed applications ||| Встановлені програми
+Every installed application Windows reports, with safe cache cleanup, official uninstall, and reviewed leftovers. ||| Кожна встановлена програма, яку бачить Windows: безпечне очищення кешу, офіційне видалення та перевірка залишків.
+Search applications ||| Пошук додатків
+Search name, publisher, version, or path ||| Пошук по імені, видавцеві, версії чи шляху
+List ||| Список
+Grid ||| Сітка
+All ||| Усі
+Store ||| Магазин
+Portable ||| Портативні
+Large ||| Великі
+Has cache ||| Є кеш
+Sort ||| Сортування
+Name ||| Ім'я
+Size ||| Розмір
+Publisher ||| Видавець
+Installed ||| Встановлено
+APPLICATIONS ||| ПРОГРАМИ
+CACHE CLEANUP ||| ОЧИЩЕННЯ КЕШУ
+Only documented cache folders. Never messages, profiles, saves, or projects. ||| Лише документовані папки кешу. Ніколи повідомлення, профілі, збереження чи проєкти.
+Install type ||| Тип установки
+Scope ||| Область
+Architecture ||| Архітектура
+Size on disk ||| Розмір на диску
+Install location ||| Папка встановлення
+Detected by ||| Джерело
+Uninstall method ||| Спосіб видалення
+Cache cleanup ||| Очищення кешу
+Cache size ||| Розмір кешу
+Open install folder ||| Відкрити папку установки
+Close details ||| Закрити відомості
+UNINSTALL RUNNING ||| ВИДАЛЕННЯ ВИКОНАЄТЬСЯ
+Leftovers after uninstall ||| Залишки після видалення
+Scan leftovers ||| Шукати залишки
+VERIFIED ||| ПЕРЕВІРЕНО
+REVIEW ||| ПЕРЕВІРИТИ
+Start uninstall ||| Почати видалення
+Uninstall... ||| Видалити...
+This uses the official Windows uninstall mechanism. ClearWin does not delete the application folder itself. ||| Використовується офіційний механізм видалення Windows. ClearWin не видаляє саму папку програми.
+Windows does not record a usable uninstall command for this entry. ClearWin never deletes the install folder as a substitute. ||| Windows не записує відповідну команду видалення цього запису. ClearWin ніколи не видаляє папку інсталяції замість цього.
+Scans AppData (Local and Roaming), ProgramData, and the recorded install folder. Directories are proposed for review only; nothing is removed automatically. ||| Перевіряє AppData (Local та Roaming), ProgramData та записану папку установки. Папки пропонуються лише для перевірки; нічого не видаляється автоматично.
+No leftover folders were found. Reviewing is complete for this application. ||| Папки залишки не знайдені. Перевірка для цієї програми завершена.
+Close this application before cleaning its cache. ||| Закрийте програму перед очищенням його кешу.
+Cache cleanup is available in the cache section below. ||| Очищення кешу можна знайти в розділі кешу нижче.
+Open leftover folder ||| Відкрити папку залишків
+Not supported by ClearWin ||| Не підтримується ClearWin
+Reading installed applications... ||| Читання встановлених програм...
+No applications match the current search and filters. ||| Немає додатків, які відповідають пошуку та фільтрам.
+Scanning... ||| Сканування...
+IDLE ||| ОЧІКУВАННЯ
+Publisher not recorded ||| Видавець не записаний
+Version not recorded ||| Версія не записана
+Size not recorded ||| Розмір не записаний
+Install date not recorded ||| Дата встановлення не записана
+Install location not recorded ||| Папка установки не записана
+Not measured ||| Не виміряно
+Not recorded ||| Не записано
+Windows Installer ||| Windows Installer
+Microsoft Store ||| Магазин Microsoft
+Application uninstaller ||| Інсталятор програми
+Windows did not report any installed applications. ||| Windows не повідомив про встановлені програми.
+{} application records read from the registry, Microsoft Store, and per-user program folders. No application is inferred. ||| Прочитано {} записів програм із реєстру, Магазину Microsoft та папок програм поточного користувача. Жодна програма не вигадана.
+No leftover folders were found in AppData, ProgramData, or the install location. Nothing was removed. ||| У AppData, ProgramData та папці установки папки-залишки не знайдено. Нічого не видалено.
+Reviewable folders: {} ({}). Nothing is selected or removed automatically; review each folder first. ||| Папки для перевірки: {} ({}). Нічого не вибрано та не видаляється автоматично; перевірте кожну папку.
+Scan cancelled. Reviewable folders found so far: {}; nothing was removed. ||| Сканування скасовано. Знайдено папок для перевірки: {}; нічого не видалено.
+{} · {} folders ||| {} · {} папок
+Leftover scan finished. Nothing was removed. ||| Сканування залишків завершено. Нічого не видалено.
+Running the official uninstaller for {name}... ||| Запуск офіційного інсталятора видалення для {name}...
+Started: {} ||| Запущено: {}
+{name} is no longer listed by Windows. The list was refreshed from real records. ||| {name} більше не значиться у Windows. Список оновлений за реальними записами.
+{name} was uninstalled. ClearWin verified the removal. ||| {name} видалено. ClearWin підтвердив видалення.
+The uninstaller finished, but Windows still lists {name}. Review its remaining entry, then refresh. ||| Інсталятор завершився, але Windows усе ще числить {name}. Перевірте запис, що залишився, і оновіть список.
+{name} is still listed by Windows after the uninstaller finished. ||| {name} усе ще значиться у Windows після завершення інсталятора.
+Could not start {}: {error}. Nothing was removed by ClearWin. ||| Не вдалося запустити {}: {error}. ClearWin нічого не видалив.
+The uninstaller exited with status {status}. Windows may still list the application. ||| Інсталятор завершився зі статусом {status}. Windows може усе ще числити програму.
+The uninstaller is still running after 3 minutes. Finish it in Windows, then refresh. ||| Інсталятор усе ще працює через 3 хвилини. Завершіть його у Windows та оновіть список.
+Could not read the uninstaller result: {error} ||| Не вдалося прочитати результат інсталятора: {error}
+The application is running right now. Cache stays unselectable until it is closed. ||| Програма зараз запущена. Кеш залишається недоступним для вибору, доки воно не закрите.
+Browser cache is reviewed on the Browsers page, where profiles are handled separately. ||| Кеш браузера перевіряється на сторінці "Браузери", де профілі обробляються окремо.
+Windows does not record an uninstall command for this entry. ||| Windows не записує команду видалення цього запису.
+Windows does not record an uninstall command for this application. ||| Windows не записує команду видалення цієї програми.
+The recorded uninstall command is incomplete. ||| Записана команда видалення неповна.
+An uninstall is already running. ||| Видалення вже виконується.
+Choose an application to uninstall first. ||| Спочатку виберіть програму для видалення.
+This application does not record an install folder. ||| Для цієї програми не записано папку інсталяції.
+A leftover scan is already running. ||| Сканування залишків виконується.
+Cancelling the leftover scan... ||| Скасування сканування залишків...
+Scanning AppData, ProgramData, and the install location for {} leftovers... ||| Сканування AppData, ProgramData та папки установки на залишки {}...
+Uninstall cancelled. Nothing was started. ||| Видалення скасовано. Нічого не запущено.
+No documented cache folders were found. ||| Документованих папок кешу не знайдено.
+Windows Installer package ||| Пакет Windows Installer
+Microsoft Store package ||| Пакет Магазину Microsoft
+application uninstaller ||| інсталятор програми
+Uninstall {}? ClearWin will start the official {} mechanism. The application may close. ClearWin will verify whether Windows still lists it afterwards. ||| Видалити {}? ClearWin запустить офіційний механізм "{}". Програма може закритися. ClearWin потім перевірить, чи воно ще в Windows.
+Command ||| Команда
+Win32 ||| Win32
+PATH MISSING ||| ШЛЯХ НЕ ЗНАЙДЕН
+INCOMPLETE ||| Неповні дані
+Current user ||| Поточний користувач
+All users ||| Усі користувачі
+64-bit ||| 64-бітна
+32-bit ||| 32-бітна
+ARM64 ||| ARM64
+Registry · current user · 64-bit ||| Реєстр · поточний користувач · 64-бітна
+Registry · current user · 32-bit ||| Реєстр · поточний користувач · 32-бітна
+Registry · all users · 64-bit ||| Реєстр · усі користувачі · 64-бітна
+Registry · all users · 32-bit ||| Реєстр · усі користувачі · 32-бітна
+Microsoft Store · current user ||| Магазин Microsoft · поточний користувач
+Portable · AppData · Local ||| Портативна програма · AppData · локальні дані
+AppData · Roaming ||| AppData · роумінг
+AppData · Local ||| AppData · локальні дані
+ProgramData ||| ProgramData
+Windows records this install path, but the folder is not present. ||| Windows записує цей шлях інсталяції, але папка відсутня.
+Cache-capable applications ||| Програми з підтримуваним кешем
+Never touched by cache cleanup ||| Ніколи не зачіпається очищенням кешу
+Cache cleanup is limited to documented cache folders for supported applications. Uninstall always uses the official Windows mechanism. Leftovers are proposed for review and are never removed automatically. Browser profiles are handled on the Browsers page. ||| Очищення кешу обмежено задокументованими папками кешу підтримуваних програм. Видалення завжди виконується офіційним механізмом Windows. Залишки пропонуються лише для перевірки та ніколи не видаляються автоматично. Профілі браузерів обробляються на сторінці "Браузери".
+Application cleanup uses the same deny-by-default policy as the Cleanup page: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. Uninstall and leftover scans never delete anything by themselves. ||| Очищення додатків використовує ту ж політику заборони за замовчуванням, що й сторінка «Очищення»: лише виявлені папки кешу, повторна перевірка по дескриптору та видалення без явного попереднього перегляду та підтвердження. Видалення та пошук залишків самі по собі нічого не видаляють.
+Analyze the current location again from scratch. Read-only. ||| Повторно проаналізувати поточне розташування із нуля. Лише читання.
+Analyze the parent folder of the current location. ||| Проаналізуйте батьківську папку поточного розташування.
+Analyze this drive's root folder. Read-only. ||| Проаналізуйте кореневу папку цього диска. Лише читання.
+Analyze this folder and everything below it. Read-only. ||| Проаналізувати цю папку та усе в ній. Лише читання.
+Applies only to the current user. ||| Діє лише для поточного користувача.
+Applies to all users on this computer. ||| Для всіх користувачів цього комп'ютера.
+Apply this startup change. The entry itself is kept. ||| Застосувати цю зміну автозавантаження. Сам запис зберігається.
+Build a preview of the selected categories. No files are removed yet. ||| Побудувати попередній перегляд вибраних категорій. Файли поки що не видаляються.
+Cancel the deletion. Nothing is changed. ||| Скасувати видалення. Нічого не змінюється.
+Cancel the leftover scan. Nothing is removed. ||| Скасувати сканування залишків. Нічого не видаляється.
+Cancel the startup change. Nothing is modified. ||| Скасувати зміну автозавантаження. Нічого не змінюється.
+Cancel the uninstall. Nothing will be changed. ||| Скасувати видалення програми. Нічого не зміниться.
+Check the selected application caches and build a preview. Nothing is deleted yet. ||| Перевірити вибрані кеші програм та побудувати перегляд. Поки що нічого не видаляється.
+Check the selected cache folders and build a preview. Nothing is deleted yet. ||| Перевірити вибрані папки кешу та побудувати попередній перегляд. Поки що нічого не видаляється.
+ClearWin has no documented cache cleanup for this application. ||| У ClearWin немає задокументованого очищення кешу для цієї програми.
+ClearWin measures only approved temporary locations. Every file is checked again before removal. ||| ClearWin вимірює лише схвалені тимчасові розташування. Перед видаленням кожен файл перевіряється повторно.
+ClearWin reports currently stored locally. ||| Звіти ClearWin зберігаються локально.
+ClearWin version ||| Версія ClearWin
+Close this preview without deleting anything. ||| Закрити попередній перегляд, нічого не видаляючи.
+Detect Chrome, Edge, and Firefox installations and profiles again. ||| Повторно виявити установки та профілі Chrome, Edge та Firefox.
+Disable this startup entry after confirmation. The entry itself is kept and can be enabled again. ||| Вимкнути цей запис автозавантаження після підтвердження. Сам запис зберігається, його можна ввімкнути знову.
+Enable this startup entry after confirmation. ||| Увімкнути цей запис автозавантаження після підтвердження.
+Entries currently disabled for sign-in. ||| Записи, вимкнені для входу до системи.
+Entries currently enabled at sign-in. ||| Записи, увімкнені під час входу в систему.
+Files measured in approved locations during the last scan. ||| Файли, виміряні у схвалених місцях під час останнього сканування.
+Files removed by the most recent recorded cleanup. ||| Файли, видалені останнім записаним очищенням.
+Generate a new dated report in the selected format. Existing reports are never overwritten, and a report is an audit record, not a backup or rollback journal. ||| Створити новий датований звіт у вибраному форматі. Існуючі звіти ніколи не перезаписуються, а звіт — це аудиторський запис, не резервна копія і журнал відкату.
+How strongly this folder is linked to the application. Leftovers are never removed automatically. ||| Наскільки ця папка пов'язана з програмою. Залишки ніколи не видаляються автоматично.
+Installed mode: settings and data are stored in your user profile. ||| Режим установки: налаштування та дані зберігаються у вашому профілі користувача.
+Items skipped because they were unreadable or excluded. ||| Елементи, пропущені через відсутність або виключення.
+Measure application cache sizes again. Read-only; only cache folders are read. ||| Повторно виміряти розміри кешу програм. Лише читання; читаються лише папки кешу.
+Measure application cache sizes. Read-only; only cache folders are read. ||| Виміряти розміри кешу програм. Лише читання; читаються лише папки кешу.
+Measure cache folder sizes again. Read-only; only cache folders are read. ||| Повторно виміряти розміри папок кешу. Лише читання; читаються лише папки кешу.
+Measure cache folder sizes. Read-only; only cache folders are read. ||| Виміряти розміри папок кешу. Лише читання; читаються лише папки кешу.
+Only cache folders are selected. Cookies, history, passwords, bookmarks, sign-in data, and extensions are never touched. ||| Вибрано лише папки кешу. Файли cookie, історія, паролі, закладки, дані входу та розширення ніколи не зачіпаються.
+Only documented cache folders are cleaned. Messages, accounts, settings, saves, projects, and installed games are never touched. ||| Очищаються лише документовані папки кешу. Повідомлення, облікові записи, налаштування, збереження, проєкти та встановлені ігри ніколи не зачіпаються.
+Only known cache folders are selected. Messages, accounts, settings, saves, installed games, and session data are never touched. ||| Вибрано лише відомі папки кешу. Повідомлення, облікові записи, налаштування, збереження, встановлені ігри та дані сеансів ніколи не зачіпаються.
+Open Cleanup to scan approved locations and build a preview. ||| Відкрийте «Очищення», щоб просканувати схвалені місця та побудувати попередній перегляд.
+Open details, uninstall options, and leftover scanning for this application. ||| Відкрийте відомості, параметри видалення та пошук залишків для цієї програми.
+Open the containing folder in File Explorer. The file is not opened or changed. ||| Відкрити папку, що містить, у Провіднику. Файл не відкривається та не змінюється.
+Open the folder containing ClearWin's local logs in File Explorer. ||| Відкрити у Провіднику папку з локальними журналами ClearWin.
+Open the folder containing history, reports, and logs in File Explorer. ||| Відкрити у Провіднику папку з історією, звітами та журналами.
+Open the install folder in File Explorer. ||| Відкрити папку установки у Провіднику.
+Open the reports folder in File Explorer. ||| Відкрити папку звітів у Провіднику.
+Open this folder in the analyzer. Sizes include everything below it. ||| Відкрийте цю папку в аналізаторі. Розміри включають усе усередині неї.
+Open this report with its default application. ||| Відкрити цей звіт у програмі за замовчуванням.
+Permanent deletion: approved files are deleted and are not moved to the Recycle Bin. ||| Безповоротне видалення: схвалені файли видаляються і не переміщуються в Кошик.
+Permanently delete the planned cache files. A final confirmation is shown when enabled. ||| Безповоротно видалити заплановані файли кешу. При увімкненому налаштуванні відображається остаточне підтвердження.
+Permanently delete the planned files. A final confirmation is shown when enabled. ||| Безповоротно видалити заплановані файли. При увімкненому налаштуванні відображається остаточне підтвердження.
+Permanently delete the validated cache files now. This cannot be undone. ||| Безповоротно видалити перевірені файли кешу зараз. Це не можна скасувати.
+Permanently delete the validated files now. This cannot be undone. ||| Безповоротно видалити перевірені файли зараз. Це не можна скасувати.
+Plain-text Markdown report, easy to read or diff. ||| Текстовий звіт Markdown — зручно читати та порівнювати.
+Portable mode: settings and logs are stored next to the executable. ||| Портативний режим: налаштування та журнали зберігаються поруч із виконуваним файлом.
+Preview mode: every file is validated but nothing is deleted. ||| Режим попереднього перегляду: кожен файл перевіряється, але нічого не видаляється.
+Re-read disks and system information. ||| Повторно прочитати відомості про диски та систему.
+Re-read installed applications and their cache folders from Windows. ||| Повторно прочитати з Windows встановлені програми та їх папки кешу.
+Re-read startup entries from the Run keys and Startup folders. ||| Повторно прочитати записи автозавантаження із ключів Run та папок автозавантаження.
+Read-only: nothing is modified while the analyzer runs. ||| Тільки читання: доки працює аналізатор, нічого не змінюється.
+Readable files measured so far. ||| Файли, що читаються, виміряні на даний момент.
+Rebuild the cache preview from the current selection. ||| Перебудувати попередній перегляд кешу для поточного вибору.
+Reload the saved reports list from the reports folder. ||| Оновити список збережених звітів із папки звітів.
+Return to the Dashboard overview. ||| Повернутися до огляду на головній сторінці.
+Return to the preview without deleting anything. ||| Повернутися до попереднього перегляду без будь-якого видалення.
+Run the official uninstall command shown above. ||| Запустити офіційну команду видалення, наведену вище.
+Safety first: only approved cleanup locations, no registry cleaning, preview and confirm before delete, personal folders are protected. ||| Безпека насамперед: лише схвалені місця очищення, без очищення реєстру, попередній перегляд і підтвердження перед видаленням, особисті папки захищені.
+Scan approved locations again for a fresh measurement. ||| Повторно просканувати схвалені місця для нового вимірювання.
+Scan approved temporary folders and caches. Nothing is removed. ||| Просканувати схвалені тимчасові папки та кеші. Нічого не видаляється.
+Scan common leftover locations for folders from this application. Review only. ||| Просканувати типові місця залишків на папки цієї програми. Лише перевірка.
+Scan leftovers again for this application. Review only. ||| Повторно просканувати залишки цієї програми. Лише перевірка.
+Scan operations recorded in the journal. ||| Операції сканування записані в журналі.
+Scope: metadata only. Never deletes, moves, compresses, or renames a file; never follows junctions or symbolic links; counts unreadable folders as skipped instead of estimating; never uploads paths, sizes, or file names. Cleanup is separate and requires an explicit preview and approval. ||| Область: тільки метадані. Ніколи не видаляє, не переміщує, не стискає та не перейменовує файли; не переходить за точками монтування та символічними посиланнями; недоступні папки вважає пропущеними, а не оцінює; ніколи не відправляє шляхи, розміри та імена файлів. Очищення виконується окремо і потребує явного попереднього перегляду та схвалення.
+Select the categories to clean. Safe categories start selected; sensitive categories start off and are never selected automatically. ||| Виберіть категорії для очищення. Безпечні категорії вибрано за замовчуванням; чутливі вимкнені й ніколи не вибираються автоматично.
+Select this profile's cache folders to clean. Site data, history, passwords, and bookmarks are never touched. ||| Виберіть папки кешу цього профілю для очищення. Дані сайтів, історія, паролі та закладки ніколи не зачіпаються.
+Selection is locked until the current operation finishes. ||| Вибір заблоковано до завершення поточної операції.
+Self-contained HTML report that opens in your browser. ||| Автономний HTML-звіт, який відкривається у браузері.
+Show Microsoft Store applications. ||| Показати програми Магазину Microsoft.
+Show applications as cards in two columns. ||| Показати додатки картками у дві колонки.
+Show applications in a compact list. ||| Показати програми компактним списком.
+Show applications of 512 MB or larger. ||| Показати програми розміром від 512 МБ.
+Show applications with supported cache folders. ||| Показати програми з підтримуваними папками кешу.
+Show classic Win32 desktop applications. ||| Показати класичні настільні програми Win32.
+Show every installed application. ||| Показати усі встановлені програми.
+Show portable applications found in program folders. ||| Показати портативні програми, знайдені у папках програм.
+Sort alphabetically by application name. ||| Сортувати за алфавітом за назвою програми.
+Sort alphabetically by publisher. ||| Сортувати за алфавітом за видавцем.
+Sort by install date, newest first. ||| Сортувати за датою встановлення, спочатку нові.
+Sort by reported size, largest first. ||| Сортувати за розміром спочатку великі.
+Space that passed the last scan and can be reviewed for cleanup. ||| Місце, яке пройшло останнє сканування та доступне для перегляду перед очищенням.
+Start the official Windows uninstaller for this application. ||| Запустити офіційний інсталятор видалення Windows для цієї програми.
+Stop building the preview. Nothing is deleted. ||| Зупинити побудову попереднього перегляду. Нічого не видаляється.
+Stop cleanup after the current file. Files already removed stay removed. ||| Зупинити очищення після поточного файлу. Вже видалені файли залишаються віддаленими.
+Stop measuring application caches. Measurements already taken are kept. ||| Зупинити вимір кешів програм. Вже виконані виміри зберігаються.
+Stop measuring cache folders. Measurements already taken are kept. ||| Зупинити вимірювання папок кешу. Уже виконані виміри зберігаються.
+Stop the read-only analysis now and keep measurements already taken. ||| Зупинити аналіз тільки для читання зараз та зберегти вже виконані виміри.
+Stop the scan now and keep every measurement already taken. ||| Зупинити сканування зараз і зберегти усі виконані виміри.
+Switch the interface language to English. ||| Переключити мову інтерфейсу на англійську.
+Switch the interface language to Russian. ||| Переключити мову інтерфейсу на російську.
+Switch to the dark theme. ||| Перейти на темну тему.
+Switch to the light theme. ||| Перейти на світлу тему.
+This browser is running. Close it before selecting cache folders to clean. ||| Цей браузер запущено. Закрийте його, перш ніж вибирати папки кешу для очищення.
+This folder does not exist on this computer. ||| Ця папка відсутня на цьому комп'ютері.
+Time spent measuring this location. ||| Час, витрачений вимірювання цього розташування.
+Total size of readable files measured so far. ||| Загальний розмір файлів, виміряних на даний момент.
+Total startup entries read from Windows. ||| Усього записів автозавантаження, прочитаних із Windows.
+Total valid operation journal entries available for reports. ||| Усього дійсних записів журналу операцій, доступних для звітів.
+Validate every planned cache file and report what would be removed. Nothing is deleted. ||| Перевірити кожен запланований файл кешу та показати, що буде видалено. Нічого не видаляється.
+Validate every planned file and report what would be removed. Nothing is deleted. ||| Перевірити кожен запланований файл та показати, що буде видалено. Нічого не видаляється.
+When the last scan finished. ||| Коли останнє сканування завершилося.
+Write detailed diagnostic entries to the local log. ||| Записувати докладні діагностичні записи до локального журналу.
+Write errors and warnings to the local log. ||| Записувати помилки та попередження до локального журналу.
+Write errors, warnings, and key actions to the local log. ||| Записувати помилки, попередження та ключові дії до локального журналу.
+Write only errors to the local log. ||| Записувати в локальний журнал лише помилки.
+Overview of disks, system information, and recent local activity. ||| Огляд дисків, відомостей про систему та нещодавню локальну активність.
+Scan approved temporary folders and caches, review a preview, then clean. ||| Скануйте сховані тимчасові папки та кеші, перевіряйте попередній перегляд, потім очищайте.
+Clean rebuildable cache folders for Chrome, Edge, and Firefox profiles. ||| Очищайте відновні папки кешу профілів Chrome, Edge та Firefox.
+Browse installed applications, review cache cleanup, uninstall officially, and scan leftovers. ||| Переглядайте встановлені програми, перевіряйте очищення кешу, видаляйте офіційно та скануйте залишки.
+Read-only folder-by-folder view of what uses disk space. ||| Подання використання диска за папками тільки для читання.
+Inspect startup entries and enable or disable them with confirmation. ||| Переглядайте записи автозавантаження та вмикайте або вимикайте їх із підтвердженням.
+Generate and open local Markdown or HTML audit reports. ||| Створюйте та відкривайте локальні звіти аудиту у форматі Markdown або HTML.
+Appearance, language, safety preferences, logs, and data locations. ||| Оформлення, мова, параметри безпеки, журнали та розташування даних.
+usage ||| Використання
+Layout ||| Вид
+Filter ||| Фільтр
+Starting ClearWin… ||| Запуск ClearWin…
+Could not start ClearWin: ||| Не вдалося запустити ClearWin:
+The scan stopped unexpectedly. Try again. ||| Сканування несподівано зупинилося. Спробуйте ще раз.
+The preview stopped unexpectedly. Nothing was removed. ||| Попередній перегляд несподівано зупинився. Нічого не видалено.
+Cleanup stopped unexpectedly. Review what was removed before trying again. ||| Очищення несподівано зупинилося. Перевірте, що видалено, перш ніж спробувати знову.
+Review the confirmation before starting cleanup. ||| Перегляньте підтвердження перед початком очищення.
+Browser detection failed. Try refreshing again. ||| Не вдалося виявити браузери. Спробуйте оновити ще раз.
+Application detection failed. Try refreshing again. ||| Не вдалося визначити програми. Спробуйте знову оновити.
+That application is no longer available. Refresh the list. ||| Ця програма більше недоступна. Оновіть список.
+The recorded uninstall command could not be started. ||| Не вдалося запустити записану команду видалення.
+The uninstaller stopped unexpectedly. Refresh and check the list. ||| Програма видалення несподівано зупинилася. Оновіть та перевірте список.
+The uninstaller for {name} stopped unexpectedly. Windows may still list it. ||| Програма видалення {name} несподівано зупинилася. Windows може усе ще відображати її у списку.
+The startup change stopped unexpectedly. Refresh and try again. ||| Зміна автозавантаження несподівано зупинилася. Оновіть і спробуйте ще раз.
+Startup inspection failed. Try refreshing again. ||| Не вдалося перевірити автозавантаження. Спробуйте оновити ще раз.
+Wait for the current report to finish. ||| Дочекайтеся завершення поточного звіту.
+Report generation stopped unexpectedly. Try again. ||| Створення звіту несподівано зупинилося. Спробуйте ще раз.
+The leftover scan stopped unexpectedly. Try again. ||| Сканування залишків несподівано зупинилося. Спробуйте ще раз.
+Refreshing installed applications from Windows and loading icons. This is read-only. ||| Оновлення списку інстальованих програм з Windows та завантаження піктограм. Лише читання.
+Application cache measurement stopped unexpectedly. Try again. ||| Вимір кешу додатків несподівано зупинився. Спробуйте ще раз.
+Application preview stopped unexpectedly. Build it again. ||| Попередній перегляд додатків несподівано зупинився. Побудуйте його знову.
+Application cache cleanup stopped unexpectedly. Review what is already removed. ||| Очищення кешу програм несподівано зупинилося. Перевірте, чи вже видалено.
+System information refresh failed. Try again. ||| Не вдалося оновити інформацію про систему. Спробуйте ще раз.
+Analysis stopped unexpectedly. Try again. ||| Аналіз несподівано зупинився. Спробуйте ще раз.
+Browser cache measurement stopped unexpectedly. Try again. ||| Вимірювання кешу браузера несподівано зупинилося. Спробуйте ще раз.
+Browser preview stopped unexpectedly. Build it again. ||| Попередній перегляд браузерів несподівано зупинився. Побудуйте його знову.
+Browser cache cleanup stopped unexpectedly. Review what is already removed. ||| Очищення кешу браузера несподівано зупинилося. Перевірте, що вже видалено.
+System ||| Система
+System cleanup ||| Системне очищення
+Browser cleanup ||| Очищення браузерів
+Cleanup section ||| Розділ очищення
+Scan approved temporary folders and caches, and clean browser cache profiles after reviewing a preview. ||| Скануйте схвалені тимчасові папки та кеші, а також очищайте кеш профілів браузерів після перевірки попереднього перегляду.
+profile ||| профіль
+profiles ||| профілів
+Українська ||| Українська
+Switch the interface language to Ukrainian. ||| Переключити мову інтерфейсу на українську.

@@ -5,7 +5,6 @@
 # The audit journal and generated reports are intentionally not translated.
 
 # --- Tauri shell startup ---
-Starting ClearWin… ||| Запуск ClearWin…
 Could not start ClearWin ||| Не удалось запустить ClearWin
 This section is being migrated. ||| Раздел ещё не перенесён.
 
@@ -127,7 +126,6 @@ Running low on space ||| Мало места
 Healthy capacity ||| Ёмкость в норме
 All fixed volumes ||| Все фиксированные тома
 Unavailable ||| Недоступно
-Not measured ||| Не измерено
 Not installed ||| Не установлено
 Not on this PC ||| Нет на этом ПК
 No cache files ||| Нет файлов кэша
@@ -434,7 +432,6 @@ Only Chrome, Edge, and Firefox are supported. Other browsers are reported honest
 Browser cleanup uses the same deny-by-default policy as the Cleaner: detected cache roots only, revalidated by handle, and no removal without an explicit preview and approval. ||| Очистка браузеров использует ту же политику запрета по умолчанию, что и очистка: только обнаруженные корни кэша, повторная проверка через дескриптор и никакого удаления без явного предпросмотра и подтверждения.
 
 # --- Applications page ---
-APPLICATIONS ||| ПРИЛОЖЕНИЯ
 Application Cleaner ||| Очистка приложений
 Rebuildable caches for common desktop apps. Never personal data. ||| Восстанавливаемые кэши распространённых приложений. Никогда не личные данные.
 Only known cache folders are selected. Messages, accounts, settings, saves, installed games, and session data are outside this feature by design. ||| Выбраны только известные папки кэша. Сообщения, аккаунты, настройки, сохранения, установленные игры и данные сеансов намеренно вне этой функции.
@@ -1177,3 +1174,49 @@ Write detailed diagnostic entries to the local log. ||| Записывать п�
 Write errors and warnings to the local log. ||| Записывать ошибки и предупреждения в локальный журнал.
 Write errors, warnings, and key actions to the local log. ||| Записывать ошибки, предупреждения и ключевые действия в локальный журнал.
 Write only errors to the local log. ||| Записывать в локальный журнал только ошибки.
+Overview of disks, system information, and recent local activity. ||| Обзор дисков, сведений о системе и недавней локальной активности.
+Scan approved temporary folders and caches, review a preview, then clean. ||| Сканируйте одобренные временные папки и кэши, проверяйте предпросмотр, затем очищайте.
+Clean rebuildable cache folders for Chrome, Edge, and Firefox profiles. ||| Очищайте восстановимые папки кэша профилей Chrome, Edge и Firefox.
+Browse installed applications, review cache cleanup, uninstall officially, and scan leftovers. ||| Просматривайте установленные приложения, проверяйте очистку кэша, удаляйте официально и сканируйте остатки.
+Read-only folder-by-folder view of what uses disk space. ||| Представление использования диска по папкам только для чтения.
+Inspect startup entries and enable or disable them with confirmation. ||| Просматривайте элементы автозагрузки и включайте или отключайте их с подтверждением.
+Generate and open local Markdown or HTML audit reports. ||| Создавайте и открывайте локальные отчёты аудита в формате Markdown или HTML.
+Appearance, language, safety preferences, logs, and data locations. ||| Оформление, язык, параметры безопасности, журналы и расположение данных.
+usage ||| Использование
+Layout ||| Вид
+Filter ||| Фильтр
+Starting ClearWin… ||| Запуск ClearWin…
+Could not start ClearWin: ||| Не удалось запустить ClearWin:
+The scan stopped unexpectedly. Try again. ||| Сканирование неожиданно остановилось. Попробуйте снова.
+The preview stopped unexpectedly. Nothing was removed. ||| Предпросмотр неожиданно остановился. Ничего не удалено.
+Cleanup stopped unexpectedly. Review what was removed before trying again. ||| Очистка неожиданно остановилась. Проверьте, что было удалено, прежде чем пробовать снова.
+Review the confirmation before starting cleanup. ||| Подтвердите действие перед началом очистки.
+Browser detection failed. Try refreshing again. ||| Не удалось определить браузеры. Попробуйте обновить снова.
+Application detection failed. Try refreshing again. ||| Не удалось определить приложения. Попробуйте обновить снова.
+That application is no longer available. Refresh the list. ||| Это приложение больше недоступно. Обновите список.
+The recorded uninstall command could not be started. ||| Не удалось запустить записанную команду удаления.
+The uninstaller stopped unexpectedly. Refresh and check the list. ||| Программа удаления неожиданно остановилась. Обновите и проверьте список.
+The uninstaller for {name} stopped unexpectedly. Windows may still list it. ||| Программа удаления для {name} неожиданно остановилась. Windows может всё ещё отображать её в списке.
+The startup change stopped unexpectedly. Refresh and try again. ||| Изменение автозагрузки неожиданно остановилось. Обновите и попробуйте снова.
+Startup inspection failed. Try refreshing again. ||| Не удалось проверить автозагрузку. Попробуйте обновить снова.
+Wait for the current report to finish. ||| Дождитесь завершения текущего отчёта.
+Report generation stopped unexpectedly. Try again. ||| Создание отчёта неожиданно остановилось. Попробуйте снова.
+The leftover scan stopped unexpectedly. Try again. ||| Сканирование остатков неожиданно остановилось. Попробуйте снова.
+Refreshing installed applications from Windows and loading icons. This is read-only. ||| Обновление списка установленных приложений из Windows и загрузка значков. Только чтение.
+Application cache measurement stopped unexpectedly. Try again. ||| Измерение кэша приложений неожиданно остановилось. Попробуйте снова.
+Application preview stopped unexpectedly. Build it again. ||| Предпросмотр приложений неожиданно остановился. Постройте его снова.
+Application cache cleanup stopped unexpectedly. Review what is already removed. ||| Очистка кэша приложений неожиданно остановилась. Проверьте, что уже удалено.
+System information refresh failed. Try again. ||| Не удалось обновить сведения о системе. Попробуйте снова.
+Analysis stopped unexpectedly. Try again. ||| Анализ неожиданно остановился. Попробуйте снова.
+Browser cache measurement stopped unexpectedly. Try again. ||| Измерение кэша браузеров неожиданно остановилось. Попробуйте снова.
+Browser preview stopped unexpectedly. Build it again. ||| Предпросмотр браузеров неожиданно остановился. Постройте его снова.
+Browser cache cleanup stopped unexpectedly. Review what is already removed. ||| Очистка кэша браузеров неожиданно остановилась. Проверьте, что уже удалено.
+System ||| Система
+System cleanup ||| Системная очистка
+Browser cleanup ||| Очистка браузеров
+Cleanup section ||| Раздел очистки
+Scan approved temporary folders and caches, and clean browser cache profiles after reviewing a preview. ||| Сканируйте одобренные временные папки и кеши, а также очищайте кеш браузерных профилей после просмотра предпросмотра.
+profile ||| профиль
+profiles ||| профилей
+Українська ||| Українська
+Switch the interface language to Ukrainian. ||| Переключить язык интерфейса на украинский.

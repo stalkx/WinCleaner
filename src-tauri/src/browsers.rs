@@ -612,7 +612,7 @@ fn ack() -> Result<CommandAck, ApiError> {
 // ---------------------------------------------------------------------------
 
 pub fn spawn_browser_detect(app: AppHandle, state: SharedState) {
-    {
+    let view = {
         let mut guard = lock_state(&state);
         if guard.browser_detecting {
             return;
@@ -620,13 +620,31 @@ pub fn spawn_browser_detect(app: AppHandle, state: SharedState) {
         guard.browser_detecting = true;
         guard.browser.detecting = true;
         bump_browser_revision(&mut guard);
-        let view = guard.localized_browsers();
-        emit(&app, "browsers-updated", &view);
-    }
+        guard.localized_browsers()
+    };
+    emit(&app, "browsers-updated", &view);
+    spawn_browser_detect_worker(app, state);
+}
 
+fn spawn_browser_detect_worker(app: AppHandle, state: SharedState) {
     thread::spawn(move || {
-        let installs = browsers::detect_browsers();
-        finish_browser_detect(&app, &state, installs);
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let installs = browsers::detect_browsers();
+            finish_browser_detect(&app, &state, installs);
+        }));
+        if outcome.is_err() {
+            let view = {
+                let mut guard = lock_state(&state);
+                guard.browser_detecting = false;
+                guard.browser.detecting = false;
+                let message = guard.tr("Browser detection failed. Try refreshing again.");
+                guard.bump_status(message, true);
+                bump_browser_revision(&mut guard);
+                (guard.localized_browsers(), guard.status.clone())
+            };
+            emit(&app, "browsers-updated", &view.0);
+            emit(&app, "status-updated", &view.1);
+        }
     });
 }
 
@@ -640,6 +658,7 @@ fn finish_browser_detect(app: &AppHandle, state: &SharedState, installs: Vec<Bro
             // Keep its state instead of replacing it with older detection data.
             bump_browser_revision(&mut guard);
             let view = guard.localized_browsers();
+            drop(guard);
             emit(app, "browsers-updated", &view);
             return;
         }
@@ -724,11 +743,12 @@ pub fn browser_refresh(
     app: AppHandle,
     state: State<'_, SharedState>,
 ) -> Result<CommandAck, ApiError> {
-    {
+    let view = {
         let mut guard = lock_state(&state);
         let blocked = guard.browser_busy
             || guard.browser_measuring
             || guard.browser_detecting
+            || guard.browser.confirming
             || guard.cleanup_busy
             || guard.scan_running;
         if blocked {
@@ -744,12 +764,13 @@ pub fn browser_refresh(
         guard.browser.status = "DETECTING".into();
         guard.browser.headline = "Looking for supported browsers".into();
         guard.browser.detail = "Reading profile folders and checking for running browser processes. This is read-only.".into();
+        guard.browser_detecting = true;
         guard.browser.detecting = true;
         bump_browser_revision(&mut guard);
-        let view = guard.localized_browsers();
-        emit(&app, "browsers-updated", &view);
-    }
-    spawn_browser_detect(app, Arc::clone(state.inner()));
+        guard.localized_browsers()
+    };
+    emit(&app, "browsers-updated", &view);
+    spawn_browser_detect_worker(app, Arc::clone(state.inner()));
     ack()
 }
 
@@ -763,6 +784,7 @@ pub fn browser_measure(
         if guard.browser_busy
             || guard.browser_measuring
             || guard.browser_detecting
+            || guard.browser.confirming
             || guard.cleanup_busy
             || guard.scan_running
         {
@@ -849,6 +871,7 @@ pub fn browser_toggle(
         if guard.browser_busy
             || guard.browser_measuring
             || guard.browser_detecting
+            || guard.browser.confirming
             || guard.cleanup_busy
             || guard.scan_running
         {
@@ -914,6 +937,14 @@ pub fn browser_preview(
             if guard.browser_executing {
                 report_error(&app, &mut guard, "A browser cleanup is already running.");
             }
+            return ack();
+        }
+        if guard.browser.confirming {
+            report_error(
+                &app,
+                &mut guard,
+                "Wait for the current operation to finish.",
+            );
             return ack();
         }
         if guard.browser_detecting || guard.browser_measuring {
@@ -1039,11 +1070,19 @@ pub fn browser_request_confirm(
     app: AppHandle,
     state: State<'_, SharedState>,
 ) -> Result<CommandAck, ApiError> {
+    enum Outcome {
+        Updated(Box<BrowserView>, crate::dto::StatusView),
+        Start(Box<BrowserCleanupStart>),
+    }
+
     let outcome = {
-        let guard = lock_state(&state);
-        if guard.browser_busy || guard.browser_detecting || guard.browser_measuring {
-            drop(guard);
-            let mut guard = lock_state(&state);
+        let mut guard = lock_state(&state);
+        if guard.browser_busy
+            || guard.browser_detecting
+            || guard.browser_measuring
+            || guard.scan_running
+            || guard.cleanup_busy
+        {
             report_error(
                 &app,
                 &mut guard,
@@ -1051,15 +1090,14 @@ pub fn browser_request_confirm(
             );
             return ack();
         }
+        if guard.browser.confirming {
+            return ack();
+        }
         let Some(plan) = guard.browser_plan.as_ref() else {
-            drop(guard);
-            let mut guard = lock_state(&state);
             report_error(&app, &mut guard, "Build a browser cache preview first.");
             return ack();
         };
         if plan.total_files == 0 {
-            drop(guard);
-            let mut guard = lock_state(&state);
             report_error(
                 &app,
                 &mut guard,
@@ -1067,42 +1105,49 @@ pub fn browser_request_confirm(
             );
             return ack();
         }
-        (
-            plan.total_files,
-            plan.total_bytes,
-            plan.categories.len(),
-            guard.settings.behavior.dry_run_by_default,
-            guard.settings.behavior.confirm_before_delete,
-        )
-    };
-    let (files, bytes, categories, dry_run, confirm) = outcome;
-    if dry_run || !confirm {
-        start_browser_cleanup(app, Arc::clone(state.inner()));
-        return ack();
-    }
-
-    let emitted = {
-        let mut guard = lock_state(&state);
-        {
-            let view = &mut guard.browser;
-            view.confirming = true;
-            view.can_remove = false;
-            view.status = "CONFIRM".into();
-            view.headline = format!("Remove {} cache files permanently?", format::count(files));
-            view.detail = format!(
-                "{} from {}. Cookies, history, passwords, and sign-in data are not part of this preview. Files are not moved to the Recycle Bin.",
-                format::bytes(bytes),
-                profile_count_text(categories)
+        let files = plan.total_files;
+        let bytes = plan.total_bytes;
+        let categories = plan.categories.len();
+        let dry_run = guard.settings.behavior.dry_run_by_default;
+        let confirm = guard.settings.behavior.confirm_before_delete;
+        if dry_run || !confirm {
+            match begin_browser_cleanup_locked(&mut guard, false) {
+                Ok(start) => Outcome::Start(Box::new(start)),
+                Err(message) => {
+                    report_error(&app, &mut guard, message);
+                    return ack();
+                }
+            }
+        } else {
+            {
+                let view = &mut guard.browser;
+                view.confirming = true;
+                view.can_remove = false;
+                view.status = "CONFIRM".into();
+                view.headline = format!("Remove {} cache files permanently?", format::count(files));
+                view.detail = format!(
+                    "{} from {}. Cookies, history, passwords, and sign-in data are not part of this preview. Files are not moved to the Recycle Bin.",
+                    format::bytes(bytes),
+                    profile_count_text(categories)
+                );
+            }
+            let message = guard.tr(
+                "Review the browser cache confirmation. Nothing is removed until you approve it.",
             );
+            guard.bump_status(message, false);
+            bump_browser_revision(&mut guard);
+            Outcome::Updated(Box::new(guard.localized_browsers()), guard.status.clone())
         }
-        let message = guard
-            .tr("Review the browser cache confirmation. Nothing is removed until you approve it.");
-        guard.bump_status(message, false);
-        bump_browser_revision(&mut guard);
-        (guard.localized_browsers(), guard.status.clone())
     };
-    emit(&app, "browsers-updated", &emitted.0);
-    emit(&app, "status-updated", &emitted.1);
+    match outcome {
+        Outcome::Updated(view, status) => {
+            emit(&app, "browsers-updated", &view);
+            emit(&app, "status-updated", &status);
+        }
+        Outcome::Start(start) => {
+            finish_browser_cleanup_start(&app, Arc::clone(state.inner()), *start)
+        }
+    }
     ack()
 }
 
@@ -1111,7 +1156,7 @@ pub fn browser_confirm(
     app: AppHandle,
     state: State<'_, SharedState>,
 ) -> Result<CommandAck, ApiError> {
-    start_browser_cleanup(app, Arc::clone(state.inner()));
+    start_browser_cleanup(app, Arc::clone(state.inner()), true);
     ack()
 }
 
@@ -1122,11 +1167,19 @@ pub fn browser_cancel_confirm(
 ) -> Result<CommandAck, ApiError> {
     let emitted = {
         let mut guard = lock_state(&state);
-        let plan = guard.browser_plan.clone();
-        let Some(plan) = plan else {
+        if !guard.browser.confirming {
             return ack();
-        };
-        apply_browser_plan_ui(&mut guard.browser, &plan);
+        }
+        let plan = guard.browser_plan.clone();
+        if let Some(plan) = plan {
+            apply_browser_plan_ui(&mut guard.browser, &plan);
+        } else {
+            let installs = guard.browser_installs.clone();
+            let measured = guard.browser_measured.clone();
+            let selected = guard.browser_selected.clone();
+            reset_browser_to_idle(&mut guard.browser);
+            apply_browser_overview(&mut guard.browser, &installs, measured.as_ref(), &selected);
+        }
         let message = guard.tr("Browser deletion cancelled. Nothing was removed.");
         guard.bump_status(message, false);
         bump_browser_revision(&mut guard);
@@ -1174,109 +1227,126 @@ fn spawn_browser_measure(
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
-        let roots: Vec<_> = categories
-            .iter()
-            .flat_map(|category| category.roots.iter().cloned())
-            .collect();
-        let policy = policy.with_extra_approved(roots);
-        let report = scanner::scan(&categories, &policy, &cancel, |progress| {
-            let view = {
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let roots: Vec<_> = categories
+                .iter()
+                .flat_map(|category| category.roots.iter().cloned())
+                .collect();
+            let policy = policy.with_extra_approved(roots);
+            let report = scanner::scan(&categories, &policy, &cancel, |progress| {
+                let view = {
+                    let mut guard = lock_state(&state);
+                    apply_browser_measure_progress(&mut guard.browser, progress);
+                    bump_browser_revision(&mut guard);
+                    guard.localized_browsers()
+                };
+                emit(&app, "browsers-updated", &view);
+            });
+
+            let history_file = lock_state(&state).paths.history_file.clone();
+            let detail = if report.cancelled {
+                "Cancelled by the user; partial browser cache measurements kept".to_string()
+            } else {
+                format!(
+                    "Measured {} browser cache {}",
+                    report.scanned_category_count(),
+                    if report.scanned_category_count() == 1 {
+                        "profile"
+                    } else {
+                        "profiles"
+                    }
+                )
+            };
+            let mut record = OperationRecord::new(
+                OperationKind::Scan,
+                "Browser cache scan",
+                detail,
+                report.total_files(),
+                report.total_bytes(),
+                !report.cancelled,
+            );
+            record.cancelled = report.cancelled;
+            if let Err(error) = HistoryStore::new(history_file).append(&record) {
+                warn!(%error, "could not append the browser cache scan journal entry");
+            }
+
+            let (view, status, dashboard) = {
                 let mut guard = lock_state(&state);
-                apply_browser_measure_progress(&mut guard.browser, progress);
+                guard.browser_measuring = false;
+                guard.browser_cancel.store(false, Ordering::SeqCst);
+                guard.browser_measured = Some(report.clone());
+                guard.browser.measuring = false;
+                guard.browser.measured = true;
+                let installs = guard.browser_installs.clone();
+                let measured = guard.browser_measured.clone();
+                let selected = guard.browser_selected.clone();
+                apply_browser_overview(&mut guard.browser, &installs, measured.as_ref(), &selected);
+                guard.browser.progress = 1.0;
+                guard.browser.current_path.clear();
+
+                if report.cancelled {
+                    guard.browser.measuring_cancelled = true;
+                    guard.browser.status = "MEASUREMENT CANCELLED".into();
+                    guard.browser.headline = "Partial cache sizes kept".into();
+                    guard.browser.detail = format!(
+                        "Stopped after measuring {} cache files ({}). Nothing was deleted.",
+                        format::count(report.total_files()),
+                        format::bytes(report.total_bytes())
+                    );
+                    let message = guard.tr(&format!(
+                        "Browser cache measurement cancelled. Kept {} files already measured.",
+                        format::count(report.total_files())
+                    ));
+                    guard.bump_status(message, false);
+                } else {
+                    guard.browser.status = "CACHES MEASURED".into();
+                    guard.browser.headline = "Cache sizes measured".into();
+                    guard.browser.detail = format!(
+                        "{} across {} cache files in {} profiles. Select the folders you want to review, then build a preview.",
+                        format::bytes(report.total_bytes()),
+                        format::count(report.total_files()),
+                        report.scanned_category_count()
+                    );
+                    let message = guard.tr(&format!(
+                        "Measured {} of browser cache. Nothing was deleted.",
+                        format::bytes(report.total_bytes())
+                    ));
+                    guard.bump_status(message, false);
+                }
+                guard.rebuild_dashboard();
                 bump_browser_revision(&mut guard);
-                guard.localized_browsers()
+                (
+                    guard.localized_browsers(),
+                    guard.status.clone(),
+                    guard.dashboard.clone(),
+                )
             };
             emit(&app, "browsers-updated", &view);
-        });
+            emit(&app, "status-updated", &status);
+            emit(&app, "dashboard-updated", &dashboard);
 
-        let history_file = lock_state(&state).paths.history_file.clone();
-        let detail = if report.cancelled {
-            "Cancelled by the user; partial browser cache measurements kept".to_string()
-        } else {
-            format!(
-                "Measured {} browser cache {}",
-                report.scanned_category_count(),
-                if report.scanned_category_count() == 1 {
-                    "profile"
-                } else {
-                    "profiles"
-                }
-            )
-        };
-        let mut record = OperationRecord::new(
-            OperationKind::Scan,
-            "Browser cache scan",
-            detail,
-            report.total_files(),
-            report.total_bytes(),
-            !report.cancelled,
-        );
-        record.cancelled = report.cancelled;
-        if let Err(error) = HistoryStore::new(history_file).append(&record) {
-            warn!(%error, "could not append the browser cache scan journal entry");
+            info!(
+                files = report.total_files(),
+                bytes = report.total_bytes(),
+                cancelled = report.cancelled,
+                "browser cache measurement finished"
+            );
+        }));
+        if outcome.is_err() {
+            let (view, status) = {
+                let mut guard = lock_state(&state);
+                guard.browser_measuring = false;
+                guard.browser_cancel.store(false, Ordering::SeqCst);
+                guard.browser.measuring = false;
+                let message =
+                    guard.tr("Browser cache measurement stopped unexpectedly. Try again.");
+                guard.bump_status(message, true);
+                bump_browser_revision(&mut guard);
+                (guard.localized_browsers(), guard.status.clone())
+            };
+            emit(&app, "browsers-updated", &view);
+            emit(&app, "status-updated", &status);
         }
-
-        let (view, status, dashboard) = {
-            let mut guard = lock_state(&state);
-            guard.browser_measuring = false;
-            guard.browser_cancel.store(false, Ordering::SeqCst);
-            guard.browser_measured = Some(report.clone());
-            guard.browser.measuring = false;
-            guard.browser.measured = true;
-            let installs = guard.browser_installs.clone();
-            let measured = guard.browser_measured.clone();
-            let selected = guard.browser_selected.clone();
-            apply_browser_overview(&mut guard.browser, &installs, measured.as_ref(), &selected);
-            guard.browser.progress = 1.0;
-            guard.browser.current_path.clear();
-
-            if report.cancelled {
-                guard.browser.measuring_cancelled = true;
-                guard.browser.status = "MEASUREMENT CANCELLED".into();
-                guard.browser.headline = "Partial cache sizes kept".into();
-                guard.browser.detail = format!(
-                    "Stopped after measuring {} cache files ({}). Nothing was deleted.",
-                    format::count(report.total_files()),
-                    format::bytes(report.total_bytes())
-                );
-                let message = guard.tr(&format!(
-                    "Browser cache measurement cancelled. Kept {} files already measured.",
-                    format::count(report.total_files())
-                ));
-                guard.bump_status(message, false);
-            } else {
-                guard.browser.status = "CACHES MEASURED".into();
-                guard.browser.headline = "Cache sizes measured".into();
-                guard.browser.detail = format!(
-                    "{} across {} cache files in {} profiles. Select the folders you want to review, then build a preview.",
-                    format::bytes(report.total_bytes()),
-                    format::count(report.total_files()),
-                    report.scanned_category_count()
-                );
-                let message = guard.tr(&format!(
-                    "Measured {} of browser cache. Nothing was deleted.",
-                    format::bytes(report.total_bytes())
-                ));
-                guard.bump_status(message, false);
-            }
-            guard.rebuild_dashboard();
-            bump_browser_revision(&mut guard);
-            (
-                guard.localized_browsers(),
-                guard.status.clone(),
-                guard.dashboard.clone(),
-            )
-        };
-        emit(&app, "browsers-updated", &view);
-        emit(&app, "status-updated", &status);
-        emit(&app, "dashboard-updated", &dashboard);
-
-        info!(
-            files = report.total_files(),
-            bytes = report.total_bytes(),
-            cancelled = report.cancelled,
-            "browser cache measurement finished"
-        );
     });
 }
 
@@ -1290,31 +1360,52 @@ fn spawn_browser_plan(
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
-        // Running browsers can lock cache files and would receive writes while
-        // their cache is deleted. Refuse before touching anything.
-        let running = browsers::running_processes();
-        let blocked = selected_running_browsers(&installs, &selected, &running);
-        if !blocked.is_empty() {
-            finish_browser_plan_blocked(&app, &state, &blocked);
-            return;
-        }
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            // Running browsers can lock cache files and would receive writes while
+            // their cache is deleted. Refuse before touching anything.
+            let running = browsers::running_processes();
+            let blocked = selected_running_browsers(&installs, &selected, &running);
+            if !blocked.is_empty() {
+                finish_browser_plan_blocked(&app, &state, &blocked);
+                return;
+            }
 
-        let roots: Vec<_> = categories
-            .iter()
-            .flat_map(|category| category.roots.iter().cloned())
-            .collect();
-        let policy = policy.with_extra_approved(roots);
-        let plan = cleaner::plan(&categories, &policy, &cancel, |progress| {
-            let view = {
+            let roots: Vec<_> = categories
+                .iter()
+                .flat_map(|category| category.roots.iter().cloned())
+                .collect();
+            let policy = policy.with_extra_approved(roots);
+            let plan = cleaner::plan(&categories, &policy, &cancel, |progress| {
+                let view = {
+                    let mut guard = lock_state(&state);
+                    apply_browser_plan_progress(&mut guard.browser, progress);
+                    bump_browser_revision(&mut guard);
+                    guard.localized_browsers()
+                };
+                emit(&app, "browsers-updated", &view);
+            });
+
+            finish_browser_plan(&app, &state, plan);
+        }));
+        if outcome.is_err() {
+            let (view, status) = {
                 let mut guard = lock_state(&state);
-                apply_browser_plan_progress(&mut guard.browser, progress);
+                guard.browser_busy = false;
+                guard.browser_executing = false;
+                guard.browser_plan = None;
+                guard.browser_cancel.store(false, Ordering::SeqCst);
+                guard.browser.planning = false;
+                guard.browser.executing = false;
+                guard.browser.has_plan = false;
+                guard.browser.can_remove = false;
+                let message = guard.tr("Browser preview stopped unexpectedly. Build it again.");
+                guard.bump_status(message, true);
                 bump_browser_revision(&mut guard);
-                guard.localized_browsers()
+                (guard.localized_browsers(), guard.status.clone())
             };
             emit(&app, "browsers-updated", &view);
-        });
-
-        finish_browser_plan(&app, &state, plan);
+            emit(&app, "status-updated", &status);
+        }
     });
 }
 
@@ -1420,125 +1511,151 @@ fn finish_browser_plan(app: &AppHandle, state: &SharedState, plan: CleanupPlan) 
     emit(app, "status-updated", &status);
 }
 
-fn start_browser_cleanup(app: AppHandle, state: SharedState) {
-    let prepared = {
-        let mut guard = lock_state(&state);
-        if guard.browser_busy
-            || guard.browser_detecting
-            || guard.browser_measuring
-            || guard.scan_running
-            || guard.cleanup_busy
-        {
-            report_error(
-                &app,
-                &mut guard,
-                "Wait for the current operation to finish.",
-            );
-            return;
-        }
-        let Some(plan) = guard.browser_plan.as_ref() else {
-            report_error(&app, &mut guard, "Build a browser cache preview first.");
-            return;
-        };
-        if plan.total_files == 0 {
-            report_error(
-                &app,
-                &mut guard,
-                "No eligible cache files were found in the preview.",
-            );
-            return;
-        }
-        let plan = guard
-            .browser_plan
-            .take()
-            .expect("plan checked immediately above");
-        let categories = browser_categories(&guard.browser_installs, Some(&guard.browser_selected));
-        let policy = guard.policy.clone().with_extra_approved(
-            categories
-                .iter()
-                .flat_map(|category| category.roots.clone()),
-        );
-        guard.browser_busy = true;
-        guard.browser_executing = true;
-        guard.browser_cancel.store(false, Ordering::SeqCst);
-        let dry_run = guard.settings.behavior.dry_run_by_default;
-        {
-            let view = &mut guard.browser;
-            view.planning = false;
-            view.executing = true;
-            view.has_plan = false;
-            view.confirming = false;
-            view.has_report = false;
-            view.last_cancelled = false;
-            view.dry_run = dry_run;
-            view.can_remove = false;
-            view.progress = 0.0;
-            view.total = format::bytes(0);
-            view.files = "0".into();
-            view.total_label = if dry_run {
-                "Would reclaim".into()
-            } else {
-                "Removed so far".into()
-            };
-            view.files_label = if dry_run {
-                "Would remove so far".into()
-            } else {
-                "Removed so far".into()
-            };
-            view.duration = "—".into();
-            view.current_path.clear();
-            view.category_progress = format!(
-                "0 of {} candidates processed",
-                format::count(plan.total_files)
-            );
-            view.summary = build_plan_summary(&plan.categories);
-            let samples = plan.sample_paths(SAMPLE_PATH_LIMIT);
-            view.sample_caption = plan_sample_caption(plan.total_files, samples.len());
-            view.samples = samples;
-            view.skipped_text = plan_skip_text(&plan);
-            view.status = if dry_run { "DRY RUN" } else { "REMOVING" }.into();
-            view.headline = if dry_run {
-                "Validating cache without deleting".into()
-            } else {
-                "Removing reviewed cache files".into()
-            };
-            view.detail = if dry_run {
-                "Every cache file is rechecked through an open handle. This is a dry run: nothing will be deleted.".into()
-            } else {
-                "Every cache file is rechecked through an open handle immediately before permanent deletion. Locked or changed files are skipped.".into()
-            };
-        }
-        let message = guard.tr(if dry_run {
-            "Browser cache dry run started. Files are validated but not deleted."
-        } else {
-            "Browser cache cleanup started. Cookies and sign-in data are not included."
-        });
-        guard.bump_status(message, false);
-        bump_browser_revision(&mut guard);
-        (
-            guard.localized_browsers(),
-            guard.status.clone(),
-            plan,
-            policy,
-            Arc::clone(&guard.browser_cancel),
-            guard.browser_installs.clone(),
-            guard.browser_selected.clone(),
-            dry_run,
-        )
+struct BrowserCleanupStart {
+    view: BrowserView,
+    status: crate::dto::StatusView,
+    plan: CleanupPlan,
+    policy: SafetyPolicy,
+    cancel: Arc<AtomicBool>,
+    installs: Vec<BrowserInstall>,
+    selected: HashSet<String>,
+    dry_run: bool,
+}
+
+/// Validate the browser cleanup request, consume the preview, and mark the
+/// domain executing under one state lock.
+fn begin_browser_cleanup_locked(
+    guard: &mut AppState,
+    require_confirming: bool,
+) -> Result<BrowserCleanupStart, &'static str> {
+    if guard.browser_busy
+        || guard.browser_detecting
+        || guard.browser_measuring
+        || guard.scan_running
+        || guard.cleanup_busy
+    {
+        return Err("Wait for the current operation to finish.");
+    }
+    if require_confirming && !guard.browser.confirming {
+        return Err("Review the confirmation before starting cleanup.");
+    }
+    if !require_confirming && guard.browser.confirming {
+        return Err("Wait for the current operation to finish.");
+    }
+    let Some(plan_ref) = guard.browser_plan.as_ref() else {
+        return Err("Build a browser cache preview first.");
     };
-    let (view, status, plan, policy, cancel, installs, selected, dry_run) = prepared;
-    emit(&app, "browsers-updated", &view);
-    emit(&app, "status-updated", &status);
-    spawn_browser_cleanup(
-        app,
-        state,
+    if plan_ref.total_files == 0 {
+        return Err("No eligible cache files were found in the preview.");
+    }
+    let plan = guard
+        .browser_plan
+        .take()
+        .expect("plan checked immediately above");
+    let categories = browser_categories(&guard.browser_installs, Some(&guard.browser_selected));
+    let policy = guard.policy.clone().with_extra_approved(
+        categories
+            .iter()
+            .flat_map(|category| category.roots.clone()),
+    );
+    guard.browser_busy = true;
+    guard.browser_executing = true;
+    guard.browser_cancel.store(false, Ordering::SeqCst);
+    let dry_run = guard.settings.behavior.dry_run_by_default;
+    {
+        let view = &mut guard.browser;
+        view.planning = false;
+        view.executing = true;
+        view.has_plan = false;
+        view.confirming = false;
+        view.has_report = false;
+        view.last_cancelled = false;
+        view.dry_run = dry_run;
+        view.can_remove = false;
+        view.progress = 0.0;
+        view.total = format::bytes(0);
+        view.files = "0".into();
+        view.total_label = if dry_run {
+            "Would reclaim".into()
+        } else {
+            "Removed so far".into()
+        };
+        view.files_label = if dry_run {
+            "Would remove so far".into()
+        } else {
+            "Removed so far".into()
+        };
+        view.duration = "—".into();
+        view.current_path.clear();
+        view.category_progress = format!(
+            "0 of {} candidates processed",
+            format::count(plan.total_files)
+        );
+        view.summary = build_plan_summary(&plan.categories);
+        let samples = plan.sample_paths(SAMPLE_PATH_LIMIT);
+        view.sample_caption = plan_sample_caption(plan.total_files, samples.len());
+        view.samples = samples;
+        view.skipped_text = plan_skip_text(&plan);
+        view.status = if dry_run { "DRY RUN" } else { "REMOVING" }.into();
+        view.headline = if dry_run {
+            "Validating cache without deleting".into()
+        } else {
+            "Removing reviewed cache files".into()
+        };
+        view.detail = if dry_run {
+            "Every cache file is rechecked through an open handle. This is a dry run: nothing will be deleted.".into()
+        } else {
+            "Every cache file is rechecked through an open handle immediately before permanent deletion. Locked or changed files are skipped.".into()
+        };
+    }
+    let message = guard.tr(if dry_run {
+        "Browser cache dry run started. Files are validated but not deleted."
+    } else {
+        "Browser cache cleanup started. Cookies and sign-in data are not included."
+    });
+    guard.bump_status(message, false);
+    bump_browser_revision(guard);
+    Ok(BrowserCleanupStart {
+        view: guard.localized_browsers(),
+        status: guard.status.clone(),
         plan,
         policy,
-        cancel,
-        installs,
-        selected,
-        CleanupOptions { dry_run },
+        cancel: Arc::clone(&guard.browser_cancel),
+        installs: guard.browser_installs.clone(),
+        selected: guard.browser_selected.clone(),
+        dry_run,
+    })
+}
+
+fn finish_browser_cleanup_start(app: &AppHandle, state: SharedState, start: BrowserCleanupStart) {
+    emit(app, "browsers-updated", &start.view);
+    emit(app, "status-updated", &start.status);
+    spawn_browser_cleanup(
+        app.clone(),
+        state,
+        start.plan,
+        start.policy,
+        start.cancel,
+        start.installs,
+        start.selected,
+        CleanupOptions {
+            dry_run: start.dry_run,
+        },
     );
+}
+
+fn start_browser_cleanup(app: AppHandle, state: SharedState, require_confirming: bool) {
+    let prepared = {
+        let mut guard = lock_state(&state);
+        match begin_browser_cleanup_locked(&mut guard, require_confirming) {
+            Ok(start) => start,
+            Err(message) => {
+                report_error(&app, &mut guard, message);
+                return;
+            }
+        }
+    };
+    finish_browser_cleanup_start(&app, Arc::clone(&state), prepared);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1553,68 +1670,95 @@ fn spawn_browser_cleanup(
     options: CleanupOptions,
 ) {
     thread::spawn(move || {
-        let running = browsers::running_processes();
-        let blocked = selected_running_browsers(&installs, &selected, &running);
-        if !blocked.is_empty() {
-            finish_browser_cleanup_blocked(&app, &state, plan, &blocked);
-            return;
-        }
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let running = browsers::running_processes();
+            let blocked = selected_running_browsers(&installs, &selected, &running);
+            if !blocked.is_empty() {
+                finish_browser_cleanup_blocked(&app, &state, plan, &blocked);
+                return;
+            }
 
-        let report = cleaner::execute(&plan, &policy, &cancel, options, |progress| {
-            let view = {
+            let report = cleaner::execute(&plan, &policy, &cancel, options, |progress| {
+                let view = {
+                    let mut guard = lock_state(&state);
+                    apply_browser_cleanup_progress(&mut guard.browser, progress);
+                    bump_browser_revision(&mut guard);
+                    guard.localized_browsers()
+                };
+                emit(&app, "browsers-updated", &view);
+            });
+
+            let (data_dir, history_file) = {
+                let guard = lock_state(&state);
+                (
+                    guard.paths.data_dir.clone(),
+                    guard.paths.history_file.clone(),
+                )
+            };
+            let store = CleanupStore::new(data_dir.join("last_cleanup.json"));
+            if let Err(error) = store.save(&report) {
+                warn!(%error, "could not persist the last browser cleanup");
+            }
+
+            let detail = if report.dry_run {
+                format!(
+                    "Dry run: validated {} browser cache files ({}); nothing was deleted",
+                    format::count(report.files),
+                    format::bytes(report.bytes)
+                )
+            } else if report.cancelled {
+                format!(
+                    "Cancelled by the user after removing {} browser cache files ({})",
+                    format::count(report.files),
+                    format::bytes(report.bytes)
+                )
+            } else {
+                format!(
+                    "Permanently removed browser cache from {}; {} skipped",
+                    profile_count_text(report.categories.len()),
+                    format::count(report.skipped_total())
+                )
+            };
+            let record = cleanup_journal_record(
+                if report.dry_run {
+                    "Browser cache dry run"
+                } else {
+                    "Browser cache cleanup"
+                },
+                detail,
+                &report,
+            );
+            if let Err(error) = HistoryStore::new(history_file).append(&record) {
+                warn!(%error, "could not append the browser cleanup journal entry");
+            }
+
+            finish_browser_cleanup(&app, &state, report);
+        }));
+        if outcome.is_err() {
+            let (view, status, dashboard) = {
                 let mut guard = lock_state(&state);
-                apply_browser_cleanup_progress(&mut guard.browser, progress);
+                guard.browser_busy = false;
+                guard.browser_executing = false;
+                guard.browser_cancel.store(false, Ordering::SeqCst);
+                guard.browser.planning = false;
+                guard.browser.executing = false;
+                guard.browser.can_remove = false;
+                let message = guard.tr(
+                    "Browser cache cleanup stopped unexpectedly. Review what is already removed.",
+                );
+                guard.bump_status(message, true);
+                guard.rebuild_dashboard();
                 bump_browser_revision(&mut guard);
-                guard.localized_browsers()
+                (
+                    guard.localized_browsers(),
+                    guard.status.clone(),
+                    guard.dashboard.clone(),
+                )
             };
             emit(&app, "browsers-updated", &view);
-        });
-
-        let (data_dir, history_file) = {
-            let guard = lock_state(&state);
-            (
-                guard.paths.data_dir.clone(),
-                guard.paths.history_file.clone(),
-            )
-        };
-        let store = CleanupStore::new(data_dir.join("last_cleanup.json"));
-        if let Err(error) = store.save(&report) {
-            warn!(%error, "could not persist the last browser cleanup");
+            emit(&app, "status-updated", &status);
+            emit(&app, "dashboard-updated", &dashboard);
         }
-
-        let detail = if report.dry_run {
-            format!(
-                "Dry run: validated {} browser cache files ({}); nothing was deleted",
-                format::count(report.files),
-                format::bytes(report.bytes)
-            )
-        } else if report.cancelled {
-            format!(
-                "Cancelled by the user after removing {} browser cache files ({})",
-                format::count(report.files),
-                format::bytes(report.bytes)
-            )
-        } else {
-            format!(
-                "Permanently removed browser cache from {}; {} skipped",
-                profile_count_text(report.categories.len()),
-                format::count(report.skipped_total())
-            )
-        };
-        let record = cleanup_journal_record(
-            if report.dry_run {
-                "Browser cache dry run"
-            } else {
-                "Browser cache cleanup"
-            },
-            detail,
-            &report,
-        );
-        if let Err(error) = HistoryStore::new(history_file).append(&record) {
-            warn!(%error, "could not append the browser cleanup journal entry");
-        }
-
-        finish_browser_cleanup(&app, &state, report);
     });
 }
 

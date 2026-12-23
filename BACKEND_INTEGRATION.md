@@ -10,10 +10,10 @@ implementation:
 - Final crate/package naming: Tauri package and binary are `clearwin`
   (`clearwin.exe`), Rust library `clearwin_app`; `src-tauri/` remains the
   standard Tauri project directory at the workspace root.
-- Shared i18n lives in `crates/clearwin-i18n` and owns `ru.txt` plus the
-  translator/templates/plural correction. The Tauri adapter translates view
-  strings server-side (`guard.tr`, `localized_*`) and the frontend translates
-  static keys with the same catalog (`t(key)`).
+- Shared i18n lives in `crates/clearwin-i18n` and owns `ru.txt` and `uk.txt`
+  plus the translator/templates/plural correction. The Tauri adapter translates
+  view strings server-side (`guard.tr`, `localized_*`) and the frontend
+  translates static keys with the selected locale's catalog (`t(key)`).
 - Catalog presentation state (`catalogSearch`, `catalogFilter`, `catalogSort`,
   `catalogView`) is kept in React and mirrored to Rust via
   `catalog_search_changed`, `catalog_filter_changed`, `catalog_sort_changed`.
@@ -75,10 +75,10 @@ screen-by-screen checklist.
    journaling, and startup StartupApproved-only writes.
 6. **Minimal backend changes only.** The only anticipated touch to existing
    Slint-crate code is extracting the `i18n` matcher from `slint::SharedString`
-   to a UI-agnostic module returning `String` (so the adapter can reuse the same
-   `ru.txt` catalog without duplicating it); `crates/clearwin` behavior and
+   to a UI-agnostic module returning `String` (so the adapter can reuse the
+   shared `ru.txt`/`uk.txt` catalogs without duplicating them); `crates/clearwin` behavior and
    tests remain unchanged. Frontend labels are supplied by Rust from the same
-   catalog.
+   catalogs.
 
 ---
 
@@ -218,7 +218,7 @@ etc.) so existing reports remain compatible.
 All IPC DTOs live in `src-tauri/src/dto.rs` (or `dto/` modules), derive
 `Serialize` (and `Deserialize` where the frontend sends them), and use
 `#[serde(rename_all = "camelCase")]`. Enum tags are explicit lowercase strings
-matching existing UI identifiers (e.g. `"dark"`, `"light"`, `"en"`, `"ru"`,
+matching existing UI identifiers (e.g. `"dark"`, `"light"`, `"en"`, `"ru"`, `"uk"`,
 `"all"`, `"win32"`, `"store"`, `"portable"`, `"large"`, `"cleanup"`, `"name"`,
 `"size"`, `"publisher"`, `"installed"`, `"markdown"`, `"html"`, `"list"`,
 `"grid"`).
@@ -268,9 +268,9 @@ analyzer paths from current report, startup entry ids from current entries).
 
 - **Shell / Bootstrap:** `Bootstrap { version, buildProfile, portable,
   configFile, dataDir, logDir, settings: SettingsView, status: StatusView,
-  theme, language, translations: Record<string,string>, domains: {
+  theme, language, translations: Record<locale, Record<string,string>>, domains: {
   dashboard, cleanup, browser, apps, catalog, analyzer, startup, reports } }`.
-- **SettingsView:** `theme: "dark"|"light"`, `language: "en"|"ru"`,
+- **SettingsView:** `theme: "dark"|"light"`, `language: "en"|"ru"|"uk"`,
   `confirmBeforeDelete`, `dryRunDefault`, `logLevel:
   "error"|"warn"|"info"|"debug"`, `portable`, `configFile`, `dataDir`,
   `logDir`, plus translated labels? Labels come from dictionary.
@@ -338,24 +338,21 @@ Unit tests for these view formatters will be ported from the 25 `bridge.rs`
 tests (same fixtures/assertions where possible) plus new tests for DTO
 serialization and command gating.
 
-**Translation:** `crates/clearwin/src/i18n.rs` uses the `ru.txt` catalog with
-exact entries and `{}` templates and reverse-matches formatted strings. The
-adapter needs the same matcher returning `String`. Extract the catalog parsing
-and matching logic into a Slint-independent helper (smallest change; Slint's
-`i18n.rs` becomes a wrapper converting to `SharedString`, preserving its API
-and tests). The Tauri adapter:
+**Translation:** `crates/clearwin-i18n` uses the `ru.txt` and `uk.txt` catalogs
+with exact entries and `{}` templates and reverse-matches formatted strings.
+The matcher is UI-agnostic and returns `String`. The Tauri adapter:
 
-- Loads the same catalog once (via `include_str!` or moved shared resource).
+- Loads both catalogs once (via `include_str!` from the shared crate).
 - Translates all display strings it formats/emits (`translate(lang, text)`),
   including status messages and errors, before putting them in views/progress
   events.
-- Supplies a `Record<string, string>` dictionary (English→Russian for exact
-  UI labels) in `bootstrap` and on language change so React static labels call
-  `t("Dashboard")`; missing entries fall back to the English key. Because
-  templates are handled in Rust, the frontend needs only exact-key lookup.
-  If a static label needs parameter interpolation in the UI, it is either
-  formatted in Rust or uses an exact template + simple substitution with the
-  same anchors (prefer Rust formatting).
+- Supplies locale-keyed `Record<locale, Record<string, string>>` dictionaries
+  (`ru`, `uk`) in `bootstrap` so React static labels call `t("Dashboard")`
+  against the active language's map; missing entries fall back to the English
+  key. Because templates are handled in Rust, the frontend needs only
+  exact-key lookup. If a static label needs parameter interpolation in the UI,
+  it is either formatted in Rust or uses an exact template + simple substitution
+  with the same anchors (prefer Rust formatting).
 - On language change: persist setting, regenerate/re-emit every domain view
   and dictionary in the new language, update view revision, emit
   `settings-updated` and domain updates. Journal and reports remain in the
@@ -384,7 +381,7 @@ the validated reset/open/reveal cases below.
 | `start_background_tasks` | — | Starts dashboard refresh, browser detect, app detect, catalog discover, startup detect workers if not already running; idempotent |
 | `refresh_dashboard` | — | `spawn_refresh`: `SystemSnapshot::capture`, journal activity read, updates dashboard view (F5) |
 | `set_theme` | `dark: bool` | Persist `Theme::from_dark`, update window theme via Tauri, status "Theme saved." |
-| `set_language` | `language: "en"\|"ru"` | `Language::parse`, persist, re-emit dictionary + all views |
+| `set_language` | `language: "en"\|"ru"\|"uk"` | `Language::parse`, persist, re-emit all localized views (frontend selects the active locale dictionary shipped in Bootstrap) |
 | `set_confirm_before_delete` | `value: bool` | Persist setting, status |
 | `set_dry_run_default` | `value: bool` | Persist setting, status |
 | `set_log_level` | `level: "error"\|"warn"\|"info"\|"debug"` (+ `off`/`trace` if UI exposes; bridge supports all `LogLevel::parse` values but UI chips are four — preserve UI choices) | Parse `LogLevel`, persist, status "Log level saved. Restart to apply." |

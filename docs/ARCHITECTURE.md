@@ -11,7 +11,7 @@ file.
 
 ```
 clearwin-core   UI-independent library (all business logic and safety policy)
-clearwin-i18n   shared English -> Russian catalog and translation matcher
+clearwin-i18n   shared English -> Russian/Ukrainian catalogs and translation matcher
 clearwin        Tauri 2 desktop application (src-tauri/, package `clearwin`,
                 library `clearwin_app`, binary `clearwin.exe`)
 frontend/       React 19 + strict TypeScript + Vite web UI served to the
@@ -390,33 +390,37 @@ system themes and full screen-reader coverage are not implemented.
 
 ## Localization
 
-The interface is available in English and Russian. The single catalog lives in
-`crates/clearwin-i18n/translations/ru.txt` as `English ||| Russian` entries, and
-`crates/clearwin-i18n/src/lib.rs` owns the UI-agnostic matcher.
+The interface is available in English, Russian, and Ukrainian. The catalogs
+live in `crates/clearwin-i18n/translations/ru.txt` and `uk.txt` as
+`English ||| translated` entries, and `crates/clearwin-i18n/src/lib.rs` owns the
+UI-agnostic matcher.
 
 - Static frontend keys are written in English in the React source and passed
   through `t("...")`/`translator("...")`; the Bootstrap response carries the
-  full translated dictionary for the active language (`translations` map).
-  `src/i18n.tsx` normalizes keys like the Rust matcher and performs lookup.
+  full dictionaries for both non-English locales keyed by locale code
+  (`translations.ru` and `translations.uk`), and the frontend selects the
+  active language's map. `src/i18n.tsx` normalizes keys like the Rust matcher
+  and performs lookup.
 - Rust-generated view strings (statuses, counts, byte sizes, skip reasons,
   running notes, confirmation text) are translated on emit through
   `guard.tr(...)` and `localized_*` view builders; the frontend stores raw
   English keys for dynamic state and displays only localized views. Exact
   entries are looked up directly; entries containing `{}` are templates and
   previously formatted Rust strings are reverse-matched against literal
-  anchors. Russian count nouns are adjusted for one/two-to-four/five-plus and
-  locative phrases by the shared crate.
+  anchors. Russian and Ukrainian count nouns are adjusted for
+  one/two-to-four/five-plus and locative/genitive phrases by the shared crate.
 - Captured values are translated only when they are known interface labels.
   Comma-separated lists and `"A and B"` pairs are translated element by
   element, and numeric fragments such as `2 profiles` reuse the count
   templates. Values containing path separators are returned unchanged.
 - Changing the language re-emits localized domain views
   (`emit_all_domain_views`) and updates every visible page immediately. The
-  language is persisted as `[appearance] language = "en" | "ru"` in
+  language is persisted as `[appearance] language = "en" | "ru" | "uk"` in
   `clearwin.toml`. The journal and generated reports are audit records and keep
   the language they were written in.
 - `node scripts/check-i18n.mjs` verifies that every static key in `frontend/src`
-  exists in the catalog (407 used keys at the tooltip pass, 0 missing).
+  exists in both catalogs and that key sets and placeholder counts stay in
+  parity.
 
 ## Safety pipeline
 
@@ -508,7 +512,7 @@ release builds embed `frontend/dist`.
 
 ```
 App.tsx (React shell, role="tablist" command strip)
-├── title strip: brand, Local only, EN/RU radio group, theme toggle
+├── title strip: brand, Local only, EN/RU/UK radio group, theme toggle
 ├── indexed tabs 1..8 (Ctrl+1..8, arrow/Home/End navigation)
 ├── page scroller (only scroll region)
 │   ├── 0 DashboardPage            real system, volume data, last scan, activity
@@ -699,8 +703,8 @@ candidate path list.
   Testing was performed on Windows 11 only; Windows 10 and clean-machine
   behavior are untested.
 - Accessibility is a baseline pass, not a certified audit. High-contrast themes
-  and full screen-reader coverage are not implemented. English and Russian are
-  the only interface languages; audit records are not translated.
+  and full screen-reader coverage are not implemented. English, Russian, and
+  Ukrainian are the only interface languages; audit records are not translated.
 
 These omissions are visible in the interface: the startup page names the
 locations it reads, and unavailable folders or unresolved shortcut targets are

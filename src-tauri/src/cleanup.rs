@@ -756,7 +756,10 @@ pub fn start_scan(app: AppHandle, state: State<'_, SharedState>) -> Result<Comma
         if guard.scan_running {
             return ack();
         }
-        if guard.cleanup_busy {
+        if guard.scan_running {
+            return ack();
+        }
+        if guard.cleanup_busy || guard.cleanup.cleanup_confirming {
             report_error(
                 &app,
                 &mut guard,
@@ -835,7 +838,7 @@ pub fn cleanup_toggle(
 ) -> Result<CommandAck, ApiError> {
     let emitted = {
         let mut guard = lock_state(&state);
-        if guard.cleanup_busy {
+        if guard.cleanup_busy || guard.cleanup.cleanup_confirming {
             report_error(
                 &app,
                 &mut guard,
@@ -874,7 +877,7 @@ pub fn cleanup_preview(
 ) -> Result<CommandAck, ApiError> {
     let prepared = {
         let mut guard = lock_state(&state);
-        if guard.cleanup_busy {
+        if guard.cleanup_busy || guard.cleanup.cleanup_confirming {
             if guard.cleanup_running {
                 report_error(&app, &mut guard, "A cleanup is already running.");
             }
@@ -974,13 +977,18 @@ pub fn cleanup_cancel_preview(
             bump_cleanup_revision(&mut guard);
             Some((guard.localized_cleanup(), None))
         } else {
+            let was_confirming = guard.cleanup.cleanup_confirming;
             guard.cleanup_plan = None;
             let categories = guard.categories.clone();
             let scan = guard.last_scan.clone();
             let selected = guard.cleanup_selected.clone();
             apply_cleanup_categories(&mut guard.cleanup, &categories, scan.as_ref(), &selected);
             reset_cleanup_to_idle(&mut guard.cleanup);
-            let message = guard.tr("Preview discarded. Nothing was removed.");
+            let message = guard.tr(if was_confirming {
+                "Deletion cancelled. Nothing was removed."
+            } else {
+                "Preview discarded. Nothing was removed."
+            });
             guard.bump_status(message, false);
             bump_cleanup_revision(&mut guard);
             Some((guard.localized_cleanup(), Some(guard.status.clone())))
@@ -1000,11 +1008,14 @@ pub fn cleanup_request_confirm(
     app: AppHandle,
     state: State<'_, SharedState>,
 ) -> Result<CommandAck, ApiError> {
+    enum Outcome {
+        Updated(Box<CleanupView>, crate::dto::StatusView),
+        Start(Box<CleanupStart>),
+    }
+
     let outcome = {
-        let guard = lock_state(&state);
+        let mut guard = lock_state(&state);
         if guard.cleanup_busy || guard.scan_running {
-            drop(guard);
-            let mut guard = lock_state(&state);
             report_error(
                 &app,
                 &mut guard,
@@ -1012,15 +1023,14 @@ pub fn cleanup_request_confirm(
             );
             return ack();
         }
+        if guard.cleanup.cleanup_confirming {
+            return ack();
+        }
         let Some(plan) = guard.cleanup_plan.as_ref() else {
-            drop(guard);
-            let mut guard = lock_state(&state);
             report_error(&app, &mut guard, "Build a cleanup preview first.");
             return ack();
         };
         if plan.total_files == 0 {
-            drop(guard);
-            let mut guard = lock_state(&state);
             report_error(
                 &app,
                 &mut guard,
@@ -1028,41 +1038,48 @@ pub fn cleanup_request_confirm(
             );
             return ack();
         }
-        (
-            plan.total_files,
-            plan.total_bytes,
-            plan.categories.len(),
-            guard.settings.behavior.dry_run_by_default,
-            guard.settings.behavior.confirm_before_delete,
-        )
-    };
-    let (files, bytes, categories, dry_run, confirm) = outcome;
-    if dry_run || !confirm {
-        start_cleanup(app, Arc::clone(state.inner()));
-        return ack();
-    }
-
-    let view = {
-        let mut guard = lock_state(&state);
-        {
-            let view = &mut guard.cleanup;
-            view.cleanup_confirming = true;
-            view.cleanup_can_remove = false;
-            view.cleanup_status = "CONFIRM".into();
-            view.cleanup_headline = format!("Remove {} files permanently?", format::count(files));
-            view.cleanup_detail = format!(
-                "{} from {} categories. This cannot be undone and files are not moved to the Recycle Bin.",
-                format::bytes(bytes),
-                categories
-            );
+        let files = plan.total_files;
+        let bytes = plan.total_bytes;
+        let categories = plan.categories.len();
+        let dry_run = guard.settings.behavior.dry_run_by_default;
+        let confirm = guard.settings.behavior.confirm_before_delete;
+        if dry_run || !confirm {
+            match begin_cleanup_locked(&mut guard, false) {
+                Ok(start) => Outcome::Start(Box::new(start)),
+                Err(message) => {
+                    report_error(&app, &mut guard, message);
+                    return ack();
+                }
+            }
+        } else {
+            {
+                let view = &mut guard.cleanup;
+                view.cleanup_confirming = true;
+                view.cleanup_can_remove = false;
+                view.cleanup_status = "CONFIRM".into();
+                view.cleanup_headline =
+                    format!("Remove {} files permanently?", format::count(files));
+                view.cleanup_detail = format!(
+                    "{} from {} categories. This cannot be undone and files are not moved to the Recycle Bin.",
+                    format::bytes(bytes),
+                    categories
+                );
+            }
+            let message =
+                guard.tr("Review the confirmation. Nothing is removed until you approve it.");
+            guard.bump_status(message, false);
+            bump_cleanup_revision(&mut guard);
+            Outcome::Updated(Box::new(guard.localized_cleanup()), guard.status.clone())
         }
-        let message = guard.tr("Review the confirmation. Nothing is removed until you approve it.");
-        guard.bump_status(message, false);
-        bump_cleanup_revision(&mut guard);
-        (guard.localized_cleanup(), guard.status.clone())
     };
-    emit(&app, "cleanup-updated", &view.0);
-    emit(&app, "status-updated", &view.1);
+
+    match outcome {
+        Outcome::Updated(view, status) => {
+            emit(&app, "cleanup-updated", &view);
+            emit(&app, "status-updated", &status);
+        }
+        Outcome::Start(start) => finish_cleanup_start(&app, Arc::clone(state.inner()), *start),
+    }
     ack()
 }
 
@@ -1071,7 +1088,7 @@ pub fn cleanup_confirm(
     app: AppHandle,
     state: State<'_, SharedState>,
 ) -> Result<CommandAck, ApiError> {
-    start_cleanup(app, Arc::clone(state.inner()));
+    start_cleanup(app, Arc::clone(state.inner()), true);
     ack()
 }
 
@@ -1082,11 +1099,19 @@ pub fn cleanup_cancel_confirm(
 ) -> Result<CommandAck, ApiError> {
     let emitted = {
         let mut guard = lock_state(&state);
-        let plan = guard.cleanup_plan.clone();
-        let Some(plan) = plan else {
+        if !guard.cleanup.cleanup_confirming {
             return ack();
-        };
-        apply_plan_ui(&mut guard.cleanup, &plan);
+        }
+        let plan = guard.cleanup_plan.clone();
+        if let Some(plan) = plan {
+            apply_plan_ui(&mut guard.cleanup, &plan);
+        } else {
+            let categories = guard.categories.clone();
+            let scan = guard.last_scan.clone();
+            let selected = guard.cleanup_selected.clone();
+            apply_cleanup_categories(&mut guard.cleanup, &categories, scan.as_ref(), &selected);
+            reset_cleanup_to_idle(&mut guard.cleanup);
+        }
         let message = guard.tr("Deletion cancelled. Nothing was removed.");
         guard.bump_status(message, false);
         bump_cleanup_revision(&mut guard);
@@ -1180,67 +1205,83 @@ fn spawn_scan(
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
-        let report = scanner::scan(&categories, &policy, &cancel, |progress| {
-            let view = {
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let report = scanner::scan(&categories, &policy, &cancel, |progress| {
+                let view = {
+                    let mut guard = lock_state(&state);
+                    apply_scan_progress(&mut guard.cleanup, progress);
+                    bump_cleanup_revision(&mut guard);
+                    guard.localized_cleanup()
+                };
+                emit(&app, "cleanup-updated", &view);
+            });
+
+            // Persist the summary and append the journal entry away from the UI
+            // thread. Both are local files; nothing is uploaded.
+            let (data_dir, history_file) = {
+                let guard = lock_state(&state);
+                (
+                    guard.paths.data_dir.clone(),
+                    guard.paths.history_file.clone(),
+                )
+            };
+            let store = ScanStore::new(data_dir.join("last_scan.json"));
+            if let Err(error) = store.save(&report) {
+                warn!(%error, "could not persist the last scan");
+            }
+
+            let detail = if report.cancelled {
+                "Cancelled by the user; partial measurements kept".to_string()
+            } else {
+                format!(
+                    "Measured {} of {} categories",
+                    report.scanned_category_count(),
+                    report.categories_total()
+                )
+            };
+            let mut record = OperationRecord::new(
+                OperationKind::Scan,
+                "Cleanup scan",
+                detail,
+                report.total_files(),
+                report.total_bytes(),
+                !report.cancelled,
+            );
+            record.cancelled = report.cancelled;
+            if let Err(error) = HistoryStore::new(history_file).append(&record) {
+                warn!(%error, "could not append the scan journal entry");
+            }
+
+            let (view, dashboard, status) = {
                 let mut guard = lock_state(&state);
-                apply_scan_progress(&mut guard.cleanup, progress);
-                bump_cleanup_revision(&mut guard);
-                guard.localized_cleanup()
+                apply_scan_finished(&mut guard, report.clone())
             };
             emit(&app, "cleanup-updated", &view);
-        });
+            emit(&app, "dashboard-updated", &dashboard);
+            emit(&app, "status-updated", &status);
 
-        // Persist the summary and append the journal entry away from the UI
-        // thread. Both are local files; nothing is uploaded.
-        let (data_dir, history_file) = {
-            let guard = lock_state(&state);
-            (
-                guard.paths.data_dir.clone(),
-                guard.paths.history_file.clone(),
-            )
-        };
-        let store = ScanStore::new(data_dir.join("last_scan.json"));
-        if let Err(error) = store.save(&report) {
-            warn!(%error, "could not persist the last scan");
+            info!(
+                bytes = report.total_bytes(),
+                files = report.total_files(),
+                duration_ms = report.duration_ms,
+                cancelled = report.cancelled,
+                "smart scan finished"
+            );
+        }));
+        if outcome.is_err() {
+            let (view, status) = {
+                let mut guard = lock_state(&state);
+                guard.scan_running = false;
+                guard.cancel.store(false, Ordering::SeqCst);
+                guard.cleanup.scanning = false;
+                let message = guard.tr("The scan stopped unexpectedly. Try again.");
+                guard.bump_status(message, true);
+                bump_cleanup_revision(&mut guard);
+                (guard.localized_cleanup(), guard.status.clone())
+            };
+            emit(&app, "cleanup-updated", &view);
+            emit(&app, "status-updated", &status);
         }
-
-        let detail = if report.cancelled {
-            "Cancelled by the user; partial measurements kept".to_string()
-        } else {
-            format!(
-                "Measured {} of {} categories",
-                report.scanned_category_count(),
-                report.categories_total()
-            )
-        };
-        let mut record = OperationRecord::new(
-            OperationKind::Scan,
-            "Cleanup scan",
-            detail,
-            report.total_files(),
-            report.total_bytes(),
-            !report.cancelled,
-        );
-        record.cancelled = report.cancelled;
-        if let Err(error) = HistoryStore::new(history_file).append(&record) {
-            warn!(%error, "could not append the scan journal entry");
-        }
-
-        let (view, dashboard, status) = {
-            let mut guard = lock_state(&state);
-            apply_scan_finished(&mut guard, report.clone())
-        };
-        emit(&app, "cleanup-updated", &view);
-        emit(&app, "dashboard-updated", &dashboard);
-        emit(&app, "status-updated", &status);
-
-        info!(
-            bytes = report.total_bytes(),
-            files = report.total_files(),
-            duration_ms = report.duration_ms,
-            cancelled = report.cancelled,
-            "smart scan finished"
-        );
     });
 }
 
@@ -1252,176 +1293,239 @@ fn spawn_plan(
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
-        let plan = cleaner::plan(&categories, &policy, &cancel, |progress| {
-            let view = {
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let plan = cleaner::plan(&categories, &policy, &cancel, |progress| {
+                let view = {
+                    let mut guard = lock_state(&state);
+                    apply_plan_progress(&mut guard.cleanup, progress);
+                    bump_cleanup_revision(&mut guard);
+                    guard.localized_cleanup()
+                };
+                emit(&app, "cleanup-updated", &view);
+            });
+
+            let emitted = {
                 let mut guard = lock_state(&state);
-                apply_plan_progress(&mut guard.cleanup, progress);
-                bump_cleanup_revision(&mut guard);
-                guard.localized_cleanup()
+                guard.cleanup_busy = false;
+                guard.cleanup_running = false;
+                guard.cleanup_cancel.store(false, Ordering::SeqCst);
+                guard.cleanup_plan = None;
+
+                if plan.cancelled {
+                    {
+                        let view = &mut guard.cleanup;
+                        view.cleanup_planning = false;
+                        view.cleanup_running = false;
+                        view.cleanup_has_plan = false;
+                        view.cleanup_can_remove = false;
+                        view.cleanup_status = "PREVIEW CANCELLED".into();
+                        view.cleanup_headline = "Preview stopped".into();
+                        view.cleanup_detail =
+                        "You cancelled the preview. No files were removed; every measurement kept is real."
+                            .into();
+                        view.cleanup_total = format::bytes(plan.total_bytes);
+                        view.cleanup_files = format::count(plan.total_files);
+                        view.cleanup_total_label = "Measured before cancel".into();
+                        view.cleanup_files_label = "Files found".into();
+                        view.cleanup_duration = format_duration(plan.duration_ms);
+                        view.cleanup_current_path = String::new();
+                        view.cleanup_category_progress = format!(
+                            "{} of {} categories checked",
+                            plan.categories.len(),
+                            plan.categories_planned
+                        );
+                        view.summary = build_plan_summary(&plan.categories);
+                        let samples = plan.sample_paths(SAMPLE_PATH_LIMIT);
+                        view.cleanup_sample_caption =
+                            plan_sample_caption(plan.total_files, samples.len());
+                        view.samples = samples;
+                        view.cleanup_skipped_text = plan_skip_text(&plan);
+                    }
+                    let message = guard.tr("Preview cancelled. Nothing was removed.");
+                    guard.bump_status(message, false);
+                    bump_cleanup_revision(&mut guard);
+                    Some((guard.localized_cleanup(), guard.status.clone()))
+                } else {
+                    apply_plan_ui(&mut guard.cleanup, &plan);
+                    let raw_status = if plan.total_files > 0 {
+                        format!(
+                            "Preview ready: {} files, {}. Nothing has been removed.",
+                            format::count(plan.total_files),
+                            format::bytes(plan.total_bytes)
+                        )
+                    } else {
+                        "Preview finished. No eligible files were found.".to_string()
+                    };
+                    let message = guard.tr(&raw_status);
+                    guard.bump_status(message, false);
+                    let files = plan.total_files;
+                    let bytes = plan.total_bytes;
+                    let skipped = plan.skipped_total();
+                    let duration_ms = plan.duration_ms;
+                    guard.cleanup_plan = Some(plan);
+                    bump_cleanup_revision(&mut guard);
+                    info!(files, bytes, skipped, duration_ms, "cleanup preview built");
+                    Some((guard.localized_cleanup(), guard.status.clone()))
+                }
             };
-            emit(&app, "cleanup-updated", &view);
-        });
-
-        let emitted = {
-            let mut guard = lock_state(&state);
-            guard.cleanup_busy = false;
-            guard.cleanup_running = false;
-            guard.cleanup_cancel.store(false, Ordering::SeqCst);
-            guard.cleanup_plan = None;
-
-            if plan.cancelled {
+            if let Some((view, status)) = emitted {
+                emit(&app, "cleanup-updated", &view);
+                emit(&app, "status-updated", &status);
+            }
+        }));
+        if outcome.is_err() {
+            let (view, status) = {
+                let mut guard = lock_state(&state);
+                guard.cleanup_busy = false;
+                guard.cleanup_running = false;
+                guard.cleanup_plan = None;
+                guard.cleanup_cancel.store(false, Ordering::SeqCst);
                 {
                     let view = &mut guard.cleanup;
                     view.cleanup_planning = false;
                     view.cleanup_running = false;
                     view.cleanup_has_plan = false;
+                    view.cleanup_confirming = false;
                     view.cleanup_can_remove = false;
-                    view.cleanup_status = "PREVIEW CANCELLED".into();
-                    view.cleanup_headline = "Preview stopped".into();
-                    view.cleanup_detail =
-                        "You cancelled the preview. No files were removed; every measurement kept is real."
-                            .into();
-                    view.cleanup_total = format::bytes(plan.total_bytes);
-                    view.cleanup_files = format::count(plan.total_files);
-                    view.cleanup_total_label = "Measured before cancel".into();
-                    view.cleanup_files_label = "Files found".into();
-                    view.cleanup_duration = format_duration(plan.duration_ms);
-                    view.cleanup_current_path = String::new();
-                    view.cleanup_category_progress = format!(
-                        "{} of {} categories checked",
-                        plan.categories.len(),
-                        plan.categories_planned
-                    );
-                    view.summary = build_plan_summary(&plan.categories);
-                    let samples = plan.sample_paths(SAMPLE_PATH_LIMIT);
-                    view.cleanup_sample_caption =
-                        plan_sample_caption(plan.total_files, samples.len());
-                    view.samples = samples;
-                    view.cleanup_skipped_text = plan_skip_text(&plan);
                 }
-                let message = guard.tr("Preview cancelled. Nothing was removed.");
-                guard.bump_status(message, false);
+                let message = guard.tr("The preview stopped unexpectedly. Nothing was removed.");
+                guard.bump_status(message, true);
                 bump_cleanup_revision(&mut guard);
-                Some((guard.localized_cleanup(), guard.status.clone()))
-            } else {
-                apply_plan_ui(&mut guard.cleanup, &plan);
-                let raw_status = if plan.total_files > 0 {
-                    format!(
-                        "Preview ready: {} files, {}. Nothing has been removed.",
-                        format::count(plan.total_files),
-                        format::bytes(plan.total_bytes)
-                    )
-                } else {
-                    "Preview finished. No eligible files were found.".to_string()
-                };
-                let message = guard.tr(&raw_status);
-                guard.bump_status(message, false);
-                let files = plan.total_files;
-                let bytes = plan.total_bytes;
-                let skipped = plan.skipped_total();
-                let duration_ms = plan.duration_ms;
-                guard.cleanup_plan = Some(plan);
-                bump_cleanup_revision(&mut guard);
-                info!(files, bytes, skipped, duration_ms, "cleanup preview built");
-                Some((guard.localized_cleanup(), guard.status.clone()))
-            }
-        };
-        if let Some((view, status)) = emitted {
+                (guard.localized_cleanup(), guard.status.clone())
+            };
             emit(&app, "cleanup-updated", &view);
             emit(&app, "status-updated", &status);
         }
     });
 }
 
-fn start_cleanup(app: AppHandle, state: SharedState) {
+struct CleanupStart {
+    view: CleanupView,
+    status: crate::dto::StatusView,
+    plan: CleanupPlan,
+    policy: SafetyPolicy,
+    cancel: Arc<AtomicBool>,
+    dry_run: bool,
+}
+
+/// Validate the request, consume the plan, and enter the executing state under
+/// one state lock. Emitting and spawning happen only after the lock is dropped.
+fn begin_cleanup_locked(
+    guard: &mut AppState,
+    require_confirming: bool,
+) -> Result<CleanupStart, &'static str> {
+    if guard.cleanup_busy || guard.scan_running {
+        return Err("Wait for the current operation to finish.");
+    }
+    let Some(plan_ref) = guard.cleanup_plan.as_ref() else {
+        return Err("Build a cleanup preview first.");
+    };
+    if require_confirming && !guard.cleanup.cleanup_confirming {
+        return Err("Review the confirmation before starting cleanup.");
+    }
+    if plan_ref.total_files == 0 {
+        return Err("No eligible files were found in the preview.");
+    }
+    let plan = guard.cleanup_plan.take().expect("plan checked above");
+    guard.cleanup_busy = true;
+    guard.cleanup_running = true;
+    guard.cleanup_cancel.store(false, Ordering::SeqCst);
+    let dry_run = guard.settings.behavior.dry_run_by_default;
+    {
+        let view = &mut guard.cleanup;
+        view.cleanup_planning = false;
+        view.cleanup_running = true;
+        view.cleanup_has_plan = false;
+        view.cleanup_confirming = false;
+        view.cleanup_has_report = false;
+        view.cleanup_last_cancelled = false;
+        view.cleanup_dry_run = dry_run;
+        view.cleanup_can_remove = false;
+        view.cleanup_progress = 0.0;
+        view.cleanup_total = format::bytes(0);
+        view.cleanup_files = "0".into();
+        view.cleanup_total_label = if dry_run {
+            "Would reclaim".into()
+        } else {
+            "Removed so far".into()
+        };
+        view.cleanup_files_label = if dry_run {
+            "Would remove so far".into()
+        } else {
+            "Removed so far".into()
+        };
+        view.cleanup_duration = "—".into();
+        view.cleanup_current_path = String::new();
+        view.cleanup_category_progress = format!(
+            "0 of {} candidates processed",
+            format::count(plan.total_files)
+        );
+        view.summary = build_plan_summary(&plan.categories);
+        let samples = plan.sample_paths(SAMPLE_PATH_LIMIT);
+        view.cleanup_sample_caption = plan_sample_caption(plan.total_files, samples.len());
+        view.samples = samples;
+        view.cleanup_skipped_text = plan_skip_text(&plan);
+
+        view.cleanup_status = if dry_run { "DRY RUN" } else { "REMOVING" }.into();
+        view.cleanup_headline = if dry_run {
+            "Validating without deleting"
+        } else {
+            "Removing reviewed files"
+        }
+        .into();
+        view.cleanup_detail = if dry_run {
+            "Every file is rechecked through an open handle. This is a dry run: nothing will be deleted."
+        } else {
+            "Every file is rechecked through an open handle immediately before permanent deletion. Locked or changed files are skipped."
+        }
+        .into();
+    }
+    let message = guard.tr(if dry_run {
+        "Dry run started. Files are validated but not deleted."
+    } else {
+        "Cleanup started. Files that changed or are in use are skipped."
+    });
+    guard.bump_status(message, false);
+    bump_cleanup_revision(guard);
+    Ok(CleanupStart {
+        view: guard.localized_cleanup(),
+        status: guard.status.clone(),
+        plan,
+        policy: guard.policy.clone(),
+        cancel: Arc::clone(&guard.cleanup_cancel),
+        dry_run,
+    })
+}
+
+fn finish_cleanup_start(app: &AppHandle, state: SharedState, start: CleanupStart) {
+    emit(app, "cleanup-updated", &start.view);
+    emit(app, "status-updated", &start.status);
+    spawn_cleanup(
+        app.clone(),
+        state,
+        start.plan,
+        start.policy,
+        start.cancel,
+        CleanupOptions {
+            dry_run: start.dry_run,
+        },
+    );
+}
+
+fn start_cleanup(app: AppHandle, state: SharedState, require_confirming: bool) {
     let prepared = {
         let mut guard = lock_state(&state);
-        if guard.cleanup_busy || guard.scan_running {
-            report_error(
-                &app,
-                &mut guard,
-                "Wait for the current operation to finish.",
-            );
-            return;
-        }
-        if guard.cleanup_plan.is_none() {
-            report_error(&app, &mut guard, "Build a cleanup preview first.");
-            return;
-        }
-        let plan = guard.cleanup_plan.take().expect("plan checked above");
-        guard.cleanup_busy = true;
-        guard.cleanup_running = true;
-        guard.cleanup_cancel.store(false, Ordering::SeqCst);
-        let dry_run = guard.settings.behavior.dry_run_by_default;
-        {
-            let view = &mut guard.cleanup;
-            view.cleanup_planning = false;
-            view.cleanup_running = true;
-            view.cleanup_has_plan = false;
-            view.cleanup_confirming = false;
-            view.cleanup_has_report = false;
-            view.cleanup_last_cancelled = false;
-            view.cleanup_dry_run = dry_run;
-            view.cleanup_can_remove = false;
-            view.cleanup_progress = 0.0;
-            view.cleanup_total = format::bytes(0);
-            view.cleanup_files = "0".into();
-            view.cleanup_total_label = if dry_run {
-                "Would reclaim".into()
-            } else {
-                "Removed so far".into()
-            };
-            view.cleanup_files_label = if dry_run {
-                "Would remove so far".into()
-            } else {
-                "Removed so far".into()
-            };
-            view.cleanup_duration = "—".into();
-            view.cleanup_current_path = String::new();
-            view.cleanup_category_progress = format!(
-                "0 of {} candidates processed",
-                format::count(plan.total_files)
-            );
-            view.summary = build_plan_summary(&plan.categories);
-            let samples = plan.sample_paths(SAMPLE_PATH_LIMIT);
-            view.cleanup_sample_caption = plan_sample_caption(plan.total_files, samples.len());
-            view.samples = samples;
-            view.cleanup_skipped_text = plan_skip_text(&plan);
-
-            view.cleanup_status = if dry_run { "DRY RUN" } else { "REMOVING" }.into();
-            view.cleanup_headline = if dry_run {
-                "Validating without deleting"
-            } else {
-                "Removing reviewed files"
+        match begin_cleanup_locked(&mut guard, require_confirming) {
+            Ok(start) => Ok(start),
+            Err(message) => {
+                report_error(&app, &mut guard, message);
+                Err(())
             }
-            .into();
-            view.cleanup_detail = if dry_run {
-                "Every file is rechecked through an open handle. This is a dry run: nothing will be deleted."
-            } else {
-                "Every file is rechecked through an open handle immediately before permanent deletion. Locked or changed files are skipped."
-            }
-            .into();
         }
-        let message = guard.tr(if dry_run {
-            "Dry run started. Files are validated but not deleted."
-        } else {
-            "Cleanup started. Files that changed or are in use are skipped."
-        });
-        guard.bump_status(message, false);
-        bump_cleanup_revision(&mut guard);
-        (
-            guard.localized_cleanup(),
-            guard.status.clone(),
-            plan,
-            guard.policy.clone(),
-            Arc::clone(&guard.cleanup_cancel),
-            dry_run,
-        )
     };
-    let (view, status, plan, policy, cancel, dry_run) = prepared;
-    emit(&app, "cleanup-updated", &view);
-    emit(&app, "status-updated", &status);
-    spawn_cleanup(app, state, plan, policy, cancel, CleanupOptions { dry_run });
+    if let Ok(start) = prepared {
+        finish_cleanup_start(&app, Arc::clone(&state), start);
+    }
 }
 
 fn spawn_cleanup(
@@ -1433,224 +1537,251 @@ fn spawn_cleanup(
     options: CleanupOptions,
 ) {
     thread::spawn(move || {
-        let report = cleaner::execute(&plan, &policy, &cancel, options, |progress| {
-            let view = {
-                let mut guard = lock_state(&state);
-                apply_cleanup_progress(&mut guard.cleanup, progress);
-                bump_cleanup_revision(&mut guard);
-                guard.localized_cleanup()
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let report = cleaner::execute(&plan, &policy, &cancel, options, |progress| {
+                let view = {
+                    let mut guard = lock_state(&state);
+                    apply_cleanup_progress(&mut guard.cleanup, progress);
+                    bump_cleanup_revision(&mut guard);
+                    guard.localized_cleanup()
+                };
+                emit(&app, "cleanup-updated", &view);
+            });
+
+            let (data_dir, history_file) = {
+                let guard = lock_state(&state);
+                (
+                    guard.paths.data_dir.clone(),
+                    guard.paths.history_file.clone(),
+                )
             };
-            emit(&app, "cleanup-updated", &view);
-        });
-
-        let (data_dir, history_file) = {
-            let guard = lock_state(&state);
-            (
-                guard.paths.data_dir.clone(),
-                guard.paths.history_file.clone(),
-            )
-        };
-        let store = CleanupStore::new(data_dir.join("last_cleanup.json"));
-        if let Err(error) = store.save(&report) {
-            warn!(%error, "could not persist the last cleanup");
-        }
-
-        let detail = if report.dry_run {
-            format!(
-                "Dry run: validated {} files ({}); nothing was deleted",
-                format::count(report.files),
-                format::bytes(report.bytes)
-            )
-        } else if report.cancelled {
-            format!(
-                "Cancelled by the user after removing {} files ({})",
-                format::count(report.files),
-                format::bytes(report.bytes)
-            )
-        } else {
-            format!(
-                "Permanently removed files from {} categories; {} skipped",
-                report.categories.len(),
-                format::count(report.skipped_total())
-            )
-        };
-        let record = cleanup_journal_record(
-            if report.dry_run {
-                "Cleanup preview (dry run)"
-            } else {
-                "Cleanup"
-            },
-            detail,
-            &report,
-        );
-        if let Err(error) = HistoryStore::new(history_file).append(&record) {
-            warn!(%error, "could not append the cleanup journal entry");
-        }
-
-        let files = format::count(report.files);
-        let bytes = format::bytes(report.bytes);
-        let skipped = report.skipped_total();
-
-        let (view, status, dashboard) = {
-            let mut guard = lock_state(&state);
-            guard.cleanup_busy = false;
-            guard.cleanup_running = false;
-            guard.cleanup_cancel.store(false, Ordering::SeqCst);
-            guard.cleanup_plan = None;
-            let invalidate_scan = !report.dry_run && report.files > 0;
-            if invalidate_scan {
-                // The measurements on disk changed. Never show a stale
-                // recoverable total after a permanent removal.
-                guard.last_scan = None;
-                guard.rescan_needed = true;
+            let store = CleanupStore::new(data_dir.join("last_cleanup.json"));
+            if let Err(error) = store.save(&report) {
+                warn!(%error, "could not persist the last cleanup");
             }
-            let categories = guard.categories.clone();
-            let selected = guard.cleanup_selected.clone();
 
-            {
-                let view = &mut guard.cleanup;
-                view.cleanup_planning = false;
-                view.cleanup_running = false;
-                view.cleanup_has_plan = false;
-                view.cleanup_confirming = false;
-                view.cleanup_has_report = true;
-                view.cleanup_last_cancelled = report.cancelled;
-                view.cleanup_dry_run = report.dry_run;
-                view.cleanup_can_remove = false;
-                view.cleanup_progress = if report.cancelled && report.planned_files > 0 {
-                    report.processed_files as f32 / report.planned_files as f32
+            let detail = if report.dry_run {
+                format!(
+                    "Dry run: validated {} files ({}); nothing was deleted",
+                    format::count(report.files),
+                    format::bytes(report.bytes)
+                )
+            } else if report.cancelled {
+                format!(
+                    "Cancelled by the user after removing {} files ({})",
+                    format::count(report.files),
+                    format::bytes(report.bytes)
+                )
+            } else {
+                format!(
+                    "Permanently removed files from {} categories; {} skipped",
+                    report.categories.len(),
+                    format::count(report.skipped_total())
+                )
+            };
+            let record = cleanup_journal_record(
+                if report.dry_run {
+                    "Cleanup preview (dry run)"
                 } else {
-                    1.0
-                };
-                view.cleanup_total = bytes.clone();
-                view.cleanup_files = files.clone();
-                view.cleanup_total_label = if report.dry_run {
-                    "Would reclaim".into()
-                } else {
-                    "Actually removed".into()
-                };
-                view.cleanup_files_label = if report.dry_run {
-                    "Would remove".into()
-                } else {
-                    "Removed".into()
-                };
-                view.cleanup_duration = format_duration(report.duration_ms);
-                view.cleanup_current_path = String::new();
-                view.cleanup_category_progress = format!(
-                    "{} of {} candidates processed",
-                    format::count(report.processed_files),
-                    format::count(report.planned_files)
-                );
-                view.summary = build_report_summary(&report.categories);
-                let samples: Vec<String> = report
-                    .skipped_samples
-                    .iter()
-                    .take(SAMPLE_PATH_LIMIT)
-                    .map(|item| format!("{} — {}", item.path, item.reason.label()))
-                    .collect();
-                view.cleanup_sample_caption = if samples.is_empty() {
-                    String::new()
-                } else {
-                    format!(
-                        "Skipped items (showing {} of {}):",
-                        samples.len(),
-                        format::count(skipped)
-                    )
-                };
-                view.samples = samples;
-                view.cleanup_skipped_text = skip_text("Cleanup", &report.skipped);
+                    "Cleanup"
+                },
+                detail,
+                &report,
+            );
+            if let Err(error) = HistoryStore::new(history_file).append(&record) {
+                warn!(%error, "could not append the cleanup journal entry");
+            }
 
-                if report.cancelled {
-                    view.cleanup_status = "CLEANUP CANCELLED".into();
-                    view.cleanup_headline = "Cleanup stopped".into();
-                    view.cleanup_detail = if report.dry_run {
-                        format!(
-                            "Stopped after validating {} of {} files. This was a dry run; nothing was deleted.",
-                            format::count(report.processed_files),
-                            format::count(report.planned_files)
-                        )
-                    } else if report.files > 0 {
-                        format!(
-                            "Stopped after permanently removing {files} files ({bytes}). {} of {} planned files were processed; the rest were not touched.",
-                            format::count(report.processed_files),
-                            format::count(report.planned_files)
-                        )
+            let files = format::count(report.files);
+            let bytes = format::bytes(report.bytes);
+            let skipped = report.skipped_total();
+
+            let (view, status, dashboard) = {
+                let mut guard = lock_state(&state);
+                guard.cleanup_busy = false;
+                guard.cleanup_running = false;
+                guard.cleanup_cancel.store(false, Ordering::SeqCst);
+                guard.cleanup_plan = None;
+                let invalidate_scan = !report.dry_run && report.files > 0;
+                if invalidate_scan {
+                    // The measurements on disk changed. Never show a stale
+                    // recoverable total after a permanent removal.
+                    guard.last_scan = None;
+                    guard.rescan_needed = true;
+                }
+                let categories = guard.categories.clone();
+                let selected = guard.cleanup_selected.clone();
+
+                {
+                    let view = &mut guard.cleanup;
+                    view.cleanup_planning = false;
+                    view.cleanup_running = false;
+                    view.cleanup_has_plan = false;
+                    view.cleanup_confirming = false;
+                    view.cleanup_has_report = true;
+                    view.cleanup_last_cancelled = report.cancelled;
+                    view.cleanup_dry_run = report.dry_run;
+                    view.cleanup_can_remove = false;
+                    view.cleanup_progress = if report.cancelled && report.planned_files > 0 {
+                        report.processed_files as f32 / report.planned_files as f32
                     } else {
-                        "Stopped before any file was removed. Nothing changed.".to_string()
+                        1.0
                     };
-                } else if report.dry_run {
-                    view.cleanup_status = "DRY RUN COMPLETE".into();
-                    view.cleanup_headline = "Nothing was deleted".into();
-                    view.cleanup_detail = format!(
-                        "Validated {files} files ({bytes}) that would be removed from {} categories. This was preview mode; every file is untouched.",
-                        report.categories.len()
+                    view.cleanup_total = bytes.clone();
+                    view.cleanup_files = files.clone();
+                    view.cleanup_total_label = if report.dry_run {
+                        "Would reclaim".into()
+                    } else {
+                        "Actually removed".into()
+                    };
+                    view.cleanup_files_label = if report.dry_run {
+                        "Would remove".into()
+                    } else {
+                        "Removed".into()
+                    };
+                    view.cleanup_duration = format_duration(report.duration_ms);
+                    view.cleanup_current_path = String::new();
+                    view.cleanup_category_progress = format!(
+                        "{} of {} candidates processed",
+                        format::count(report.processed_files),
+                        format::count(report.planned_files)
                     );
-                } else if report.files == 0 {
-                    view.cleanup_status = "CLEANUP COMPLETE".into();
-                    view.cleanup_headline = "No files were removed".into();
-                    view.cleanup_detail =
+                    view.summary = build_report_summary(&report.categories);
+                    let samples: Vec<String> = report
+                        .skipped_samples
+                        .iter()
+                        .take(SAMPLE_PATH_LIMIT)
+                        .map(|item| format!("{} — {}", item.path, item.reason.label()))
+                        .collect();
+                    view.cleanup_sample_caption = if samples.is_empty() {
+                        String::new()
+                    } else {
+                        format!(
+                            "Skipped items (showing {} of {}):",
+                            samples.len(),
+                            format::count(skipped)
+                        )
+                    };
+                    view.samples = samples;
+                    view.cleanup_skipped_text = skip_text("Cleanup", &report.skipped);
+
+                    if report.cancelled {
+                        view.cleanup_status = "CLEANUP CANCELLED".into();
+                        view.cleanup_headline = "Cleanup stopped".into();
+                        view.cleanup_detail = if report.dry_run {
+                            format!(
+                                "Stopped after validating {} of {} files. This was a dry run; nothing was deleted.",
+                                format::count(report.processed_files),
+                                format::count(report.planned_files)
+                            )
+                        } else if report.files > 0 {
+                            format!(
+                                "Stopped after permanently removing {files} files ({bytes}). {} of {} planned files were processed; the rest were not touched.",
+                                format::count(report.processed_files),
+                                format::count(report.planned_files)
+                            )
+                        } else {
+                            "Stopped before any file was removed. Nothing changed.".to_string()
+                        };
+                    } else if report.dry_run {
+                        view.cleanup_status = "DRY RUN COMPLETE".into();
+                        view.cleanup_headline = "Nothing was deleted".into();
+                        view.cleanup_detail = format!(
+                            "Validated {files} files ({bytes}) that would be removed from {} categories. This was preview mode; every file is untouched.",
+                            report.categories.len()
+                        );
+                    } else if report.files == 0 {
+                        view.cleanup_status = "CLEANUP COMPLETE".into();
+                        view.cleanup_headline = "No files were removed".into();
+                        view.cleanup_detail =
                         "Every planned file was skipped by the final safety checks. Nothing changed."
                             .into();
-                } else {
-                    view.cleanup_status = "CLEANUP COMPLETE".into();
-                    view.cleanup_headline = "Files removed".into();
-                    view.cleanup_detail = format!(
-                        "Permanently removed {files} files ({bytes}) from {} categories. The Recycle Bin was not used.",
-                        report.categories.len()
-                    );
+                    } else {
+                        view.cleanup_status = "CLEANUP COMPLETE".into();
+                        view.cleanup_headline = "Files removed".into();
+                        view.cleanup_detail = format!(
+                            "Permanently removed {files} files ({bytes}) from {} categories. The Recycle Bin was not used.",
+                            report.categories.len()
+                        );
+                    }
                 }
-            }
 
-            let raw_status = if report.cancelled {
-                if report.dry_run {
+                let raw_status = if report.cancelled {
+                    if report.dry_run {
+                        format!(
+                            "Dry run cancelled after validating {files} files. Nothing was deleted."
+                        )
+                    } else {
+                        format!("Cleanup cancelled after removing {files} files ({bytes}).")
+                    }
+                } else if report.dry_run {
                     format!(
-                        "Dry run cancelled after validating {files} files. Nothing was deleted."
+                        "Dry run complete: {files} files ({bytes}) would be removed. Nothing was deleted."
                     )
+                } else if report.files == 0 {
+                    "Cleanup finished. No files were removed.".to_string()
+                } else if skipped > 0 {
+                    format!("Cleanup complete: removed {files} files ({bytes}); {skipped} skipped.")
                 } else {
-                    format!("Cleanup cancelled after removing {files} files ({bytes}).")
+                    format!("Cleanup complete: removed {files} files ({bytes}).")
+                };
+                let message = guard.tr(&raw_status);
+                guard.bump_status(message, false);
+
+                if invalidate_scan {
+                    if let Err(error) = ScanStore::new(data_dir.join("last_scan.json")).clear() {
+                        warn!(%error, "could not clear the stale scan summary");
+                    }
+                    reset_scan_after_cleanup(&mut guard.cleanup);
+                    apply_cleanup_categories(&mut guard.cleanup, &categories, None, &selected);
                 }
-            } else if report.dry_run {
-                format!(
-                    "Dry run complete: {files} files ({bytes}) would be removed. Nothing was deleted."
+                bump_cleanup_revision(&mut guard);
+                guard.rebuild_dashboard();
+                (
+                    guard.localized_cleanup(),
+                    guard.status.clone(),
+                    guard.dashboard.clone(),
                 )
-            } else if report.files == 0 {
-                "Cleanup finished. No files were removed.".to_string()
-            } else if skipped > 0 {
-                format!("Cleanup complete: removed {files} files ({bytes}); {skipped} skipped.")
-            } else {
-                format!("Cleanup complete: removed {files} files ({bytes}).")
             };
-            let message = guard.tr(&raw_status);
-            guard.bump_status(message, false);
+            emit(&app, "cleanup-updated", &view);
+            emit(&app, "status-updated", &status);
+            emit(&app, "dashboard-updated", &dashboard);
 
-            if invalidate_scan {
-                if let Err(error) = ScanStore::new(data_dir.join("last_scan.json")).clear() {
-                    warn!(%error, "could not clear the stale scan summary");
+            info!(
+                files = report.files,
+                bytes = report.bytes,
+                skipped,
+                dry_run = report.dry_run,
+                cancelled = report.cancelled,
+                duration_ms = report.duration_ms,
+                "cleanup finished"
+            );
+        }));
+        if outcome.is_err() {
+            let (view, status) = {
+                let mut guard = lock_state(&state);
+                guard.cleanup_busy = false;
+                guard.cleanup_running = false;
+                guard.cleanup_plan = None;
+                guard.cleanup_cancel.store(false, Ordering::SeqCst);
+                {
+                    let view = &mut guard.cleanup;
+                    view.cleanup_planning = false;
+                    view.cleanup_running = false;
+                    view.cleanup_has_plan = false;
+                    view.cleanup_confirming = false;
+                    view.cleanup_can_remove = false;
                 }
-                reset_scan_after_cleanup(&mut guard.cleanup);
-                apply_cleanup_categories(&mut guard.cleanup, &categories, None, &selected);
-            }
-            bump_cleanup_revision(&mut guard);
-            guard.rebuild_dashboard();
-            (
-                guard.localized_cleanup(),
-                guard.status.clone(),
-                guard.dashboard.clone(),
-            )
-        };
-        emit(&app, "cleanup-updated", &view);
-        emit(&app, "status-updated", &status);
-        emit(&app, "dashboard-updated", &dashboard);
-
-        info!(
-            files = report.files,
-            bytes = report.bytes,
-            skipped,
-            dry_run = report.dry_run,
-            cancelled = report.cancelled,
-            duration_ms = report.duration_ms,
-            "cleanup finished"
-        );
+                let message = guard.tr(
+                    "Cleanup stopped unexpectedly. Review what was removed before trying again.",
+                );
+                guard.bump_status(message, true);
+                bump_cleanup_revision(&mut guard);
+                (guard.localized_cleanup(), guard.status.clone())
+            };
+            emit(&app, "cleanup-updated", &view);
+            emit(&app, "status-updated", &status);
+        }
     });
 }
 

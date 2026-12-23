@@ -66,21 +66,37 @@ pub fn apply_window_background(window: &tauri::WebviewWindow, dark: bool) {
     }
 }
 
-/// Persist settings atomically and report the result through the status model.
-pub fn persist(app: &AppHandle, state: &mut AppState, success_message: &str) -> bool {
-    match state.settings.save(&state.paths.config_file) {
+/// Persist a settings snapshot without holding the global state lock across
+/// disk I/O, then publish the resulting status under a short lock.
+fn save_settings(
+    app: &AppHandle,
+    state: &SharedState,
+    settings: &Settings,
+    config_file: &std::path::Path,
+    success_message: &str,
+) -> bool {
+    let result = settings.save(config_file);
+    match result {
         Ok(()) => {
-            info!(path = %state.paths.config_file.display(), "settings saved");
-            let message = state.tr(success_message);
-            state.bump_status(message, false);
-            emit_status(app, state);
+            info!(path = %config_file.display(), "settings saved");
+            let status = {
+                let mut guard = lock_state(state);
+                let message = guard.tr(success_message);
+                guard.bump_status(message, false);
+                guard.status.clone()
+            };
+            emit(app, "status-updated", &status);
             true
         }
         Err(error) => {
             warn!(%error, "could not save settings");
-            let message = state.tr(&format!("Could not save settings: {error}"));
-            state.bump_status(message, true);
-            emit_status(app, state);
+            let status = {
+                let mut guard = lock_state(state);
+                let message = guard.tr(&format!("Could not save settings: {error}"));
+                guard.bump_status(message, true);
+                guard.status.clone()
+            };
+            emit(app, "status-updated", &status);
             false
         }
     }
@@ -123,8 +139,6 @@ pub fn bootstrap(state: State<'_, SharedState>) -> Result<Bootstrap, ApiError> {
         dashboard: state.dashboard.clone(),
         cleanup: state.localized_cleanup(),
         browsers: state.localized_browsers(),
-        apps: state.localized_apps(),
-        analyzer: state.localized_analyzer(),
         startup: state.localized_startup(),
         reports: state.localized_reports(),
     })
@@ -157,7 +171,6 @@ pub fn start_background_tasks(
     if start_refresh {
         spawn_refresh(app.clone(), Arc::clone(state.inner()));
         crate::browsers::spawn_browser_detect(app.clone(), Arc::clone(state.inner()));
-        crate::apps::spawn_app_detect(app.clone(), Arc::clone(state.inner()));
         crate::startup::spawn_startup_detect(app, Arc::clone(state.inner()));
     }
     Ok(CommandAck { ok: true })
@@ -175,7 +188,7 @@ pub fn refresh_dashboard(
 /// Capture live system data on a worker thread. The webview never blocks on
 /// system enumeration and the previous dashboard remains visible meanwhile.
 pub fn spawn_refresh(app: AppHandle, state: SharedState) {
-    {
+    let view = {
         let mut guard = lock_state(&state);
         if guard.refreshing {
             return;
@@ -184,17 +197,34 @@ pub fn spawn_refresh(app: AppHandle, state: SharedState) {
         guard.dashboard.refreshing = true;
         guard.dashboard_revision = guard.dashboard_revision.wrapping_add(1);
         guard.dashboard.revision = guard.dashboard_revision;
-        emit(&app, "dashboard-updated", &guard.dashboard);
-    }
+        guard.dashboard.clone()
+    };
+    emit(&app, "dashboard-updated", &view);
 
     thread::spawn(move || {
-        let snapshot = SystemSnapshot::capture();
-        {
-            let mut guard = lock_state(&state);
-            guard.snapshot = Some(snapshot);
-            guard.refreshing = false;
-            guard.rebuild_dashboard();
-            emit_dashboard(&app, &guard);
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let snapshot = SystemSnapshot::capture();
+            let view = {
+                let mut guard = lock_state(&state);
+                guard.snapshot = Some(snapshot);
+                guard.refreshing = false;
+                guard.rebuild_dashboard();
+                guard.dashboard.clone()
+            };
+            emit(&app, "dashboard-updated", &view);
+        }));
+        if outcome.is_err() {
+            let view = {
+                let mut guard = lock_state(&state);
+                guard.refreshing = false;
+                guard.dashboard.refreshing = false;
+                guard.dashboard_revision = guard.dashboard_revision.wrapping_add(1);
+                guard.dashboard.revision = guard.dashboard_revision;
+                let message = guard.tr("System information refresh failed. Try again.");
+                guard.bump_status(message, true);
+                guard.dashboard.clone()
+            };
+            emit(&app, "dashboard-updated", &view);
         }
     });
 }
@@ -208,15 +238,8 @@ fn emit_all_domain_views(app: &AppHandle, state: &AppState) {
     emit_dashboard(app, state);
     crate::cleanup::emit_cleanup(app, state);
     crate::browsers::emit_browsers(app, state);
-    crate::apps::emit_apps(app, state);
-    crate::analyzer::emit_analyzer(app, state);
     crate::startup::emit_startup(app, state);
     crate::reports::emit_reports(app, state);
-}
-
-fn validate_theme_language(app: &AppHandle, state: &mut AppState, success_message: &str) {
-    emit_all_domain_views(app, state);
-    persist(app, state, success_message);
 }
 
 #[tauri::command]
@@ -225,13 +248,17 @@ pub fn set_theme(
     state: State<'_, SharedState>,
     dark: bool,
 ) -> Result<CommandAck, ApiError> {
-    let mut guard = lock_state(&state);
-    guard.settings.appearance.theme = Theme::from_dark(dark);
+    let (settings, config_file) = {
+        let mut guard = lock_state(&state);
+        guard.settings.appearance.theme = Theme::from_dark(dark);
+        emit_all_domain_views(&app, &guard);
+        (guard.settings.clone(), guard.paths.config_file.clone())
+    };
     apply_window_theme(&app, dark);
     if let Some(window) = app.get_webview_window("main") {
         apply_window_background(&window, dark);
     }
-    validate_theme_language(&app, &mut guard, "Theme saved.");
+    save_settings(&app, &state, &settings, &config_file, "Theme saved.");
     Ok(CommandAck { ok: true })
 }
 
@@ -241,14 +268,22 @@ pub fn set_language(
     state: State<'_, SharedState>,
     language: String,
 ) -> Result<CommandAck, ApiError> {
-    let mut guard = lock_state(&state);
-    let Some(parsed) = Language::parse(&language) else {
-        report_error(&app, &mut guard, &format!("Unknown language: {language}"));
-        return Ok(CommandAck { ok: true });
+    let parsed = match Language::parse(&language) {
+        Some(parsed) => parsed,
+        None => {
+            let mut guard = lock_state(&state);
+            report_error(&app, &mut guard, &format!("Unknown language: {language}"));
+            return Ok(CommandAck { ok: true });
+        }
     };
-    guard.settings.appearance.language = parsed;
-    guard.rebuild_dashboard();
-    validate_theme_language(&app, &mut guard, "Language saved.");
+    let (settings, config_file) = {
+        let mut guard = lock_state(&state);
+        guard.settings.appearance.language = parsed;
+        guard.rebuild_dashboard();
+        emit_all_domain_views(&app, &guard);
+        (guard.settings.clone(), guard.paths.config_file.clone())
+    };
+    save_settings(&app, &state, &settings, &config_file, "Language saved.");
     Ok(CommandAck { ok: true })
 }
 
@@ -258,13 +293,21 @@ pub fn set_confirm_before_delete(
     state: State<'_, SharedState>,
     value: bool,
 ) -> Result<CommandAck, ApiError> {
-    let mut guard = lock_state(&state);
-    guard.settings.behavior.confirm_before_delete = value;
-    emit_settings(&app, &guard);
-    crate::cleanup::emit_cleanup(&app, &guard);
-    crate::browsers::emit_browsers(&app, &guard);
-    crate::apps::emit_apps(&app, &guard);
-    persist(&app, &mut guard, "Confirmation preference saved.");
+    let (settings, config_file) = {
+        let mut guard = lock_state(&state);
+        guard.settings.behavior.confirm_before_delete = value;
+        emit_settings(&app, &guard);
+        crate::cleanup::emit_cleanup(&app, &guard);
+        crate::browsers::emit_browsers(&app, &guard);
+        (guard.settings.clone(), guard.paths.config_file.clone())
+    };
+    save_settings(
+        &app,
+        &state,
+        &settings,
+        &config_file,
+        "Confirmation preference saved.",
+    );
     Ok(CommandAck { ok: true })
 }
 
@@ -274,13 +317,21 @@ pub fn set_dry_run_default(
     state: State<'_, SharedState>,
     value: bool,
 ) -> Result<CommandAck, ApiError> {
-    let mut guard = lock_state(&state);
-    guard.settings.behavior.dry_run_by_default = value;
-    emit_settings(&app, &guard);
-    crate::cleanup::emit_cleanup(&app, &guard);
-    crate::browsers::emit_browsers(&app, &guard);
-    crate::apps::emit_apps(&app, &guard);
-    persist(&app, &mut guard, "Preview preference saved.");
+    let (settings, config_file) = {
+        let mut guard = lock_state(&state);
+        guard.settings.behavior.dry_run_by_default = value;
+        emit_settings(&app, &guard);
+        crate::cleanup::emit_cleanup(&app, &guard);
+        crate::browsers::emit_browsers(&app, &guard);
+        (guard.settings.clone(), guard.paths.config_file.clone())
+    };
+    save_settings(
+        &app,
+        &state,
+        &settings,
+        &config_file,
+        "Preview preference saved.",
+    );
     Ok(CommandAck { ok: true })
 }
 
@@ -290,14 +341,27 @@ pub fn set_log_level(
     state: State<'_, SharedState>,
     level: String,
 ) -> Result<CommandAck, ApiError> {
-    let mut guard = lock_state(&state);
-    let Some(parsed) = LogLevel::parse(&level) else {
-        report_error(&app, &mut guard, &format!("Unknown log level: {level}"));
-        return Ok(CommandAck { ok: true });
+    let parsed = match LogLevel::parse(&level) {
+        Some(parsed) => parsed,
+        None => {
+            let mut guard = lock_state(&state);
+            report_error(&app, &mut guard, &format!("Unknown log level: {level}"));
+            return Ok(CommandAck { ok: true });
+        }
     };
-    guard.settings.diagnostics.log_level = parsed;
-    emit_settings(&app, &guard);
-    persist(&app, &mut guard, "Log level saved. Restart to apply.");
+    let (settings, config_file) = {
+        let mut guard = lock_state(&state);
+        guard.settings.diagnostics.log_level = parsed;
+        emit_settings(&app, &guard);
+        (guard.settings.clone(), guard.paths.config_file.clone())
+    };
+    save_settings(
+        &app,
+        &state,
+        &settings,
+        &config_file,
+        "Log level saved. Restart to apply.",
+    );
     Ok(CommandAck { ok: true })
 }
 
@@ -306,16 +370,26 @@ pub fn reset_settings(
     app: AppHandle,
     state: State<'_, SharedState>,
 ) -> Result<CommandAck, ApiError> {
-    let mut guard = lock_state(&state);
     let defaults = Settings::default();
     let dark = defaults.appearance.theme.is_dark();
-    guard.settings = defaults;
+    let (settings, config_file) = {
+        let mut guard = lock_state(&state);
+        guard.settings = defaults;
+        guard.rebuild_dashboard();
+        emit_all_domain_views(&app, &guard);
+        (guard.settings.clone(), guard.paths.config_file.clone())
+    };
     apply_window_theme(&app, dark);
     if let Some(window) = app.get_webview_window("main") {
         apply_window_background(&window, dark);
     }
-    guard.rebuild_dashboard();
-    validate_theme_language(&app, &mut guard, "Settings reset to safe defaults.");
+    save_settings(
+        &app,
+        &state,
+        &settings,
+        &config_file,
+        "Settings reset to safe defaults.",
+    );
     Ok(CommandAck { ok: true })
 }
 
@@ -367,22 +441,26 @@ pub fn open_folder(
             "Unknown folder location.",
         ));
     };
-    let mut guard = lock_state(&state);
-    let path = match location {
-        FolderLocation::Config => guard.paths.config_file.parent().map(|p| p.to_path_buf()),
-        FolderLocation::Data => Some(guard.paths.data_dir.clone()),
-        FolderLocation::Logs => Some(guard.paths.log_dir.clone()),
-        FolderLocation::Reports => Some(guard.paths.reports_dir.clone()),
+    let path = {
+        let guard = lock_state(&state);
+        match location {
+            FolderLocation::Config => guard.paths.config_file.parent().map(|p| p.to_path_buf()),
+            FolderLocation::Data => Some(guard.paths.data_dir.clone()),
+            FolderLocation::Logs => Some(guard.paths.log_dir.clone()),
+            FolderLocation::Reports => Some(guard.paths.reports_dir.clone()),
+        }
     };
     let Some(path) = path else {
+        let mut guard = lock_state(&state);
         report_error(&app, &mut guard, "Configuration folder is unavailable.");
         return Ok(CommandAck { ok: true });
     };
     if let Err(message) = spawn_explorer_folder(&path) {
+        let mut guard = lock_state(&state);
         report_error(&app, &mut guard, &message);
     }
     Ok(CommandAck { ok: true })
 }
 
-// (Domain commands for Cleanup, Browsers, Applications, Analyzer, Startup, and
-// Reports are added with their screens in Phase 4.)
+// (Domain commands for Cleanup, Browsers, Startup, and Reports are registered
+// from their own modules in `lib.rs`.)

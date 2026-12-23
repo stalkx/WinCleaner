@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -8,7 +8,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useT, type Translator } from "../i18n";
-import type { Bootstrap, SettingsView, StatusView } from "../lib/types";
+import type { Bootstrap, InterfaceLanguage, SettingsView, StatusView } from "../lib/types";
 import { Badge, Button, ChoiceChip, Sheet, Toggle } from "../components/ui";
 
 export interface SettingsPageProps {
@@ -16,12 +16,12 @@ export interface SettingsPageProps {
   status: StatusView;
   boot: Bootstrap;
   onSetTheme: (dark: boolean) => void;
-  onSetLanguage: (language: "en" | "ru") => void;
+  onSetLanguage: (language: InterfaceLanguage) => void;
   onSetConfirmBeforeDelete: (value: boolean) => void;
   onSetDryRunDefault: (value: boolean) => void;
-  onSetLogLevel: (level: "error" | "warn" | "info" | "debug") => void;
+  onSetLogLevel: (level: SettingsView["logLevel"]) => void;
   onOpenFolder: (location: "config" | "data" | "logs" | "reports") => void;
-  onReset: () => void;
+  onReset: () => Promise<unknown> | void;
 }
 
 const LOG_LEVELS = [
@@ -58,12 +58,23 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const t = useT();
   const [busy, setBusy] = useState(false);
+  const mountedRef = useRef(true);
 
-  const handleReset = () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const handleReset = async () => {
     if (busy) return;
     setBusy(true);
-    onReset();
-    window.setTimeout(() => setBusy(false), 350);
+    try {
+      await onReset();
+    } finally {
+      if (mountedRef.current) setBusy(false);
+    }
   };
 
   const confirmDeleteHint = t(
@@ -185,6 +196,13 @@ export function SettingsPage({
                 hint={t("Switch the interface language to Russian.")}
               >
                 {t("Русский")}
+              </ChoiceChip>
+              <ChoiceChip
+                selected={settings.language === "uk"}
+                onClick={() => onSetLanguage("uk")}
+                hint={t("Switch the interface language to Ukrainian.")}
+              >
+                {t("Українська")}
               </ChoiceChip>
             </div>
           </Sheet>

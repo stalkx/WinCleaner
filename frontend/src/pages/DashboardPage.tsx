@@ -139,7 +139,7 @@ export function DashboardPage({ view, onRefresh, onOpenCleanup }: DashboardPageP
                           <span className="volume-capacity selectable">{disk.capacityText}</span>
                         </div>
                         <div className="volume-bar">
-                          <Bar percent={disk.usedPercent} danger={low} label={`${disk.mount} usage`} />
+                          <Bar percent={disk.usedPercent} danger={low} label={`${disk.mount} ${t("usage")}`} />
                         </div>
                         <div className="volume-foot">
                           <span className="selectable">{disk.fileSystem}</span>

@@ -9,8 +9,6 @@ import "./styles/dashboard.css";
 import "./styles/settings.css";
 import "./styles/cleanup.css";
 import "./styles/browsers.css";
-import "./styles/apps.css";
-import "./styles/analyzer.css";
 import "./styles/startup.css";
 import "./styles/reports.css";
 

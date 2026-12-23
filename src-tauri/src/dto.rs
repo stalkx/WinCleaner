@@ -5,8 +5,6 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::analyzer::AnalyzerView;
-use crate::apps::AppsView;
 use crate::browsers::BrowserView;
 use crate::cleanup::CleanupView;
 use crate::reports::ReportsView;
@@ -134,12 +132,10 @@ pub struct Bootstrap {
     pub log_dir: String,
     pub settings: SettingsView,
     pub status: StatusView,
-    pub translations: BTreeMap<String, String>,
+    pub translations: BTreeMap<String, BTreeMap<String, String>>,
     pub dashboard: DashboardView,
     pub cleanup: CleanupView,
     pub browsers: BrowserView,
-    pub apps: AppsView,
-    pub analyzer: AnalyzerView,
     pub startup: StartupView,
     pub reports: ReportsView,
 }
@@ -231,12 +227,19 @@ mod tests {
                 is_error: false,
                 revision: 3,
             },
-            translations: BTreeMap::from([("Dashboard".to_string(), "Обзор".to_string())]),
+            translations: BTreeMap::from([
+                (
+                    "ru".to_string(),
+                    BTreeMap::from([("Dashboard".to_string(), "Обзор".to_string())]),
+                ),
+                (
+                    "uk".to_string(),
+                    BTreeMap::from([("Dashboard".to_string(), "Огляд".to_string())]),
+                ),
+            ]),
             dashboard: DashboardView::initial(),
             cleanup: CleanupView::base(&clearwin_core::config::Settings::default()),
             browsers: BrowserView::base(&clearwin_core::config::Settings::default()),
-            apps: AppsView::base(&clearwin_core::config::Settings::default()),
-            analyzer: AnalyzerView::base(),
             startup: StartupView::base(&clearwin_core::config::Settings::default()),
             reports: ReportsView::base(),
         };
@@ -246,12 +249,11 @@ mod tests {
         assert!(names.iter().any(|key| key == "dashboard"));
         assert!(names.iter().any(|key| key == "cleanup"));
         assert!(names.iter().any(|key| key == "browsers"));
-        assert!(names.iter().any(|key| key == "apps"));
-        assert!(names.iter().any(|key| key == "analyzer"));
         assert!(names.iter().any(|key| key == "startup"));
         assert!(names.iter().any(|key| key == "reports"));
         assert!(value["status"]["isError"].is_boolean());
-        assert_eq!(value["translations"]["Dashboard"], "Обзор");
+        assert_eq!(value["translations"]["ru"]["Dashboard"], "Обзор");
+        assert_eq!(value["translations"]["uk"]["Dashboard"], "Огляд");
     }
 
     #[test]

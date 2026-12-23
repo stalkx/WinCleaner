@@ -74,13 +74,15 @@ export interface SheetProps {
 export function Sheet({ title, hint, actions, className, bodyClassName, flush = false, children }: SheetProps) {
   return (
     <section className={["sheet", className ?? ""].filter(Boolean).join(" ")}>
-      {title ? (
+      {title || actions ? (
         <header className="sheet-head">
           <div>
-            <h2 className="sheet-title" data-tooltip={hint}>
-              {title}
-              {hint ? <span className="sr-only">. {hint}</span> : null}
-            </h2>
+            {title ? (
+              <h2 className="sheet-title" data-tooltip={hint}>
+                {title}
+                {hint ? <span className="sr-only">. {hint}</span> : null}
+              </h2>
+            ) : null}
           </div>
           {actions ? <div className="page-actions">{actions}</div> : null}
         </header>
@@ -160,7 +162,12 @@ export function Badge({
   children: ReactNode;
 }) {
   return (
-    <span className={`badge badge-${tone}`} data-tooltip={hint}>
+    <span
+      className={`badge badge-${tone}`}
+      data-tooltip={hint}
+      aria-description={hint}
+      tabIndex={hint ? 0 : undefined}
+    >
       {children}
     </span>
   );

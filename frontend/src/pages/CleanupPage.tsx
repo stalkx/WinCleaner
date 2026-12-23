@@ -1,10 +1,20 @@
+import { useState } from "react";
 import { Check, Folder, Info, RefreshCw, ShieldCheck } from "lucide-react";
 import { useT } from "../i18n";
-import type { CleanupCategoryRowView, CleanupSummaryRowView, CleanupView } from "../lib/types";
+import type {
+  BrowserView,
+  CleanupCategoryRowView,
+  CleanupSummaryRowView,
+  CleanupView,
+} from "../lib/types";
 import { Badge, Bar, Button } from "../components/ui";
+import {
+  BrowserCleanupActions,
+  BrowserCleanupPanel,
+  type BrowserCleanupActionHandlers,
+} from "./BrowserCleanup";
 
-export interface CleanupPageProps {
-  view: CleanupView;
+export interface CleanupSystemActions {
   onStartScan: () => void;
   onCancelScan: () => void;
   onToggle: (id: string) => void;
@@ -14,6 +24,13 @@ export interface CleanupPageProps {
   onConfirm: () => void;
   onCancelConfirm: () => void;
   onCancelCleanup: () => void;
+}
+
+export interface CleanupPageProps {
+  cleanup: CleanupView;
+  browsers: BrowserView;
+  systemActions: CleanupSystemActions;
+  browserActions: BrowserCleanupActionHandlers;
 }
 
 function CategoryRow({
@@ -109,18 +126,91 @@ function SummaryRow({ row }: { row: CleanupSummaryRowView }) {
   );
 }
 
-export function CleanupPage({
+function SystemCleanupActions({
   view: v,
-  onStartScan,
-  onCancelScan,
-  onToggle,
-  onPreview,
-  onCancelPreview,
-  onRequestConfirm,
-  onConfirm,
-  onCancelConfirm,
-  onCancelCleanup,
-}: CleanupPageProps) {
+  actions,
+}: {
+  view: CleanupView;
+  actions: CleanupSystemActions;
+}) {
+  const t = useT();
+  const cleanupMode =
+    v.cleanupPlanning ||
+    v.cleanupRunning ||
+    v.cleanupHasPlan ||
+    v.cleanupHasReport ||
+    v.cleanupConfirming;
+  const idle = !v.scanning && !v.scanHasResult && !cleanupMode;
+  const results = !v.scanning && v.scanHasResult && !cleanupMode;
+
+  return (
+    <>
+      {v.scanning ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onCancelScan}
+          hint={t("Stop the scan now and keep every measurement already taken.")}
+        >
+          {t("Cancel scan")}
+        </Button>
+      ) : null}
+      {v.cleanupPlanning ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onCancelPreview}
+          hint={t("Stop building the preview. Nothing is deleted.")}
+        >
+          {t("Cancel preview")}
+        </Button>
+      ) : null}
+      {v.cleanupRunning ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onCancelCleanup}
+          hint={t("Stop cleanup after the current file. Files already removed stay removed.")}
+        >
+          {t("Cancel cleanup")}
+        </Button>
+      ) : null}
+      {v.cleanupHasPlan && !v.cleanupConfirming ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onCancelPreview}
+          hint={t("Close this preview without deleting anything.")}
+        >
+          {t("Discard preview")}
+        </Button>
+      ) : null}
+      {results ? (
+        <Button
+          variant="secondary"
+          onClick={actions.onStartScan}
+          hint={t("Scan approved locations again for a fresh measurement.")}
+          icon={<RefreshCw aria-hidden="true" />}
+        >
+          {t("Scan again")}
+        </Button>
+      ) : null}
+      {idle ? (
+        <Button
+          variant="primary"
+          onClick={actions.onStartScan}
+          hint={t("Scan approved temporary folders and caches. Nothing is removed.")}
+        >
+          {t("Start scan")}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+function SystemCleanupPanel({
+  view: v,
+  actions,
+}: {
+  view: CleanupView;
+  actions: CleanupSystemActions;
+}) {
   const t = useT();
 
   const cleanupMode =
@@ -202,79 +292,7 @@ export function CleanupPage({
       : t("The next step starts permanent deletion. The preview itself is always required.");
 
   return (
-    <div className="page cleanup-page">
-      <header className="page-header">
-        <div className="page-heading">
-          <div className="eyebrow">{t("CLEANUP")}</div>
-          <h1
-            className="page-title"
-            data-tooltip={t("Scan, review, and clean in one place. Nothing is removed without your approval.")}
-          >
-            {t("Cleanup")}
-            <span className="sr-only">
-              . {t("Scan, review, and clean in one place. Nothing is removed without your approval.")}
-            </span>
-          </h1>
-        </div>
-        <div className="page-actions">
-          {v.scanning ? (
-            <Button
-              variant="secondary"
-              onClick={onCancelScan}
-              hint={t("Stop the scan now and keep every measurement already taken.")}
-            >
-              {t("Cancel scan")}
-            </Button>
-          ) : null}
-          {v.cleanupPlanning ? (
-            <Button
-              variant="secondary"
-              onClick={onCancelPreview}
-              hint={t("Stop building the preview. Nothing is deleted.")}
-            >
-              {t("Cancel preview")}
-            </Button>
-          ) : null}
-          {v.cleanupRunning ? (
-            <Button
-              variant="secondary"
-              onClick={onCancelCleanup}
-              hint={t("Stop cleanup after the current file. Files already removed stay removed.")}
-            >
-              {t("Cancel cleanup")}
-            </Button>
-          ) : null}
-          {v.cleanupHasPlan && !v.cleanupConfirming ? (
-            <Button
-              variant="secondary"
-              onClick={onCancelPreview}
-              hint={t("Close this preview without deleting anything.")}
-            >
-              {t("Discard preview")}
-            </Button>
-          ) : null}
-          {results ? (
-            <Button
-              variant="secondary"
-              onClick={onStartScan}
-              hint={t("Scan approved locations again for a fresh measurement.")}
-              icon={<RefreshCw aria-hidden="true" />}
-            >
-              {t("Scan again")}
-            </Button>
-          ) : null}
-          {idle ? (
-            <Button
-              variant="primary"
-              onClick={onStartScan}
-              hint={t("Scan approved temporary folders and caches. Nothing is removed.")}
-            >
-              {t("Start scan")}
-            </Button>
-          ) : null}
-        </div>
-      </header>
-
+    <>
       <section className="sheet cleanup-workspace" aria-live="polite">
         <div className="cleanup-workspace-body">
           <div className="phase-line">
@@ -329,7 +347,7 @@ export function CleanupPage({
                 </div>
                 <Button
                   variant="primary"
-                  onClick={onPreview}
+                  onClick={actions.onPreview}
                   disabled={v.cleanupSelectedCount <= 0}
                   hint={t("Build a preview of the selected categories. No files are removed yet.")}
                 >
@@ -378,7 +396,7 @@ export function CleanupPage({
                     key={row.id}
                     row={row}
                     selectable={selectorEnabled && row.present}
-                    onToggle={() => onToggle(row.id)}
+                    onToggle={() => actions.onToggle(row.id)}
                   />
                 ))}
               </div>
@@ -432,7 +450,7 @@ export function CleanupPage({
                   </div>
                   <Button
                     variant="secondary"
-                    onClick={onCancelPreview}
+                    onClick={actions.onCancelPreview}
                     hint={t("Close this preview without deleting anything.")}
                   >
                     {t("Discard")}
@@ -440,7 +458,7 @@ export function CleanupPage({
                   {v.dryRunDefault ? (
                     <Button
                       variant="primary"
-                      onClick={onRequestConfirm}
+                      onClick={actions.onRequestConfirm}
                       disabled={!v.cleanupCanRemove}
                       hint={t("Validate every planned file and report what would be removed. Nothing is deleted.")}
                     >
@@ -449,7 +467,7 @@ export function CleanupPage({
                   ) : (
                     <Button
                       variant="danger"
-                      onClick={onRequestConfirm}
+                      onClick={actions.onRequestConfirm}
                       disabled={!v.cleanupCanRemove}
                       hint={t("Permanently delete the planned files. A final confirmation is shown when enabled.")}
                     >
@@ -472,14 +490,14 @@ export function CleanupPage({
                   </div>
                   <Button
                     variant="secondary"
-                    onClick={onCancelConfirm}
+                    onClick={actions.onCancelConfirm}
                     hint={t("Cancel the deletion. Nothing is changed.")}
                   >
                     {t("Cancel")}
                   </Button>
                   <Button
                     variant="danger"
-                    onClick={onConfirm}
+                    onClick={actions.onConfirm}
                     hint={t("Permanently delete the validated files now. This cannot be undone.")}
                   >
                     {t("Delete permanently")}
@@ -491,7 +509,7 @@ export function CleanupPage({
                 <div className="report-next-row">
                   <Button
                     variant="primary"
-                    onClick={onStartScan}
+                    onClick={actions.onStartScan}
                     hint={t("Run a new scan to measure what remains.")}
                   >
                     {t("Scan again")}
@@ -518,6 +536,78 @@ export function CleanupPage({
           <ShieldCheck size={14} aria-hidden="true" />
         </span>
       </footer>
+    </>
+  );
+}
+
+export function CleanupPage({
+  cleanup,
+  browsers,
+  systemActions,
+  browserActions,
+}: CleanupPageProps) {
+  const t = useT();
+  const [mode, setMode] = useState<"system" | "browsers">("system");
+
+  return (
+    <div className="page cleanup-page">
+      <header className="page-header">
+        <div className="page-heading">
+          <div className="eyebrow">{t("CLEANUP")}</div>
+          <h1
+            className="page-title"
+            data-tooltip={t("Scan, review, and clean in one place. Nothing is removed without your approval.")}
+          >
+            {t("Cleanup")}
+            <span className="sr-only">
+              . {t("Scan, review, and clean in one place. Nothing is removed without your approval.")}
+            </span>
+          </h1>
+        </div>
+        <div className="page-actions">
+          <div
+            className="segmented cleanup-mode-switch"
+            role="radiogroup"
+            aria-label={t("Cleanup section")}
+          >
+            <button
+              type="button"
+              className="segmented-option"
+              role="radio"
+              aria-checked={mode === "system"}
+              aria-label={t("System")}
+              aria-description={t("System cleanup")}
+              data-tooltip={t("System cleanup")}
+              onClick={() => setMode("system")}
+            >
+              {t("System")}
+            </button>
+            <button
+              type="button"
+              className="segmented-option"
+              role="radio"
+              aria-checked={mode === "browsers"}
+              aria-label={t("Browsers")}
+              aria-description={t("Browser cleanup")}
+              data-tooltip={t("Browser cleanup")}
+              onClick={() => setMode("browsers")}
+            >
+              {t("Browsers")}
+            </button>
+          </div>
+          {mode === "system" ? (
+            <SystemCleanupActions view={cleanup} actions={systemActions} />
+          ) : (
+            <BrowserCleanupActions view={browsers} actions={browserActions} />
+          )}
+        </div>
+      </header>
+
+      {mode === "system" ? (
+        <SystemCleanupPanel view={cleanup} actions={systemActions} />
+      ) : (
+        <BrowserCleanupPanel view={browsers} actions={browserActions} />
+      )}
     </div>
   );
 }

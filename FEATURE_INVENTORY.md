@@ -72,7 +72,7 @@ Verification notes:
   - [x] Breadcrumb **ClearWin / {Page title}** (titles: Dashboard, Cleanup,
         Browsers, Applications, Disk Analyzer, Startup, Reports, Settings).
   - [x] Right: accent dot + **Local only** (10 muted), vertical divider,
-        compact **EN/RU** language switch, theme toggle icon button
+        compact **EN/RU/UK** language switch, theme toggle icon button
         (sun in dark / moon in light, label **Toggle theme**).
   - [x] Language switch: segmented EN (a11y label English) / RU (a11y label
         Русский), height 28; role radio-group label **Language**, segments role
@@ -146,8 +146,8 @@ Verification notes:
       selected state comes from backend `dark-theme`.
 - [x] **Language** card: subtitle **Interface language. The journal and reports
       keep the language they were recorded in.** Choice chips **English**,
-      **Русский**; selected from backend `language` (`en`/`ru`); click calls
-      `language-changed("en"|"ru")`.
+      **Русский**, **Українська**; selected from backend `language`
+      (`en`/`ru`/`uk`); click calls `language-changed("en"|"ru"|"uk")`.
 - [x] **Safety & confirmations** card: subtitle **Cleanup always requires a
       preview that you build and review first.**
   - [x] Toggle **Confirm before deleting** (description: **Add a final approval
@@ -195,17 +195,18 @@ Verification notes:
 
 ### 1.5 Localization
 
-- [x] English and Russian, runtime switch with no restart; language persisted
-      in `[appearance] language`.
-- [x] All static UI text translated from the single `ru.txt` catalog
-      (`English ||| Russian`; missing entries fall back to English).
+- [x] English, Russian, and Ukrainian, runtime switch with no restart; language
+      persisted in `[appearance] language`.
+- [x] All static UI text translated from the `ru.txt` and `uk.txt` catalogs
+      (`English ||| Russian` / `English ||| Ukrainian`; missing entries fall
+      back to English).
 - [x] All dynamic Rust strings (counts, bytes, durations, skip reasons,
       selection summaries, statuses, headlines, errors, warnings, pending
       confirm texts, sample captions, etc.) translated with the existing exact
-      + `{}` template reverse-matcher, including Russian plural forms and
-      locative/genitive adjustments, path-safe captured values, comma/and list
-      handling. Journal/report records and generated reports remain
-      untranslated audit records.
+      + `{}` template reverse-matcher, including Russian and Ukrainian plural
+      forms and locative/genitive adjustments, path-safe captured values,
+      comma/and list handling. Journal/report records and generated reports
+      remain untranslated audit records.
 - [x] Language change updates every visible page including already-loaded
       data/rows (backend re-emits translated views or equivalent in Tauri).
 
@@ -241,7 +242,7 @@ Verification notes:
 - [x] **ChoiceChip** (height 30, selected accent-soft + accent border/accent
       text, role radio-button/checkable, keyboard Space/Return; used as filters,
       sort, language, log level, report format, List/Grid view).
-- [x] **LanguageSwitch** (segmented EN/RU, role radio-group, keyboard).
+- [x] **LanguageSwitch** (segmented EN/RU/UK, role radio-group, keyboard).
 - [x] **TextField** (height 36, optional search icon, focus accent border,
       placeholder translated, accessible label = placeholder, emits on edit;
       used for catalog search).
@@ -978,7 +979,7 @@ journal and last cleanup report.
       removed bytes; last cleanup removed metric; missing value em-dash **—**.
 - [x] English literal logic traps handled in Rust, never via fragile localized
       string comparison in TS: `"Not on this PC"`, `"READY"`, `"VERIFIED"`,
-      `"MACHINE"`, `"markdown"/"html"`, `"en"/"ru"`, `"list"/"grid"`, filter
+      `"MACHINE"`, `"markdown"/"html"`, `"en"/"ru"/"uk"`, `"list"/"grid"`, filter
       keys `all|win32|store|portable|large|cleanup`, sort keys
       `name|size|publisher|installed`, log levels `error|warn|info|debug`,
       analyzer key `"volume:<mount>"`.
@@ -1017,6 +1018,6 @@ journal and last cleanup report.
   cache rows, analyzer rows, report rows, leftover cards, app list/grid cards
   should be implemented accessibly in React (documented as improvement, no
   behavior change) per prompt requirement for keyboard/accessibility.
-- English/Russian only; audit records/reports not translated.
+- English/Russian/Ukrainian only; audit records/reports not translated.
 - Portable mode preserves existing paths/format; WebView2 dependency and
   clean-machine portability must be investigated and honestly reported.

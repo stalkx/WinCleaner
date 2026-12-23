@@ -207,69 +207,101 @@ struct ReportJob {
 
 fn spawn_report_generate(app: AppHandle, state: SharedState, job: ReportJob) {
     thread::spawn(move || {
-        let ReportJob {
-            format,
-            app_version,
-            portable,
-            data_dir,
-            history_file,
-            reports_dir,
-        } = job;
+        let job = std::sync::Arc::new(job);
+        let worker_job = Arc::clone(&job);
+        let worker_state = Arc::clone(&state);
+        let worker_app = app.clone();
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let ReportJob {
+                format,
+                app_version,
+                portable,
+                data_dir,
+                history_file,
+                reports_dir,
+            } = &*worker_job;
 
-        let history = HistoryStore::new(history_file);
-        let total_records = history.count();
-        let records = history.recent(MAX_REPORT_RECORDS);
-        let last_cleanup = CleanupStore::new(data_dir.join("last_cleanup.json")).load();
-        let generated_at_unix = Utc::now().timestamp();
+            let history = HistoryStore::new(history_file.clone());
+            let total_records = history.count();
+            let records = history.recent(MAX_REPORT_RECORDS);
+            let last_cleanup = CleanupStore::new(data_dir.join("last_cleanup.json")).load();
+            let generated_at_unix = Utc::now().timestamp();
 
-        let input = ReportInput {
-            app_version: &app_version,
-            portable,
-            generated_at_unix,
-            total_records,
-            records: &records,
-            last_cleanup: last_cleanup.as_ref(),
-        };
-        let contents = report::render(format, &input);
-        let result = ReportStore::new(reports_dir).write(format, &contents, generated_at_unix);
+            let input = ReportInput {
+                app_version,
+                portable: *portable,
+                generated_at_unix,
+                total_records,
+                records: &records,
+                last_cleanup: last_cleanup.as_ref(),
+            };
+            let contents = report::render(*format, &input);
+            let result =
+                ReportStore::new(reports_dir.clone()).write(*format, &contents, generated_at_unix);
 
-        let (view, status) = {
-            let mut guard = lock_state(&state);
-            guard.report_busy = false;
-            guard.report.generating = false;
+            let (pending_view, abs_paths, selected_format) = {
+                let mut guard = lock_state(&worker_state);
+                guard.report.generating = false;
 
-            match result {
-                Ok(file) => {
-                    {
-                        let view = &mut guard.report;
-                        view.status = "READY".into();
-                        view.last_generated =
-                            format!("Saved {} ({}).", file.name, file.format.label());
+                match result {
+                    Ok(file) => {
+                        {
+                            let view = &mut guard.report;
+                            view.status = "READY".into();
+                            view.last_generated =
+                                format!("Saved {} ({}).", file.name, file.format.label());
+                        }
+                        let message = guard.tr(&format!("Report saved to {}", file.path.display()));
+                        guard.bump_status(message, false);
+                        info!(path = %file.path.display(), "report generated");
                     }
-                    let message = guard.tr(&format!("Report saved to {}", file.path.display()));
-                    guard.bump_status(message, false);
-                    info!(path = %file.path.display(), "report generated");
-                }
-                Err(error) => {
-                    {
-                        let view = &mut guard.report;
-                        view.status = "ERROR".into();
-                        view.last_generated = String::new();
+                    Err(error) => {
+                        {
+                            let view = &mut guard.report;
+                            view.status = "ERROR".into();
+                            view.last_generated = String::new();
+                        }
+                        let message = guard.tr(&format!("Could not generate the report: {error}"));
+                        guard.bump_status(message, true);
+                        warn!(%error, "report generation failed");
                     }
-                    let message = guard.tr(&format!("Could not generate the report: {error}"));
-                    guard.bump_status(message, true);
-                    warn!(%error, "report generation failed");
                 }
-            }
 
-            let format = guard.report_format;
-            let paths = guard.paths.clone();
-            apply_reports_overview(&mut guard.report, &paths, format);
-            bump_report_revision(&mut guard);
-            (guard.localized_reports(), guard.status.clone())
-        };
-        emit(&app, "reports-updated", &view);
-        emit(&app, "status-updated", &status);
+                // Keep report_busy set while the overview is rebuilt outside
+                // the lock so a second generation cannot overtake this one.
+                (
+                    guard.report.clone(),
+                    guard.paths.clone(),
+                    guard.report_format,
+                )
+            };
+            let mut overview = pending_view;
+            apply_reports_overview(&mut overview, &abs_paths, selected_format);
+
+            let (view, status) = {
+                let mut guard = lock_state(&worker_state);
+                guard.report = overview;
+                guard.report_busy = false;
+                bump_report_revision(&mut guard);
+                (guard.localized_reports(), guard.status.clone())
+            };
+            emit(&worker_app, "reports-updated", &view);
+            emit(&worker_app, "status-updated", &status);
+        }));
+        if outcome.is_err() {
+            let (view, status) = {
+                let mut guard = lock_state(&state);
+                guard.report_busy = false;
+                guard.report.generating = false;
+                guard.report.status = "ERROR".into();
+                let message = guard.tr("Report generation stopped unexpectedly. Try again.");
+                guard.bump_status(message, true);
+                bump_report_revision(&mut guard);
+                (guard.localized_reports(), guard.status.clone())
+            };
+            emit(&app, "reports-updated", &view);
+            emit(&app, "status-updated", &status);
+        }
     });
 }
 
@@ -353,19 +385,30 @@ pub fn report_refresh(
         } else {
             let format = guard.report_format;
             let paths = guard.paths.clone();
-            apply_reports_overview(&mut guard.report, &paths, format);
-            guard.report.status = "READY".into();
-            let message = guard.tr("Report list refreshed.");
-            guard.bump_status(message, false);
-            bump_report_revision(&mut guard);
-            Ok((guard.localized_reports(), guard.status.clone()))
+            Ok((format, paths, guard.report.clone()))
         }
     };
     match outcome {
         Err(status) => emit(&app, "status-updated", &status),
-        Ok((view, status)) => {
-            emit(&app, "reports-updated", &view);
-            emit(&app, "status-updated", &status);
+        Ok((format, paths, mut view)) => {
+            apply_reports_overview(&mut view, &paths, format);
+            view.status = "READY".into();
+            let emitted = {
+                let mut guard = lock_state(&state);
+                if guard.report_busy {
+                    None
+                } else {
+                    guard.report = view;
+                    let message = guard.tr("Report list refreshed.");
+                    guard.bump_status(message, false);
+                    bump_report_revision(&mut guard);
+                    Some((guard.localized_reports(), guard.status.clone()))
+                }
+            };
+            if let Some((view, status)) = emitted {
+                emit(&app, "reports-updated", &view);
+                emit(&app, "status-updated", &status);
+            }
         }
     }
     ack()
@@ -384,6 +427,10 @@ pub fn report_format_changed(
     };
     let (view, status) = {
         let mut guard = lock_state(&state);
+        if guard.report_busy {
+            report_error(&app, &mut guard, "Wait for the current report to finish.");
+            return ack();
+        }
         guard.report_format = format;
         guard.report.format = report_format_id(format).into();
         let message = guard.tr(&format!("{} report selected.", format.label()));
@@ -401,84 +448,103 @@ pub fn report_open_folder(
     app: AppHandle,
     state: State<'_, SharedState>,
 ) -> Result<CommandAck, ApiError> {
-    let mut guard = lock_state(&state);
-    let reports_dir = guard.paths.reports_dir.clone();
+    let reports_dir = {
+        let guard = lock_state(&state);
+        guard.paths.reports_dir.clone()
+    };
     if let Err(message) = spawn_explorer_folder(&reports_dir) {
+        let mut guard = lock_state(&state);
         report_error(&app, &mut guard, &message);
     }
     ack()
 }
 
+/// Resolve a requested report path to a canonical regular ClearWin report file
+/// directly inside the reports folder. Returns a user-facing error otherwise.
+fn resolve_report_path(reports_dir: &Path, requested: &str) -> Result<std::path::PathBuf, String> {
+    let canonical_dir = fs::canonicalize(reports_dir).map_err(|error| {
+        warn!(path = %reports_dir.display(), %error, "reports folder is unavailable");
+        format!("Reports folder is unavailable: {}", reports_dir.display())
+    })?;
+
+    let canonical = fs::canonicalize(Path::new(requested)).map_err(|error| {
+        warn!(path = %requested, %error, "could not resolve report path");
+        "That report is no longer available. Refresh the list.".to_string()
+    })?;
+
+    let name = canonical
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+    let valid_extension = canonical
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .and_then(ReportFormat::from_extension)
+        .is_some();
+    let is_regular_file = fs::symlink_metadata(&canonical)
+        .ok()
+        .is_some_and(|metadata| metadata.file_type().is_file());
+    if canonical.parent() != Some(canonical_dir.as_path())
+        || !name.starts_with(REPORT_PREFIX)
+        || !valid_extension
+        || !is_regular_file
+    {
+        return Err("That file is not a ClearWin report.".to_string());
+    }
+    Ok(canonical)
+}
+
 /// Open a report through its file association, but only when the resolved path
-/// is a ClearWin report inside the reports folder.
+/// is a direct ClearWin report child inside the reports folder and carries a
+/// supported report extension.
 #[tauri::command]
 pub fn report_open(
     app: AppHandle,
     state: State<'_, SharedState>,
     path: String,
 ) -> Result<CommandAck, ApiError> {
-    let mut guard = lock_state(&state);
-    let reports_dir = guard.paths.reports_dir.clone();
+    let reports_dir = {
+        let guard = lock_state(&state);
+        guard.paths.reports_dir.clone()
+    };
 
-    let canonical_dir = match fs::canonicalize(&reports_dir) {
-        Ok(path) => path,
-        Err(error) => {
-            warn!(path = %reports_dir.display(), %error, "reports folder is unavailable");
-            report_error(
-                &app,
-                &mut guard,
-                &format!("Reports folder is unavailable: {}", reports_dir.display()),
-            );
+    let canonical = match resolve_report_path(&reports_dir, &path) {
+        Ok(canonical) => canonical,
+        Err(message) => {
+            let mut guard = lock_state(&state);
+            report_error(&app, &mut guard, &message);
             return ack();
         }
     };
 
-    let canonical = match fs::canonicalize(Path::new(&path)) {
-        Ok(path) => path,
-        Err(error) => {
-            warn!(path = %path, %error, "could not resolve report path");
-            report_error(
-                &app,
-                &mut guard,
-                "That report is no longer available. Refresh the list.",
-            );
-            return ack();
-        }
-    };
-
-    let name = canonical
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or_default();
-    if !canonical.starts_with(&canonical_dir)
-        || !name.starts_with(REPORT_PREFIX)
-        || !canonical.is_file()
-    {
-        report_error(&app, &mut guard, "That file is not a ClearWin report.");
-        return ack();
-    }
-
-    match std::process::Command::new("cmd")
-        .arg("/C")
-        .arg("start")
-        .arg("")
+    let launch_result = std::process::Command::new("explorer.exe")
         .arg(&canonical)
-        .spawn()
-    {
-        Ok(_) => {
-            info!(path = %canonical.display(), "opened report");
-            let message = guard.tr(&format!("Opened {}", canonical.display()));
-            guard.bump_status(message, false);
-            emit(&app, "status-updated", &guard.status);
+        .spawn();
+
+    let emitted = {
+        let mut guard = lock_state(&state);
+        match launch_result {
+            Ok(_) => {
+                info!(path = %canonical.display(), "opened report");
+                let message = guard.tr(&format!("Opened {}", canonical.display()));
+                guard.bump_status(message, false);
+                bump_report_revision(&mut guard);
+                Some((guard.localized_reports(), guard.status.clone()))
+            }
+            Err(error) => {
+                warn!(path = %canonical.display(), %error, "could not open report");
+                report_error(
+                    &app,
+                    &mut guard,
+                    &format!("Could not open the report: {error}"),
+                );
+                None
+            }
         }
-        Err(error) => {
-            warn!(path = %canonical.display(), %error, "could not open report");
-            report_error(
-                &app,
-                &mut guard,
-                &format!("Could not open the report: {error}"),
-            );
-        }
+    };
+    if let Some((view, status)) = emitted {
+        emit(&app, "reports-updated", &view);
+        emit(&app, "status-updated", &status);
     }
     ack()
 }
@@ -622,6 +688,73 @@ mod tests {
             last_cleanup_removed_text(Some(&cleanup)),
             (format::bytes(2_048), true)
         );
+    }
+
+    #[test]
+    fn report_open_accepts_only_clearwin_reports_inside_the_reports_folder() {
+        let root = TempRoot::new("open-validation");
+        let paths = root.paths();
+        let valid = paths
+            .reports_dir
+            .join("clearwin-report-20260101-120000.html");
+        fs::write(&valid, "<html></html>").unwrap();
+        assert_eq!(
+            resolve_report_path(&paths.reports_dir, &valid.display().to_string()),
+            Ok(fs::canonicalize(&valid).unwrap())
+        );
+
+        let wrong_name = paths.reports_dir.join("other.html");
+        fs::write(&wrong_name, "x").unwrap();
+        assert_eq!(
+            resolve_report_path(&paths.reports_dir, &wrong_name.display().to_string()),
+            Err("That file is not a ClearWin report.".to_string())
+        );
+
+        let wrong_extension = paths
+            .reports_dir
+            .join("clearwin-report-20260101-120000.txt");
+        fs::write(&wrong_extension, "x").unwrap();
+        assert_eq!(
+            resolve_report_path(&paths.reports_dir, &wrong_extension.display().to_string()),
+            Err("That file is not a ClearWin report.".to_string())
+        );
+
+        let directory = paths.reports_dir.join("clearwin-report-20260101-120000.md");
+        fs::create_dir_all(&directory).unwrap();
+        assert_eq!(
+            resolve_report_path(&paths.reports_dir, &directory.display().to_string()),
+            Err("That file is not a ClearWin report.".to_string())
+        );
+
+        let outside = root.0.join("clearwin-report-outside.md");
+        fs::write(&outside, "x").unwrap();
+        assert_eq!(
+            resolve_report_path(&paths.reports_dir, &outside.display().to_string()),
+            Err("That file is not a ClearWin report.".to_string())
+        );
+
+        let missing = paths.reports_dir.join("clearwin-report-missing.md");
+        assert_eq!(
+            resolve_report_path(&paths.reports_dir, &missing.display().to_string()),
+            Err("That report is no longer available. Refresh the list.".to_string())
+        );
+    }
+
+    #[test]
+    fn report_open_reports_an_unavailable_reports_folder() {
+        let root = TempRoot::new("open-missing-folder");
+        let paths = root.paths();
+        fs::remove_dir_all(&paths.reports_dir).unwrap();
+        let error = resolve_report_path(
+            &paths.reports_dir,
+            &paths
+                .reports_dir
+                .join("clearwin-report.md")
+                .display()
+                .to_string(),
+        )
+        .unwrap_err();
+        assert!(error.starts_with("Reports folder is unavailable: "));
     }
 
     #[test]

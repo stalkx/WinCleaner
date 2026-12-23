@@ -7,6 +7,16 @@ All notable changes to ClearWin are documented here. The project follows
 
 ### Added
 
+- Ukrainian interface language alongside English and Russian: complete
+  `crates/clearwin-i18n/translations/uk.txt` catalog with key/placeholder
+  parity against `ru.txt`, Ukrainian plural/genitive/locative handling and
+  `" та "` list conjunctions in `clearwin-i18n`, `Language::Ukrainian` in
+  `[appearance] language = "uk"`, a third language option in the top strip
+  and Settings, and locale-keyed Bootstrap dictionaries (`ru`, `uk`).
+- `node scripts/check-i18n.mjs` now verifies both catalogs, duplicate keys,
+  key parity, and placeholder-count parity.
+- Fixed literal question marks in Russian catalog entries (system/browser
+  cleanup labels and hints).
 - Global hover/focus tooltip layer (`TooltipLayer`). Non-essential explanatory
   text — page intros, subtitles, asides, and control notes — was removed from
   the persistent layout and moved into translated tooltips on controls,

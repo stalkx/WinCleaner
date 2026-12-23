@@ -3,24 +3,19 @@
 //! webview only sends validated intent.
 
 use std::collections::{BTreeMap, HashSet};
-use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 use clearwin_core::AppPaths;
-use clearwin_core::apps::{AppFilter, AppInstall, AppSort, Application, LeftoverReport, RgbaIcon};
 use clearwin_core::browsers::BrowserInstall;
 use clearwin_core::cleaner::CleanupPlan;
 use clearwin_core::config::Settings;
-use clearwin_core::disk::AnalyzeReport;
 use clearwin_core::logging::LogGuard;
 use clearwin_core::report::ReportFormat;
 use clearwin_core::scanner::ScanReport;
 use clearwin_core::startup::StartupEntry;
 use clearwin_core::system::SystemSnapshot;
 
-use crate::analyzer::AnalyzerView;
-use crate::apps::AppsView;
 use crate::browsers::BrowserView;
 use crate::cleanup::CleanupView;
 use crate::dto::{ActivityRowView, DashboardView, StatusView};
@@ -31,7 +26,7 @@ pub struct AppState {
     pub paths: AppPaths,
     pub settings: Settings,
     pub log_guard: Option<LogGuard>,
-    pub translations: BTreeMap<String, String>,
+    pub translations: BTreeMap<String, BTreeMap<String, String>>,
     pub status: StatusView,
     pub log_guard_note: Option<String>,
 
@@ -75,41 +70,6 @@ pub struct AppState {
     pub browser_measured: Option<ScanReport>,
     pub browser_cancel: Arc<AtomicBool>,
 
-    // Applications (cache cleanup + catalog)
-    pub app: AppsView,
-    pub app_revision: u64,
-    pub app_installs: Vec<AppInstall>,
-    pub app_selected: HashSet<String>,
-    pub app_selection_touched: bool,
-    pub app_plan: Option<CleanupPlan>,
-    pub app_busy: bool,
-    pub app_executing: bool,
-    pub app_detecting: bool,
-    pub app_measuring: bool,
-    pub app_measured: Option<ScanReport>,
-    pub app_cancel: Arc<AtomicBool>,
-    pub app_catalog: Vec<Application>,
-    pub app_icon_cache: std::collections::HashMap<String, Option<RgbaIcon>>,
-    pub app_catalog_ready: bool,
-    pub app_catalog_detecting: bool,
-    pub app_detail_id: Option<String>,
-    pub app_leftovers: Option<LeftoverReport>,
-    pub app_leftovers_busy: bool,
-    pub app_leftovers_cancel: Arc<AtomicBool>,
-    pub app_search: String,
-    pub app_filter: AppFilter,
-    pub app_sort: AppSort,
-    pub app_uninstall_running: bool,
-    pub app_uninstall_pending: Option<String>,
-
-    // Disk analyzer (read-only)
-    pub analyzer: AnalyzerView,
-    pub analyzer_revision: u64,
-    pub analyzer_root: Option<PathBuf>,
-    pub analyzer_report: Option<AnalyzeReport>,
-    pub analyzer_running: bool,
-    pub analyzer_cancel: Arc<AtomicBool>,
-
     // Startup inspection and explicit enable/disable
     pub startup: StartupView,
     pub startup_revision: u64,
@@ -118,6 +78,7 @@ pub struct AppState {
     pub startup_loading: bool,
     pub startup_busy: bool,
     pub startup_pending: Option<String>,
+    pub startup_generation: u64,
 
     // Local activity reports
     pub report: ReportsView,
@@ -136,19 +97,16 @@ impl AppState {
     ) -> Self {
         let last_scan = clearwin_core::ScanStore::new(paths.data_dir.join("last_scan.json")).load();
         let categories = clearwin_core::CleanupCategory::windows_defaults();
-        let translations = clearwin_i18n::exact_dictionary();
+        let translations = clearwin_i18n::dictionaries();
         let cleanup_selected = crate::cleanup::default_selection(&categories);
         let browser_selected: HashSet<String> = HashSet::new();
         let browser = crate::browsers::initial_view(&settings, &[], None, &browser_selected);
-        let app_selected: HashSet<String> = HashSet::new();
-        let app = crate::apps::initial_view(&settings, &[], None, &app_selected);
         let cleanup = crate::cleanup::initial_view(
             &settings,
             &categories,
             &cleanup_selected,
             last_scan.as_ref(),
         );
-        let analyzer = crate::analyzer::initial_view();
         let startup = crate::startup::initial_view(&settings);
         let report = crate::reports::initial_view(&paths);
 
@@ -195,37 +153,6 @@ impl AppState {
             browser_detected: false,
             browser_measured: None,
             browser_cancel: Arc::new(AtomicBool::new(false)),
-            app,
-            app_revision: 0,
-            app_installs: Vec::new(),
-            app_selected,
-            app_selection_touched: false,
-            app_plan: None,
-            app_busy: false,
-            app_executing: false,
-            app_detecting: false,
-            app_measuring: false,
-            app_measured: None,
-            app_cancel: Arc::new(AtomicBool::new(false)),
-            app_catalog: Vec::new(),
-            app_icon_cache: std::collections::HashMap::new(),
-            app_catalog_ready: false,
-            app_catalog_detecting: false,
-            app_detail_id: None,
-            app_leftovers: None,
-            app_leftovers_busy: false,
-            app_leftovers_cancel: Arc::new(AtomicBool::new(false)),
-            app_search: String::new(),
-            app_filter: AppFilter::All,
-            app_sort: AppSort::Name,
-            app_uninstall_running: false,
-            app_uninstall_pending: None,
-            analyzer,
-            analyzer_revision: 0,
-            analyzer_root: None,
-            analyzer_report: None,
-            analyzer_running: false,
-            analyzer_cancel: Arc::new(AtomicBool::new(false)),
             startup,
             startup_revision: 0,
             startup_entries: Vec::new(),
@@ -233,6 +160,7 @@ impl AppState {
             startup_loading: false,
             startup_busy: false,
             startup_pending: None,
+            startup_generation: 0,
             report,
             report_revision: 0,
             report_format: ReportFormat::Markdown,
@@ -503,6 +431,15 @@ mod tests {
         state.rebuild_dashboard();
         assert_eq!(state.dashboard.last_scan_text, expected_russian);
         assert_eq!(state.settings_view().language, "ru");
+
+        let expected_ukrainian = clearwin_i18n::translate("uk", "Never");
+        assert_ne!(expected_ukrainian, "Never");
+        state.settings.appearance.language = Language::Ukrainian;
+        state.rebuild_dashboard();
+        assert_eq!(state.dashboard.last_scan_text, expected_ukrainian);
+        assert_eq!(state.settings_view().language, "uk");
+        assert!(state.translations.contains_key("ru"));
+        assert!(state.translations.contains_key("uk"));
     }
 
     #[test]

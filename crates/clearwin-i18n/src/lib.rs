@@ -1,72 +1,122 @@
 //! Runtime translation for the live interface.
 //!
 //! Static English keys live in the React frontend and in the Tauri adapter's
-//! display strings; the catalog in `translations/ru.txt` maps them to Russian.
-//! Entries that contain `{}` are templates. Rust-formatted strings are
-//! translated by reverse-matching the literals around each placeholder.
+//! display strings; the catalogs in `translations/ru.txt` and
+//! `translations/uk.txt` map them to Russian and Ukrainian. Entries that
+//! contain `{}` are templates. Rust-formatted strings are translated by
+//! reverse-matching the literals around each placeholder.
 //!
 //! The audit journal and generated reports are deliberately not translated:
 //! they are records of what happened, kept in the language they were written.
 
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-const CATALOG: &str = include_str!("../translations/ru.txt");
+const RU_CATALOG: &str = include_str!("../translations/ru.txt");
+const UK_CATALOG: &str = include_str!("../translations/uk.txt");
 
 struct Catalog {
-    exact: Vec<(String, &'static str)>,
-    templates: Vec<(String, &'static str)>,
+    exact: Vec<(String, String)>,
+    templates: Vec<(String, String)>,
 }
 
-fn catalog() -> &'static Catalog {
-    static CATALOG_DATA: OnceLock<Catalog> = OnceLock::new();
-    CATALOG_DATA.get_or_init(|| {
-        let mut exact = Vec::new();
-        let mut templates = Vec::new();
-        for line in CATALOG.lines() {
-            let line = line.trim_end_matches('\r');
-            if line.is_empty() || line.starts_with('#') {
+fn catalog(lang: &str) -> Option<&'static Catalog> {
+    static RU: OnceLock<Catalog> = OnceLock::new();
+    static UK: OnceLock<Catalog> = OnceLock::new();
+    match lang {
+        "ru" => Some(RU.get_or_init(|| parse_catalog(RU_CATALOG))),
+        "uk" => Some(UK.get_or_init(|| parse_catalog(UK_CATALOG))),
+        _ => None,
+    }
+}
+
+fn parse_catalog(source: &str) -> Catalog {
+    let mut exact = Vec::new();
+    let mut templates = Vec::new();
+    for line in source.lines() {
+        let line = line.trim_end_matches('\r');
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let Some((english, translated)) = line.split_once("|||") else {
+            continue;
+        };
+        let english = positional_placeholders(english.trim());
+        let translated = positional_placeholders(translated.trim());
+        if english.is_empty() {
+            continue;
+        }
+        let key = normalize(&english);
+        if key.contains("{}") {
+            templates.push((key, translated));
+        } else {
+            exact.push((key, translated));
+        }
+    }
+    Catalog { exact, templates }
+}
+
+/// Catalog entries may use named placeholders (`{name}`, `{error}`) for
+/// readability. The reverse matcher works positionally, so every named
+/// placeholder is normalized to `{}` before matching or filling.
+fn positional_placeholders(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find('{') {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 1..];
+        if let Some(end) = after.find('}') {
+            let name = &after[..end];
+            if !name.is_empty()
+                && name
+                    .chars()
+                    .all(|ch| ch.is_ascii_alphanumeric() || ch == '_')
+            {
+                out.push_str("{}");
+                rest = &after[end + 1..];
                 continue;
-            }
-            let Some((english, russian)) = line.split_once("|||") else {
-                continue;
-            };
-            let english = english.trim();
-            let russian = russian.trim();
-            if english.is_empty() {
-                continue;
-            }
-            let key = normalize(english);
-            if key.contains("{}") {
-                templates.push((key, russian));
-            } else {
-                exact.push((key, russian));
             }
         }
-        Catalog { exact, templates }
-    })
+        out.push('{');
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
+
+/// True when the whole string is a filesystem path rather than interface prose.
+fn looks_like_path(text: &str) -> bool {
+    let trimmed = text.trim();
+    if trimmed.starts_with("\\\\") || trimmed.starts_with("//") {
+        return true;
+    }
+    let bytes = trimmed.as_bytes();
+    bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (bytes[2] == b'\\' || bytes[2] == b'/')
 }
 
 /// Translate a complete string. Unknown strings and English mode return the
 /// original text, so the interface never shows a missing-translation marker.
 pub fn translate(lang: &str, text: &str) -> String {
-    if lang != "ru" {
+    let Some(data) = catalog(lang) else {
         return text.to_string();
-    }
+    };
     let key = normalize(text);
-    let catalog = catalog();
-    if let Some((_, russian)) = catalog.exact.iter().find(|(english, _)| *english == key) {
-        return fix_russian_plurals(russian);
+    if let Some((_, translated)) = data.exact.iter().find(|(english, _)| *english == key) {
+        return fix_plurals(lang, translated);
     }
     // A filesystem path is data, not interface text. Skip template matching so
     // a path that happens to end in a known word is returned unchanged.
-    if text.contains('\\') {
+    if looks_like_path(text) {
         return text.to_string();
     }
     // Several templates can match one string (a generic "{} · {}" and a longer
     // sentence, for example). Prefer the one with the most literal anchor text
     // so the specific translation wins regardless of catalog order.
-    let mut best: Option<(usize, &'static str, Vec<&str>)> = None;
-    for (pattern, russian) in &catalog.templates {
+    let mut best: Option<(usize, &str, Vec<&str>)> = None;
+    for (pattern, translated) in &data.templates {
         if let Some(captures) = match_template(pattern, &key) {
             let placeholders = pattern.matches("{}").count();
             let literal_len = pattern.len().saturating_sub(placeholders * 2);
@@ -74,71 +124,121 @@ pub fn translate(lang: &str, text: &str) -> String {
                 .as_ref()
                 .is_none_or(|(best_len, _, _)| literal_len > *best_len)
             {
-                best = Some((literal_len, russian, captures));
+                best = Some((literal_len, translated, captures));
             }
         }
     }
-    if let Some((_, russian, captures)) = best {
+    if let Some((_, translated, captures)) = best {
         let values: Vec<String> = captures
             .iter()
             .map(|value| translate_fragment(lang, value))
             .collect();
         let refs: Vec<&str> = values.iter().map(String::as_str).collect();
-        return fix_russian_plurals(&fill(russian, &refs));
+        return fix_plurals(lang, &fill(translated, &refs));
     }
     text.to_string()
 }
 
-/// All exact interface labels as an `English -> Russian` map for frontends that
-/// translate static labels themselves. Formatted strings still go through
-/// [`translate`] on the Rust side.
-pub fn exact_dictionary() -> std::collections::BTreeMap<String, String> {
-    catalog()
-        .exact
+/// All exact interface labels for one language as an `English -> translated`
+/// map for frontends that translate static labels themselves. Formatted
+/// strings still go through [`translate`] on the Rust side.
+pub fn exact_dictionary(lang: &str) -> BTreeMap<String, String> {
+    let Some(data) = catalog(lang) else {
+        return BTreeMap::new();
+    };
+    data.exact
         .iter()
-        .map(|(english, russian)| (english.clone(), fix_russian_plurals(russian)))
+        .map(|(english, translated)| (english.clone(), fix_plurals(lang, translated)))
         .collect()
 }
 
-/// One noun that appears after a count in the Russian catalog.
+/// Every supported non-English frontend dictionary, keyed by locale code.
+pub fn dictionaries() -> BTreeMap<String, BTreeMap<String, String>> {
+    ["ru", "uk"]
+        .into_iter()
+        .map(|lang| (lang.to_string(), exact_dictionary(lang)))
+        .collect()
+}
+
+/// One noun that appears after a count in the Russian or Ukrainian catalog.
 ///
 /// The catalog stores the genitive plural (the form used from five upward).
 /// Counts from one to four need a different ending, and a count inside a
-/// prepositional phrase ("в 2 браузерах") needs the prepositional form. The
-/// translation templates cannot express that on their own, so the finished
-/// Russian sentence is adjusted here.
+/// prepositional phrase ("в 2 браузерах", "у 2 браузерах") needs the locative
+/// form. The translation templates cannot express that on their own, so the
+/// finished sentence is adjusted here.
 struct PluralNoun {
+    one: &'static str,
+    few: &'static str,
+    many: &'static str,
+    gen_one: &'static str,
+    prep_one: &'static str,
+    prep_many: &'static str,
+}
+
+const fn russian(
     one: &'static str,
     few: &'static str,
     many: &'static str,
     prep_one: &'static str,
     prep_many: &'static str,
+) -> PluralNoun {
+    PluralNoun {
+        one,
+        few,
+        many,
+        gen_one: many,
+        prep_one,
+        prep_many,
+    }
 }
 
 impl PluralNoun {
-    fn form(&self, count: u64, previous: Option<&str>) -> &'static str {
-        // Genitive contexts keep the plural stored in the catalog:
-        // "3 из 4 категорий", "до 5 файлов".
-        if matches!(
-            previous,
-            Some("из" | "от" | "до" | "около" | "более" | "менее" | "свыше")
-        ) {
-            return self.many;
-        }
-        // Prepositional contexts need the locative form:
-        // "в 2 браузерах", "на 3 дисках".
-        if matches!(previous, Some("в" | "во" | "на")) {
-            return if count % 10 == 1 && count % 100 != 11 {
-                self.prep_one
-            } else {
-                self.prep_many
-            };
-        }
+    fn form(&self, lang: &str, count: u64, previous: Option<&str>) -> &'static str {
         let last_two = count % 100;
         let last = count % 10;
-        if last == 1 && last_two != 11 {
+        let is_one = last == 1 && last_two != 11;
+        let is_few = (2..=4).contains(&last) && !(12..=14).contains(&last_two);
+        if lang == "uk" {
+            // Ukrainian genitive contexts keep the genitive plural stored in
+            // the catalog, except for one item which takes the singular:
+            // "3 з 4 категорій", "з 1 категорії".
+            if matches!(
+                previous,
+                Some("з" | "із" | "від" | "до" | "близько" | "більше" | "менше" | "понад")
+            ) {
+                return if is_one { self.gen_one } else { self.many };
+            }
+            // Ukrainian locative contexts: "у 2 браузерах", "на 3 дисках".
+            if matches!(previous, Some("в" | "у" | "на")) {
+                return if is_one {
+                    self.prep_one
+                } else {
+                    self.prep_many
+                };
+            }
+        } else {
+            // Russian genitive contexts keep the plural stored in the catalog:
+            // "3 из 4 категорий", "до 5 файлов".
+            if matches!(
+                previous,
+                Some("из" | "от" | "до" | "около" | "более" | "менее" | "свыше")
+            ) {
+                return self.many;
+            }
+            // Russian prepositional contexts need the locative form:
+            // "в 2 браузерах", "на 3 дисках".
+            if matches!(previous, Some("в" | "во" | "на")) {
+                return if is_one {
+                    self.prep_one
+                } else {
+                    self.prep_many
+                };
+            }
+        }
+        if is_one {
             self.one
-        } else if (2..=4).contains(&last) && !(12..=14).contains(&last_two) {
+        } else if is_few {
             self.few
         } else {
             self.many
@@ -146,115 +246,140 @@ impl PluralNoun {
     }
 }
 
-fn plural_noun(base: &str) -> Option<PluralNoun> {
+fn plural_noun(lang: &str, base: &str) -> Option<PluralNoun> {
+    if lang == "uk" {
+        ukrainian_plural_noun(base)
+    } else {
+        russian_plural_noun(base)
+    }
+}
+
+fn russian_plural_noun(base: &str) -> Option<PluralNoun> {
     let noun = match base {
-        "профилей" => PluralNoun {
-            one: "профиль",
-            few: "профиля",
-            many: "профилей",
-            prep_one: "профиле",
-            prep_many: "профилях",
-        },
-        "браузеров" => PluralNoun {
-            one: "браузер",
-            few: "браузера",
-            many: "браузеров",
-            prep_one: "браузере",
-            prep_many: "браузерах",
-        },
-        "файлов" => PluralNoun {
+        "профилей" => russian("профиль", "профиля", "профилей", "профиле", "профилях"),
+        "браузеров" => {
+            russian("браузер", "браузера", "браузеров", "браузере", "браузерах")
+        }
+        "файлов" => russian("файл", "файла", "файлов", "файле", "файлах"),
+        "папок" => russian("папка", "папки", "папок", "папке", "папках"),
+        "записей" => russian("запись", "записи", "записей", "записи", "записях"),
+        "элементов" => {
+            russian("элемент", "элемента", "элементов", "элементе", "элементах")
+        }
+        "категорий" => russian(
+            "категория",
+            "категории",
+            "категорий",
+            "категории",
+            "категориях",
+        ),
+        "приложений" => russian(
+            "приложение",
+            "приложения",
+            "приложений",
+            "приложении",
+            "приложениях",
+        ),
+        "операций" => russian("операция", "операции", "операций", "операции", "операциях"),
+        "сканирований" => russian(
+            "сканирование",
+            "сканирования",
+            "сканирований",
+            "сканировании",
+            "сканированиях",
+        ),
+        "отчётов" => russian("отчёт", "отчёта", "отчётов", "отчёте", "отчётах"),
+        "минут" => russian("минута", "минуты", "минут", "минуте", "минутах"),
+        "секунд" => russian("секунда", "секунды", "секунд", "секунде", "секундах"),
+        "байт" => russian("байт", "байта", "байт", "байте", "байтах"),
+        _ => return None,
+    };
+    Some(noun)
+}
+
+fn ukrainian_plural_noun(base: &str) -> Option<PluralNoun> {
+    let noun = match base {
+        "файлів" => PluralNoun {
             one: "файл",
-            few: "файла",
-            many: "файлов",
-            prep_one: "файле",
+            few: "файли",
+            many: "файлів",
+            gen_one: "файлу",
+            prep_one: "файлі",
             prep_many: "файлах",
         },
         "папок" => PluralNoun {
             one: "папка",
             few: "папки",
             many: "папок",
-            prep_one: "папке",
+            gen_one: "папки",
+            prep_one: "папці",
             prep_many: "папках",
         },
-        "записей" => PluralNoun {
-            one: "запись",
+        "профілів" => PluralNoun {
+            one: "профіль",
+            few: "профілі",
+            many: "профілів",
+            gen_one: "профілю",
+            prep_one: "профілі",
+            prep_many: "профілях",
+        },
+        "браузерів" => PluralNoun {
+            one: "браузер",
+            few: "браузери",
+            many: "браузерів",
+            gen_one: "браузера",
+            prep_one: "браузері",
+            prep_many: "браузерах",
+        },
+        "категорій" => PluralNoun {
+            one: "категорія",
+            few: "категорії",
+            many: "категорій",
+            gen_one: "категорії",
+            prep_one: "категорії",
+            prep_many: "категоріях",
+        },
+        "записів" => PluralNoun {
+            one: "запис",
             few: "записи",
-            many: "записей",
-            prep_one: "записи",
-            prep_many: "записях",
+            many: "записів",
+            gen_one: "запису",
+            prep_one: "записі",
+            prep_many: "записах",
         },
-        "элементов" => PluralNoun {
-            one: "элемент",
-            few: "элемента",
-            many: "элементов",
-            prep_one: "элементе",
-            prep_many: "элементах",
+        "кандидатів" => PluralNoun {
+            one: "кандидат",
+            few: "кандидати",
+            many: "кандидатів",
+            gen_one: "кандидата",
+            prep_one: "кандидаті",
+            prep_many: "кандидатах",
         },
-        "категорий" => PluralNoun {
-            one: "категория",
-            few: "категории",
-            many: "категорий",
-            prep_one: "категории",
-            prep_many: "категориях",
+        "елементів" => PluralNoun {
+            one: "елемент",
+            few: "елементи",
+            many: "елементів",
+            gen_one: "елемента",
+            prep_one: "елементі",
+            prep_many: "елементах",
         },
-        "приложений" => PluralNoun {
-            one: "приложение",
-            few: "приложения",
-            many: "приложений",
-            prep_one: "приложении",
-            prep_many: "приложениях",
-        },
-        "операций" => PluralNoun {
-            one: "операция",
-            few: "операции",
-            many: "операций",
-            prep_one: "операции",
-            prep_many: "операциях",
-        },
-        "сканирований" => PluralNoun {
-            one: "сканирование",
-            few: "сканирования",
-            many: "сканирований",
-            prep_one: "сканировании",
-            prep_many: "сканированиях",
-        },
-        "отчётов" => PluralNoun {
-            one: "отчёт",
-            few: "отчёта",
-            many: "отчётов",
-            prep_one: "отчёте",
-            prep_many: "отчётах",
-        },
-        "минут" => PluralNoun {
-            one: "минута",
-            few: "минуты",
-            many: "минут",
-            prep_one: "минуте",
-            prep_many: "минутах",
-        },
-        "секунд" => PluralNoun {
-            one: "секунда",
-            few: "секунды",
-            many: "секунд",
-            prep_one: "секунде",
-            prep_many: "секундах",
-        },
-        "байт" => PluralNoun {
-            one: "байт",
-            few: "байта",
-            many: "байт",
-            prep_one: "байте",
-            prep_many: "байтах",
+        "додатків" => PluralNoun {
+            one: "додаток",
+            few: "додатки",
+            many: "додатків",
+            gen_one: "додатка",
+            prep_one: "додатку",
+            prep_many: "додатках",
         },
         _ => return None,
     };
     Some(noun)
 }
 
-/// Adjust the noun after a count so the Russian reads naturally. Only known
+/// Adjust the noun after a count so the sentence reads naturally. Only known
 /// interface nouns are touched, and only when they directly follow a number,
 /// so paths, file names, and user data are never rewritten.
-fn fix_russian_plurals(text: &str) -> String {
+fn fix_plurals(lang: &str, text: &str) -> String {
     let mut words: Vec<String> = text.split(' ').map(str::to_string).collect();
     let mut changed = false;
     for index in 0..words.len() {
@@ -265,12 +390,12 @@ fn fix_russian_plurals(text: &str) -> String {
             continue;
         };
         let (base, suffix) = split_trailing_punctuation(next);
-        let Some(noun) = plural_noun(base) else {
+        let Some(noun) = plural_noun(lang, base) else {
             continue;
         };
         let count = parse_count(&words[index]);
         let previous = previous_word(&words, index);
-        let form = noun.form(count, previous.as_deref());
+        let form = noun.form(lang, count, previous.as_deref());
         if form != base {
             words[index + 1] = format!("{form}{suffix}");
             changed = true;
@@ -314,23 +439,38 @@ fn previous_word(words: &[String], index: usize) -> Option<String> {
     None
 }
 
+/// Product names that the interface itself joins into "A and B" lists.
+const JOINABLE_NAMES: &[&str] = &[
+    "Chrome",
+    "Firefox",
+    "Edge",
+    "Google Chrome",
+    "Microsoft Edge",
+    "Mozilla Firefox",
+    "Discord",
+    "Slack",
+    "Visual Studio Code",
+    "Steam",
+    "Epic Games Launcher",
+    "Telegram Desktop",
+];
+
 /// Translate a value captured by a template. Values are usually counts, paths,
 /// or names that must stay as they are. A captured fragment that is itself a
 /// known label (a skip reason, a status word, or a category title) is
 /// translated, including comma-separated lists and "3 read-only" pairs.
 fn translate_fragment(lang: &str, text: &str) -> String {
-    if lang != "ru" {
+    let Some(data) = catalog(lang) else {
         return text.to_string();
-    }
+    };
     // Captured paths and file names are data, not interface prose. Translating
     // a comma or the word "and" inside them would corrupt what is on disk.
     if text.contains('\\') || text.contains('/') || text.contains(':') {
         return text.to_string();
     }
     let key = normalize(text);
-    let catalog = catalog();
-    if let Some((_, russian)) = catalog.exact.iter().find(|(english, _)| *english == key) {
-        return (*russian).to_string();
+    if let Some((_, translated)) = data.exact.iter().find(|(english, _)| *english == key) {
+        return translated.clone();
     }
     if text.contains(", ") {
         let parts: Vec<String> = text
@@ -340,28 +480,35 @@ fn translate_fragment(lang: &str, text: &str) -> String {
         return parts.join(", ");
     }
     if text.contains(" and ") {
-        let parts: Vec<String> = text
-            .split(" and ")
-            .map(|part| translate_fragment(lang, part))
-            .collect();
-        if parts.len() > 1 {
-            return parts.join(" и ");
+        // Only join a list when every part is a known product name. Otherwise
+        // a captured name such as "Command and Conquer" would be corrupted.
+        let parts: Vec<&str> = text.split(" and ").collect();
+        if parts.len() > 1
+            && parts
+                .iter()
+                .all(|part| JOINABLE_NAMES.contains(&part.trim()))
+        {
+            let translated: Vec<String> = parts
+                .iter()
+                .map(|part| translate_fragment(lang, part))
+                .collect();
+            return translated.join(if lang == "uk" { " та " } else { " и " });
         }
     }
     if let Some((count, label)) = key.split_once(' ')
         && !count.is_empty()
         && count.chars().all(|ch| ch.is_ascii_digit() || ch == ',')
     {
-        if let Some((_, russian)) = catalog
+        if let Some((_, translated)) = data
             .exact
             .iter()
             .find(|(english, _)| *english == normalize(label))
         {
-            return format!("{count} {russian}");
+            return format!("{count} {translated}");
         }
         // Counts such as "2 profiles" or "12 files" match a numeric
         // template even though the noun is not an exact catalog key.
-        for (pattern, russian) in &catalog.templates {
+        for (pattern, translated) in &data.templates {
             if pattern.matches("{}").count() != 1 {
                 continue;
             }
@@ -370,7 +517,7 @@ fn translate_fragment(lang: &str, text: &str) -> String {
                 && !value.is_empty()
                 && value.chars().all(|ch| ch.is_ascii_digit() || ch == ',')
             {
-                return fill(russian, &[*value]);
+                return fill(translated, &[*value]);
             }
         }
     }
@@ -612,5 +759,139 @@ mod tests {
     fn ellipsis_matches_three_dots() {
         assert_eq!(translate("ru", "Detecting…"), "Обнаружение...");
         assert_eq!(translate("ru", "Refreshing…"), "Обновление...");
+    }
+
+    #[test]
+    fn named_placeholders_match_and_fill_positionally() {
+        let removed = translate(
+            "ru",
+            "Discord was uninstalled. ClearWin verified the removal.",
+        );
+        assert!(removed.contains("Discord"));
+        assert!(!removed.contains("was uninstalled"));
+        let failed = translate(
+            "ru",
+            "Could not start msiexec.exe: access denied. Nothing was removed by ClearWin.",
+        );
+        assert!(failed.contains("msiexec.exe"));
+        assert!(!failed.contains("Could not start"));
+        assert!(!failed.contains("Nothing was removed"));
+        let status = translate(
+            "ru",
+            "The uninstaller exited with status 1602. Windows may still list the application.",
+        );
+        assert!(status.contains("1602"));
+        assert!(!status.contains("exited with status"));
+    }
+
+    #[test]
+    fn templates_with_paths_still_translate() {
+        let opened = translate("ru", r"Opened C:\Users\Admin\AppData\Local");
+        assert!(opened.contains(r"C:\Users\Admin\AppData\Local"));
+        assert!(!opened.starts_with("Opened"));
+        let missing = translate(
+            "ru",
+            r"Folder is unavailable: C:\Users\Admin\AppData\Local\Temp",
+        );
+        assert!(missing.contains(r"C:\Users\Admin\AppData\Local\Temp"));
+        assert!(!missing.starts_with("Folder is unavailable"));
+    }
+
+    #[test]
+    fn product_names_with_and_are_not_split() {
+        assert_eq!(
+            translate_fragment("ru", "Command and Conquer"),
+            "Command and Conquer"
+        );
+        assert_eq!(
+            translate_fragment("ru", "Chrome and Firefox"),
+            "Chrome и Firefox"
+        );
+    }
+
+    #[test]
+    fn path_shaped_strings_are_never_rewritten() {
+        assert_eq!(
+            translate("ru", r"D:\Rock and Roll\Temp"),
+            r"D:\Rock and Roll\Temp"
+        );
+    }
+
+    #[test]
+    fn ukrainian_strings_are_translated() {
+        assert_eq!(translate("uk", "Settings"), "Налаштування");
+        assert_eq!(translate("uk", "Detecting…"), "Виявлення...");
+        assert_eq!(
+            translate("uk", "This string is not in the catalog"),
+            "This string is not in the catalog"
+        );
+    }
+
+    #[test]
+    fn ukrainian_plurals_follow_the_count() {
+        assert_eq!(translate("uk", "21 files"), "21 файл");
+        assert_eq!(translate("uk", "2 profiles"), "2 профілі");
+        assert_eq!(translate("uk", "5 profiles"), "5 профілів");
+        assert_eq!(translate("uk", "3 cache folders"), "3 папки кешу");
+        assert_eq!(
+            translate("uk", "4 startup entries found"),
+            "Знайдено 4 записи автозавантаження"
+        );
+        assert_eq!(
+            translate("uk", "5 startup entries found"),
+            "Знайдено 5 записів автозавантаження"
+        );
+        assert_eq!(translate("uk", "0 files"), "0 файлів");
+        assert_eq!(translate("uk", "12 files"), "12 файлів");
+    }
+
+    #[test]
+    fn ukrainian_plurals_respect_prepositions() {
+        assert_eq!(
+            translate("uk", "1 of 1 categories selected"),
+            "Вибрано 1 з 1 категорії"
+        );
+        assert_eq!(
+            translate(
+                "uk",
+                "3 of 4 categories selected · the preview measures current files live"
+            ),
+            "Вибрано 3 з 4 категорій · попередній перегляд вимірює поточні файли наживо"
+        );
+        let summary = translate(
+            "uk",
+            "2 profiles with cache folders across 2 browsers. Cache only: cookies, history, passwords, bookmarks, and sign-in data are never selected.",
+        );
+        assert!(summary.contains("2 профілі з папками кешу в 2 браузерах"));
+    }
+
+    #[test]
+    fn ukrainian_product_names_use_ukrainian_conjunction() {
+        assert_eq!(
+            translate_fragment("uk", "Command and Conquer"),
+            "Command and Conquer"
+        );
+        assert_eq!(
+            translate_fragment("uk", "Chrome and Firefox"),
+            "Chrome та Firefox"
+        );
+    }
+
+    #[test]
+    fn dictionaries_ship_every_supported_locale_with_matching_keys() {
+        let all = dictionaries();
+        assert_eq!(
+            all.keys().cloned().collect::<Vec<String>>(),
+            vec!["ru".to_string(), "uk".to_string()]
+        );
+        let russian = &all["ru"];
+        let ukrainian = &all["uk"];
+        assert_eq!(russian.len(), ukrainian.len());
+        assert!(ukrainian.keys().all(|key| russian.contains_key(key)));
+        assert_eq!(
+            ukrainian.get("Settings").map(String::as_str),
+            Some("Налаштування")
+        );
+        assert!(exact_dictionary("en").is_empty());
     }
 }

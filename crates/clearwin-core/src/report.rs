@@ -58,7 +58,7 @@ impl ReportFormat {
         }
     }
 
-    fn from_extension(extension: &str) -> Option<Self> {
+    pub fn from_extension(extension: &str) -> Option<Self> {
         match extension.to_ascii_lowercase().as_str() {
             "md" => Some(Self::Markdown),
             "html" => Some(Self::Html),

@@ -12,9 +12,6 @@
 //!   categories. Every root is validated by the safety policy first.
 //! * [`browsers`] — read-only discovery of Chrome, Edge, and Firefox profiles
 //!   and their cache-only folders.
-//! * [`apps`] — read-only discovery of supported desktop applications and their
-//!   cache-only folders.
-//! * [`disk`] — read-only folder-size analysis and large-file discovery.
 //! * [`startup`] — read-only startup inspection with explicit, reversible
 //!   enable/disable through the Windows StartupApproved mechanism.
 //! * [`cleaner`] — preview and permanent removal of validated files. Every
@@ -26,11 +23,9 @@
 //! Keeping these modules independent from Slint makes them testable and
 //! reusable, and prevents UI code from ever bypassing the safety layer.
 
-pub mod apps;
 pub mod browsers;
 pub mod cleaner;
 pub mod config;
-pub mod disk;
 pub mod error;
 pub mod format;
 pub mod history;
