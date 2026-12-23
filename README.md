@@ -1,3 +1,5 @@
+English | [Русский](README.ru.md)
+
 # ClearWin
 
 A modern, portable, safety-first cleaner for Windows 10 and 11, written in Rust
