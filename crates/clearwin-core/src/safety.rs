@@ -134,6 +134,9 @@ impl SafetyPolicy {
             approved.push(local.join("Microsoft").join("Windows").join("Explorer"));
             approved.push(local.join("CrashDumps"));
         }
+        // Exact GPU-driver shader-cache leaves only; vendor folders and driver
+        // install locations remain outside the approved set.
+        approved.extend(crate::gpu_cache::all_cache_roots());
 
         Self {
             critical: normalize_roots(critical),
@@ -405,6 +408,33 @@ mod tests {
         fs::write(&approved_file, b"x").unwrap();
         assert!(policy.check(&approved_file).is_ok());
         assert!(!policy.is_approved(&base.path().join("Chrome")));
+    }
+
+    #[test]
+    fn windows_default_approves_only_exact_gpu_cache_roots() {
+        let roots = crate::gpu_cache::all_cache_roots();
+        if roots.is_empty() {
+            return;
+        }
+        let policy = SafetyPolicy::windows_default();
+        for root in roots {
+            assert!(
+                policy.is_approved(&root),
+                "expected approved GPU shader-cache root {}",
+                root.display()
+            );
+            assert!(
+                policy.is_approved(&root.join("nested").join("shader.bin")),
+                "files inside {} must be approved",
+                root.display()
+            );
+            let parent = root.parent().expect("cache root has a parent");
+            assert!(
+                !policy.is_approved(parent),
+                "GPU cache parent {} must not be approved",
+                parent.display()
+            );
+        }
     }
 
     #[test]

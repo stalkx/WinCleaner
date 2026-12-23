@@ -828,6 +828,22 @@ mod tests {
     }
 
     #[test]
+    fn gpu_shader_cache_categories_are_translated() {
+        assert_eq!(
+            translate("ru", "NVIDIA shader cache"),
+            "Кэш шейдеров NVIDIA"
+        );
+        assert_eq!(translate("ru", "AMD shader cache"), "Кэш шейдеров AMD");
+        assert_eq!(translate("ru", "Intel shader cache"), "Кэш шейдеров Intel");
+        assert_eq!(
+            translate("uk", "NVIDIA shader cache"),
+            "Кеш шейдерів NVIDIA"
+        );
+        assert_eq!(translate("uk", "AMD shader cache"), "Кеш шейдерів AMD");
+        assert_eq!(translate("uk", "Intel shader cache"), "Кеш шейдерів Intel");
+    }
+
+    #[test]
     fn ukrainian_plurals_follow_the_count() {
         assert_eq!(translate("uk", "21 files"), "21 файл");
         assert_eq!(translate("uk", "2 profiles"), "2 профілі");

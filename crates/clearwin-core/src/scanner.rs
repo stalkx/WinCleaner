@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use walkdir::WalkDir;
 
 use crate::error::{CoreError, Result};
+use crate::gpu_cache::{self, GpuVendor};
 use crate::safety::{self, SafetyPolicy};
 
 /// Whether a category is ordinary disposable data or something that can contain
@@ -91,6 +92,7 @@ impl CleanupCategory {
     /// approved cleanup location or a cache-specific folder inside one.
     pub fn windows_defaults() -> Vec<Self> {
         let mut categories = Vec::new();
+        let local_app_data = env::var_os("LOCALAPPDATA").map(PathBuf::from);
 
         let mut user_roots: Vec<PathBuf> = Vec::new();
         for key in ["TEMP", "TMP"] {
@@ -98,8 +100,8 @@ impl CleanupCategory {
                 user_roots.push(PathBuf::from(value));
             }
         }
-        if let Some(local) = env::var_os("LOCALAPPDATA") {
-            user_roots.push(PathBuf::from(local).join("Temp"));
+        if let Some(local) = &local_app_data {
+            user_roots.push(local.join("Temp"));
         }
         if !user_roots.is_empty() {
             categories.push(Self {
@@ -128,8 +130,7 @@ impl CleanupCategory {
             });
         }
 
-        if let Some(local) = env::var_os("LOCALAPPDATA") {
-            let local = PathBuf::from(local);
+        if let Some(local) = &local_app_data {
             categories.push(Self {
                 id: "thumbnail-cache".into(),
                 title: "Thumbnail & icon cache".into(),
@@ -142,7 +143,41 @@ impl CleanupCategory {
                 },
                 roots: vec![local.join("Microsoft").join("Windows").join("Explorer")],
             });
+        }
 
+        for (vendor, roots) in gpu_cache::vendor_cache_roots() {
+            if roots.is_empty() {
+                continue;
+            }
+            let (title, description, note) = match vendor {
+                GpuVendor::Nvidia => (
+                    "NVIDIA shader cache",
+                    "Compiled DirectX, OpenGL, and compute shader caches created by NVIDIA drivers.",
+                    "Only NVIDIA DXCache, GLCache, ComputeCache, OptixCache, PerDriverVersion, and legacy NV_Cache folders are measured. Game saves, profiles, and driver files are never touched.",
+                ),
+                GpuVendor::Amd => (
+                    "AMD shader cache",
+                    "Compiled DirectX, OpenGL, and Vulkan shader caches created by AMD graphics drivers.",
+                    "Only AMD Dx9Cache, DxCache, DxcCache, GLCache, OglpCache, and VkCache folders under Local and LocalLow are measured. Game saves, profiles, and driver files are never touched.",
+                ),
+                GpuVendor::Intel => (
+                    "Intel shader cache",
+                    "Compiled shader caches created by Intel graphics drivers.",
+                    "Only Intel ShaderCache folders under Local and LocalLow are measured. Game saves, profiles, and driver files are never touched.",
+                ),
+            };
+            categories.push(Self {
+                id: vendor.category_id().into(),
+                title: title.into(),
+                description: description.into(),
+                note: note.into(),
+                safety: CategorySafety::Safe,
+                filter: CategoryFilter::Everything,
+                roots,
+            });
+        }
+
+        if let Some(local) = &local_app_data {
             categories.push(Self {
                 id: "crash-dumps".into(),
                 title: "Application crash dumps".into(),
@@ -755,6 +790,26 @@ mod tests {
         assert_eq!(report.total_files(), 1);
         assert_eq!(report.total_bytes(), 11);
         assert_eq!(report.categories[0].roots_scanned, 1);
+    }
+
+    #[test]
+    fn vendor_shader_categories_are_safe_and_use_exact_roots() {
+        let categories = CleanupCategory::windows_defaults();
+        for (vendor, roots) in crate::gpu_cache::vendor_cache_roots() {
+            if roots.is_empty() {
+                continue;
+            }
+            let category = categories
+                .iter()
+                .find(|category| category.id == vendor.category_id())
+                .expect("vendor category is present when roots are available");
+            assert_eq!(category.safety, CategorySafety::Safe);
+            assert!(matches!(category.filter, CategoryFilter::Everything));
+            assert_eq!(category.roots, roots);
+            assert!(!category.title.is_empty());
+            assert!(!category.description.is_empty());
+            assert!(!category.note.is_empty());
+        }
     }
 
     #[test]

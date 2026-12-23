@@ -7,6 +7,12 @@ All notable changes to ClearWin are documented here. The project follows
 
 ### Added
 
+- NVIDIA, AMD, and Intel driver shader-cache cleanup categories. Each safe
+  system category scans only exact rebuildable cache leaves (including legacy
+  NVIDIA `NV_Cache`/`PerDriverVersion` and AMD `Dx9Cache`/`OglpCache`
+  locations), uses the existing preview and handle-checked removal flow, and is
+  backed by matching exact approved roots in `SafetyPolicy::windows_default`;
+  Russian and Ukrainian catalog entries were added for the new category text.
 - Ukrainian interface language alongside English and Russian: complete
   `crates/clearwin-i18n/translations/uk.txt` catalog with key/placeholder
   parity against `ru.txt`, Ukrainian plural/genitive/locative handling and

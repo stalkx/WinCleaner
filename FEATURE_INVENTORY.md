@@ -369,6 +369,10 @@ Purpose: scan approved categories, select, validated preview, confirm, execute
         **Select the categories to clean. Safe categories start selected;
         sensitive categories start off.** (results) or **ClearWin measures these
         approved locations only.** (idle).
+  - [x] Built-in safe categories cover user temp, Windows temp, Explorer
+        thumbnail/icon cache, and NVIDIA/AMD/Intel driver shader caches; crash
+        dumps are marked sensitive. Built-in category roots are exact approved
+        cache/temp leaves only.
   - [x] Category rows: title, description, note, skipped note, safety badge
         (**SAFE**/**SENSITIVE**), size, file count, selected checkbox; only
         togglable when selector enabled and category present; whole row is

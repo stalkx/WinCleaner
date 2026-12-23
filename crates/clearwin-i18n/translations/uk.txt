@@ -209,6 +209,15 @@ Approved folders only. Every size is read from file metadata. ||| Тільки �
 User temporary files ||| Тимчасові файли користувача
 Windows temporary files ||| Тимчасові файли Windows
 Thumbnail & icon cache ||| Кеш ескізів і значків
+NVIDIA shader cache ||| Кеш шейдерів NVIDIA
+Compiled DirectX, OpenGL, and compute shader caches created by NVIDIA drivers. ||| Скомпільовані кеші шейдерів DirectX, OpenGL і обчислень, створені драйверами NVIDIA.
+Only NVIDIA DXCache, GLCache, ComputeCache, OptixCache, PerDriverVersion, and legacy NV_Cache folders are measured. Game saves, profiles, and driver files are never touched. ||| Вимірюються лише папки DXCache, GLCache, ComputeCache, OptixCache, PerDriverVersion і застаріла NV_Cache NVIDIA. Збереження ігор, профілі та файли драйверів не зачіпаються.
+AMD shader cache ||| Кеш шейдерів AMD
+Compiled DirectX, OpenGL, and Vulkan shader caches created by AMD graphics drivers. ||| Скомпільовані кеші шейдерів DirectX, OpenGL і Vulkan, створені графічними драйверами AMD.
+Only AMD Dx9Cache, DxCache, DxcCache, GLCache, OglpCache, and VkCache folders under Local and LocalLow are measured. Game saves, profiles, and driver files are never touched. ||| Вимірюються лише папки Dx9Cache, DxCache, DxcCache, GLCache, OglpCache і VkCache AMD у Local і LocalLow. Збереження ігор, профілі та файли драйверів не зачіпаються.
+Intel shader cache ||| Кеш шейдерів Intel
+Compiled shader caches created by Intel graphics drivers. ||| Скомпільовані кеші шейдерів, створені графічними драйверами Intel.
+Only Intel ShaderCache folders under Local and LocalLow are measured. Game saves, profiles, and driver files are never touched. ||| Вимірюються лише папки ShaderCache Intel у Local і LocalLow. Збереження ігор, профілі та файли драйверів не зачіпаються.
 Crash dumps (sensitive) ||| Аварійні дампи (чутливо)
 Categories reviewed ||| Перевірені категорії
 No estimates. No simulated results. Sizes reflect the files present at scan time. ||| Без оцінок та симуляцій. Розміри відображають файли на момент сканування.

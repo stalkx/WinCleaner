@@ -75,9 +75,11 @@ creates, rewrites, or removes a startup entry.
 
 The shipping categories are user temp (`TEMP`, `TMP`, `%LOCALAPPDATA%\Temp`),
 Windows temp (`%SystemRoot%\Temp`, `%SystemRoot%\SystemTemp`), the Explorer
-thumbnail/icon cache (name-filtered `.db` files), and per-user crash dumps
-(`.dmp`, marked sensitive). Each carries a description and a plain-language note
-explaining why it is disposable and what is excluded.
+thumbnail/icon cache (name-filtered `.db` files), rebuildable GPU driver shader
+caches for NVIDIA, AMD, and Intel (each marked safe and restricted to exact
+cache folders), and per-user crash dumps (`.dmp`, marked sensitive). Each
+carries a description and a plain-language note explaining why it is disposable
+and what is excluded.
 
 `ScanStore` persists the last `ScanReport` to `data\last_scan.json` atomically
 (`.tmp` + rename). The Tauri adapter restores it at startup so the dashboard
@@ -473,6 +475,19 @@ Default approved roots:
 - `%LOCALAPPDATA%\CrashDumps` (`.dmp` files only, marked sensitive)
 - `%SystemRoot%\Temp`
 - `%SystemRoot%\SystemTemp`
+- NVIDIA shader caches: `%LOCALAPPDATA%\NVIDIA\{DXCache,GLCache,ComputeCache,OptixCache}`,
+  `%APPDATA%\NVIDIA\ComputeCache`,
+  `%USERPROFILE%\AppData\LocalLow\NVIDIA\PerDriverVersion\{DXCache,GLCache}`,
+  `%LOCALAPPDATA%\NVIDIA Corporation\NV_Cache`, and
+  `%PROGRAMDATA%\NVIDIA Corporation\NV_Cache`
+- AMD shader caches: `Dx9Cache`, `DxCache`, `DxcCache`, `GLCache`, `OglpCache`,
+  and `VkCache` directly under `%LOCALAPPDATA%\AMD` and
+  `%USERPROFILE%\AppData\LocalLow\AMD`
+- Intel shader caches: `%LOCALAPPDATA%\Intel\ShaderCache` and
+  `%USERPROFILE%\AppData\LocalLow\Intel\ShaderCache`
+
+These vendor entries approve exact cache leaves only; vendor folders, driver
+install directories, profiles, and game data remain outside the approved set.
 
 Critical roots (never eligible): `System32`, `SysWOW64`, `WinSxS`, `servicing`,
 `Boot`, `Fonts`, `assembly`, and the driver store. Protected roots additionally

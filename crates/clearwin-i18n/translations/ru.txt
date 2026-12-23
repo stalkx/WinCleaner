@@ -226,6 +226,15 @@ Approved folders only. Every size is read from file metadata. ||| Только �
 User temporary files ||| Временные файлы пользователя
 Windows temporary files ||| Временные файлы Windows
 Thumbnail & icon cache ||| Кэш эскизов и значков
+NVIDIA shader cache ||| Кэш шейдеров NVIDIA
+Compiled DirectX, OpenGL, and compute shader caches created by NVIDIA drivers. ||| Скомпилированные кэши шейдеров DirectX, OpenGL и вычислений, созданные драйверами NVIDIA.
+Only NVIDIA DXCache, GLCache, ComputeCache, OptixCache, PerDriverVersion, and legacy NV_Cache folders are measured. Game saves, profiles, and driver files are never touched. ||| Измеряются только папки DXCache, GLCache, ComputeCache, OptixCache, PerDriverVersion и устаревшая NV_Cache NVIDIA. Сохранения игр, профили и файлы драйверов не затрагиваются.
+AMD shader cache ||| Кэш шейдеров AMD
+Compiled DirectX, OpenGL, and Vulkan shader caches created by AMD graphics drivers. ||| Скомпилированные кэши шейдеров DirectX, OpenGL и Vulkan, созданные графическими драйверами AMD.
+Only AMD Dx9Cache, DxCache, DxcCache, GLCache, OglpCache, and VkCache folders under Local and LocalLow are measured. Game saves, profiles, and driver files are never touched. ||| Измеряются только папки Dx9Cache, DxCache, DxcCache, GLCache, OglpCache и VkCache AMD в Local и LocalLow. Сохранения игр, профили и файлы драйверов не затрагиваются.
+Intel shader cache ||| Кэш шейдеров Intel
+Compiled shader caches created by Intel graphics drivers. ||| Скомпилированные кэши шейдеров, созданные графическими драйверами Intel.
+Only Intel ShaderCache folders under Local and LocalLow are measured. Game saves, profiles, and driver files are never touched. ||| Измеряются только папки ShaderCache Intel в Local и LocalLow. Сохранения игр, профили и файлы драйверов не затрагиваются.
 Crash dumps (sensitive) ||| Аварийные дампы (чувствительно)
 Categories reviewed ||| Проверенные категории
 No estimates. No simulated results. Sizes reflect the files present at scan time. ||| Без оценок и симуляций. Размеры отражают файлы на момент сканирования.

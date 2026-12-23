@@ -28,6 +28,7 @@ pub mod cleaner;
 pub mod config;
 pub mod error;
 pub mod format;
+pub(crate) mod gpu_cache;
 pub mod history;
 pub mod logging;
 pub mod paths;
